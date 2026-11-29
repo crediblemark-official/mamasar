@@ -741,7 +741,7 @@ export const umkmRoutes = new Elysia({ name: 'routes:umkm', prefix: '/umkm' })
         .map((item) => (item === 'Lain-Lain' && otherObstacle ? `Lain-Lain (${otherObstacle})` : item))
         .join(', ');
       const waMessage = [
-        `Assalamu'alaikum LPNU PCNU Sumenep, saya pemilik UMKM *${user.umkm.name}* ingin mengajukan layanan Pengembangan Usaha.`,
+        `Assalamu'alaikum Tim Mamasar, saya pemilik UMKM *${user.umkm.name}* ingin mengajukan layanan Pengembangan Usaha.`,
         `Alasan mengembangkan usaha: ${reason}`,
         `Kendala utama: ${obstacleText}`,
       ].join('\n');
