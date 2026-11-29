@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, getTableColumns, type SQL } from 'drizzle-orm';
 import * as schema from '../schema';
 import { getDb } from '../client';
+import { getOrSetCache, invalidateCache } from '../cache';
 import { formatPhoneForWhatsApp, slugify } from '../utils';
 import type { EventItem, EventOrderItem } from './types';
 
@@ -40,16 +41,19 @@ function eventSelect() {
 }
 
 export async function getEvents(options?: { zoneSlug?: string }): Promise<EventItem[]> {
-  const conditions: SQL[] = [];
+  const zoneKey = options?.zoneSlug || 'semua';
+  return getOrSetCache(`events:list:${zoneKey}`, 60_000, async () => {
+    const conditions: SQL[] = [];
 
-  if (options?.zoneSlug && options.zoneSlug !== 'semua') {
-    conditions.push(eq(schema.zones.slug, options.zoneSlug));
-  }
+    if (options?.zoneSlug && options.zoneSlug !== 'semua') {
+      conditions.push(eq(schema.zones.slug, options.zoneSlug));
+    }
 
-  const rows = await eventSelect()
-    .where(conditions.length ? and(...conditions) : undefined)
-    .orderBy(asc(schema.events.event_date), asc(schema.events.id));
-  return rows.map(toEventItem);
+    const rows = await eventSelect()
+      .where(conditions.length ? and(...conditions) : undefined)
+      .orderBy(asc(schema.events.event_date), asc(schema.events.id));
+    return rows.map(toEventItem);
+  });
 }
 
 export async function getEventBySlug(slug: string): Promise<EventItem | undefined> {
@@ -95,6 +99,7 @@ export async function createEvent(data: EventInput): Promise<{ id: number; slug:
     })
     .returning({ id: schema.events.id });
 
+  invalidateCache('events:');
   return { id: row.id, slug: uniqueSlug };
 }
 
@@ -119,6 +124,7 @@ export async function updateEvent(eventId: number, data: EventInput): Promise<bo
     })
     .where(eq(schema.events.id, eventId))
     .returning({ id: schema.events.id });
+  invalidateCache('events:');
   return rows.length > 0;
 }
 
@@ -127,6 +133,7 @@ export async function deleteEvent(eventId: number): Promise<boolean> {
     .delete(schema.events)
     .where(eq(schema.events.id, eventId))
     .returning({ id: schema.events.id });
+  invalidateCache('events:');
   return rows.length > 0;
 }
 

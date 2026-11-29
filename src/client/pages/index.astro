@@ -120,6 +120,7 @@ function buildFilterUrl(updates: Record<string, string | null>) {
   noindex={isFiltered || safePage > 1}
   canonicalUrl={`${Astro.url.origin}/`}
   fullWidth={true}
+  initialFavIds={sessionUser ? userFavIds : undefined}
 >
   <div class="space-y-6 sm:space-y-12 py-2 sm:py-6">
     <!-- HERO SEARCH & CATEGORY STRIP -->

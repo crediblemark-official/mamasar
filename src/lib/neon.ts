@@ -2,6 +2,7 @@ import { neon } from '@neondatabase/serverless';
 import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { createRealtime, rawSql } from '@neon/realtime/server';
+import { getOrSetCache } from './cache';
 
 /**
  * Universally retrieves environment variables across Astro runtime (import.meta.env)
@@ -30,8 +31,10 @@ export function getNeonSql() {
   return neon(url);
 }
 
+let cachedS3Client: { signature: string; client: S3Client } | null = null;
+
 /**
- * 2. Neon Object Storage (S3-compatible) Client
+ * 2. Neon Object Storage (S3-compatible) Client (cached per credential signature)
  */
 export function getNeonS3Client() {
   const endpoint = getEnv('AWS_ENDPOINT_URL_S3');
@@ -43,7 +46,12 @@ export function getNeonS3Client() {
     return null;
   }
 
-  return new S3Client({
+  const signature = `${endpoint}|${accessKeyId}|${region}`;
+  if (cachedS3Client && cachedS3Client.signature === signature) {
+    return cachedS3Client.client;
+  }
+
+  const client = new S3Client({
     endpoint,
     region,
     credentials: {
@@ -52,17 +60,23 @@ export function getNeonS3Client() {
     },
     forcePathStyle: true,
   });
+  cachedS3Client = { signature, client };
+  return client;
 }
 
 /**
  * Returns a presigned GET URL for an object in the "assets" bucket.
+ * Caches the signed URL in memory for up to 1 hour so browser & CDN caches remain warm.
  */
 export async function getNeonPresignedUrl(key: string, expiresIn: number = 604800): Promise<string> {
   const s3 = getNeonS3Client();
   if (!s3) {
     throw new Error('Neon Object Storage credentials are not configured.');
   }
-  return await getSignedUrl(s3, new GetObjectCommand({ Bucket: 'assets', Key: key }), { expiresIn });
+  const cacheTtlMs = Math.max(10_000, Math.min(3_600_000, Math.floor((expiresIn * 1000) / 2)));
+  return getOrSetCache(`s3:presign:${expiresIn}:${key}`, cacheTtlMs, async () => {
+    return await getSignedUrl(s3, new GetObjectCommand({ Bucket: 'assets', Key: key }), { expiresIn });
+  });
 }
 
 /**

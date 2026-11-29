@@ -17,6 +17,7 @@ interface Props {
   schema?: Record<string, any>;
   hideMobileNav?: boolean;
   fullWidth?: boolean;
+  initialFavIds?: number[];
 }
 
 const {
@@ -28,6 +29,7 @@ const {
   schema,
   hideMobileNav = false,
   fullWidth = false,
+  initialFavIds,
 } = Astro.props;
 
 const defaultCanonical = new URL(Astro.url.pathname, Astro.url.origin).href;
@@ -39,11 +41,17 @@ const robotsContent = noindex ? 'noindex, nofollow' : 'index, follow';
 const siteName = SITE_CONFIG.name;
 const fullTitle = title.includes(siteName) ? title : `${title} | ${siteName}`;
 const absoluteOgImage = image.startsWith('http') ? image : new URL(image, Astro.url).href;
-const zones = await getAllZones();
 const currentYear = new Date().getFullYear();
 
 const user = Astro.locals?.user !== undefined ? Astro.locals.user : await resolveUser(Astro.request);
-const serverFavIds = user ? await getUserFavoriteIds(user.id) : null;
+const [zones, serverFavIds] = await Promise.all([
+  getAllZones(),
+  user
+    ? initialFavIds !== undefined
+      ? Promise.resolve(initialFavIds)
+      : getUserFavoriteIds(user.id)
+    : Promise.resolve(null),
+]);
 const isSuperadmin = isPCNU(user);
 const isPetugas = isRanting(user);
 const currentPath = Astro.url.pathname;

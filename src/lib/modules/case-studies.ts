@@ -1,6 +1,7 @@
 import { asc, eq } from 'drizzle-orm';
 import * as schema from '../schema';
 import { getDb } from '../client';
+import { getOrSetCache, invalidateCache } from '../cache';
 
 export interface CaseStudy {
   id: number;
@@ -35,20 +36,24 @@ function toCaseStudy(row: typeof schema.caseStudies.$inferSelect): CaseStudy {
 }
 
 export async function getActiveCaseStudies(): Promise<CaseStudy[]> {
-  const rows = await getDb()
-    .select()
-    .from(schema.caseStudies)
-    .where(eq(schema.caseStudies.is_active, 1))
-    .orderBy(asc(schema.caseStudies.sort_order), asc(schema.caseStudies.id));
-  return rows.map(toCaseStudy);
+  return getOrSetCache('case_studies:active', 120_000, async () => {
+    const rows = await getDb()
+      .select()
+      .from(schema.caseStudies)
+      .where(eq(schema.caseStudies.is_active, 1))
+      .orderBy(asc(schema.caseStudies.sort_order), asc(schema.caseStudies.id));
+    return rows.map(toCaseStudy);
+  });
 }
 
 export async function getAllCaseStudies(): Promise<CaseStudy[]> {
-  const rows = await getDb()
-    .select()
-    .from(schema.caseStudies)
-    .orderBy(asc(schema.caseStudies.sort_order), asc(schema.caseStudies.id));
-  return rows.map(toCaseStudy);
+  return getOrSetCache('case_studies:all', 120_000, async () => {
+    const rows = await getDb()
+      .select()
+      .from(schema.caseStudies)
+      .orderBy(asc(schema.caseStudies.sort_order), asc(schema.caseStudies.id));
+    return rows.map(toCaseStudy);
+  });
 }
 
 export async function getCaseStudyById(id: number): Promise<CaseStudy | undefined> {
@@ -102,6 +107,7 @@ export async function createCaseStudy(input: CreateCaseStudyInput): Promise<Case
       is_active: input.isActive ?? 1,
     })
     .returning();
+  invalidateCache('case_studies:');
   return toCaseStudy(created);
 }
 
@@ -127,6 +133,7 @@ export async function updateCaseStudy(
     .set(values)
     .where(eq(schema.caseStudies.id, id))
     .returning();
+  invalidateCache('case_studies:');
   return updated ? toCaseStudy(updated) : undefined;
 }
 
@@ -136,5 +143,6 @@ export async function deleteCaseStudy(id: number): Promise<boolean> {
     .delete(schema.caseStudies)
     .where(eq(schema.caseStudies.id, id))
     .returning({ id: schema.caseStudies.id });
+  invalidateCache('case_studies:');
   return Boolean(deleted);
 }

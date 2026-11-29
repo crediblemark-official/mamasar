@@ -1,5 +1,18 @@
 // Mamasar Progressive Web App (PWA) Service Worker
-const CACHE_NAME = 'mamasar-pwa-v1';
+const CACHE_NAME = 'mamasar-pwa-v2';
+const MAX_RUNTIME_CACHE_ENTRIES = 80;
+
+async function trimRuntimeCache(cacheName) {
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  if (keys.length <= MAX_RUNTIME_CACHE_ENTRIES) return;
+  const excess = keys.length - MAX_RUNTIME_CACHE_ENTRIES;
+  for (let i = 0; i < excess; i++) {
+    if (!STATIC_PRECACHE.includes(new URL(keys[i].url).pathname)) {
+      await cache.delete(keys[i]);
+    }
+  }
+}
 
 const STATIC_PRECACHE = [
   '/',
@@ -97,7 +110,7 @@ self.addEventListener('fetch', (event) => {
           if (networkResponse && networkResponse.status === 200) {
             const responseClone = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => {
-              cache.put(request, responseClone);
+              cache.put(request, responseClone).then(() => trimRuntimeCache(CACHE_NAME));
             });
           }
           return networkResponse;
@@ -118,8 +131,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Strategy B: Static Assets (CSS, JS, Fonts, Images) -> Stale-While-Revalidate
+  // Strategy B: Static Assets
+  // - Content-hashed /_astro/ bundles: Cache-First (immutable, avoids redundant re-fetch)
+  // - Other assets (images, css, js, fonts): Stale-While-Revalidate with bounded cache
+  const isImmutableBundle = url.origin === self.location.origin && url.pathname.includes('/_astro/');
   const isStaticAsset =
+    isImmutableBundle ||
     url.pathname.endsWith('.js') ||
     url.pathname.endsWith('.css') ||
     url.pathname.endsWith('.svg') ||
@@ -127,8 +144,25 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('.jpg') ||
     url.pathname.endsWith('.webp') ||
     url.pathname.endsWith('.woff2') ||
-    url.pathname.endsWith('.ico') ||
-    url.pathname.includes('/_astro/');
+    url.pathname.endsWith('.ico');
+
+  if (isImmutableBundle) {
+    event.respondWith(
+      caches.match(request).then((cachedResponse) => {
+        if (cachedResponse) return cachedResponse;
+        return fetch(request).then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const responseClone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(request, responseClone).then(() => trimRuntimeCache(CACHE_NAME));
+            });
+          }
+          return networkResponse;
+        });
+      })
+    );
+    return;
+  }
 
   if (isStaticAsset) {
     event.respondWith(
@@ -138,7 +172,7 @@ self.addEventListener('fetch', (event) => {
             if (networkResponse && networkResponse.status === 200) {
               const responseClone = networkResponse.clone();
               caches.open(CACHE_NAME).then((cache) => {
-                cache.put(request, responseClone);
+                cache.put(request, responseClone).then(() => trimRuntimeCache(CACHE_NAME));
               });
             }
             return networkResponse;

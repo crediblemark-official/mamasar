@@ -86,7 +86,7 @@ export async function getAllUMKM(options?: {
         zone_name: schema.zones.name,
         zone_slug: schema.zones.slug,
         product_count: sql<number>`count(${schema.products.id})::int`,
-        sample_images_str: sql<string | null>`string_agg(${schema.products.image_url}, ',')`,
+        sample_images_str: sql<string | null>`string_agg(CASE WHEN ${schema.products.image_url} NOT LIKE 'data:%' THEN ${schema.products.image_url} END, ',')`,
       })
       .from(schema.umkm)
       .innerJoin(schema.zones, eq(schema.umkm.zone_id, schema.zones.id))
@@ -130,7 +130,7 @@ export async function getFeaturedStores(
         zone_name: schema.zones.name,
         zone_slug: schema.zones.slug,
         product_count: sql<number>`count(${schema.products.id})::int`,
-        sample_images_str: sql<string | null>`string_agg(${schema.products.image_url}, ',')`,
+        sample_images_str: sql<string | null>`string_agg(CASE WHEN ${schema.products.image_url} NOT LIKE 'data:%' THEN ${schema.products.image_url} END, ',')`,
       })
       .from(schema.umkm)
       .innerJoin(schema.zones, eq(schema.umkm.zone_id, schema.zones.id))
@@ -390,12 +390,14 @@ export async function getUMKMForVerification(zoneId?: number): Promise<UMKMVerif
       user_id: schema.umkm.user_id,
       owner_name: schema.users.name,
       owner_email: schema.users.email,
-      product_count: sql<number>`(SELECT count(*)::int FROM ${schema.products} WHERE ${schema.products.umkm_id} = ${schema.umkm.id})`,
+      product_count: sql<number>`count(${schema.products.id})::int`,
       created_at: schema.umkm.created_at,
     })
     .from(schema.umkm)
     .innerJoin(schema.zones, eq(schema.umkm.zone_id, schema.zones.id))
-    .leftJoin(schema.users, eq(schema.umkm.user_id, schema.users.id));
+    .leftJoin(schema.users, eq(schema.umkm.user_id, schema.users.id))
+    .leftJoin(schema.products, eq(schema.products.umkm_id, schema.umkm.id))
+    .groupBy(schema.umkm.id, schema.zones.id, schema.users.id);
 
   const rows = await (zoneId ? query.where(eq(schema.umkm.zone_id, zoneId)) : query)
     .orderBy(asc(schema.umkm.is_verified), desc(schema.umkm.verification_submitted_at), asc(schema.umkm.created_at));

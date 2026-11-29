@@ -3,12 +3,12 @@ interface CacheEntry<T> {
   expiresAt: number;
 }
 
-const MAX_CACHE_ENTRIES = 100;
+const MAX_CACHE_ENTRIES = 300;
 const store = new Map<string, CacheEntry<unknown>>();
 const inFlight = new Map<string, Promise<unknown>>();
 
 /**
- * SingleFlight in-memory cache with concurrent promise deduplication.
+ * SingleFlight in-memory cache with concurrent promise deduplication and LRU eviction.
  * Eliminates cache stampedes and thundering herd load spikes on Neon PostgreSQL.
  */
 export async function getOrSetCache<T>(
@@ -19,6 +19,9 @@ export async function getOrSetCache<T>(
   const now = Date.now();
   const cached = store.get(key);
   if (cached && cached.expiresAt > now) {
+    // Refresh recency order so hot keys stay cached
+    store.delete(key);
+    store.set(key, cached);
     return cached.value as T;
   }
 
@@ -31,13 +34,21 @@ export async function getOrSetCache<T>(
   const promise = (async () => {
     try {
       const value = await loader();
+      const writeNow = Date.now();
       if (store.size >= MAX_CACHE_ENTRIES) {
-        const firstKey = store.keys().next().value;
-        if (firstKey !== undefined) {
-          store.delete(firstKey);
+        for (const [k, entry] of store.entries()) {
+          if (entry.expiresAt <= writeNow) {
+            store.delete(k);
+          }
+        }
+        if (store.size >= MAX_CACHE_ENTRIES) {
+          const oldestKey = store.keys().next().value;
+          if (oldestKey !== undefined) {
+            store.delete(oldestKey);
+          }
         }
       }
-      store.set(key, { value, expiresAt: Date.now() + ttlMs });
+      store.set(key, { value, expiresAt: writeNow + ttlMs });
       return value;
     } finally {
       inFlight.delete(key);
