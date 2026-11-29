@@ -966,6 +966,19 @@ const navLinkClass = (active: boolean) =>
       }
 
       document.addEventListener('click', (e) => {
+        const waAnchor = (e.target as HTMLElement)?.closest('a[data-track-wa-product-id]') as HTMLAnchorElement | null;
+        if (waAnchor) {
+          const prodId = waAnchor.getAttribute('data-track-wa-product-id');
+          if (prodId) {
+            const url = `/api/products/${encodeURIComponent(prodId)}/wa-click`;
+            if (navigator.sendBeacon) {
+              navigator.sendBeacon(url);
+            } else {
+              fetch(url, { method: 'POST', keepalive: true }).catch(() => {});
+            }
+          }
+        }
+
         const anchor = (e.target as HTMLElement)?.closest('a');
         if (!anchor) return;
         const href = anchor.getAttribute('href');

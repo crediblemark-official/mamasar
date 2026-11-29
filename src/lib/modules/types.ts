@@ -117,6 +117,7 @@ export interface Product {
   gallery_images?: string[];
   description: string;
   views?: number;
+  wa_clicks?: number;
   is_sold_out?: number;
   stock_status?: string;
   production_capacity?: string;

@@ -1447,17 +1447,38 @@ export function initAdminClient() {
   function resetStep2ProductForm() {
     if (formStep2Product) {
       const nameInput = document.getElementById('productName') as HTMLInputElement | null;
+      const hidePriceInput = document.getElementById('prodHidePrice') as HTMLInputElement | null;
       const priceInput = document.getElementById('prodPrice') as HTMLInputElement | null;
       const origPriceInput = document.getElementById('prodOriginalPrice') as HTMLInputElement | null;
+      const stockInput = document.getElementById('prodStockStatus') as HTMLSelectElement | null;
+      const leadTimeInput = document.getElementById('prodOrderLeadTimeDays') as HTMLSelectElement | null;
+      const minOrderInput = document.getElementById('prodMinOrder') as HTMLInputElement | null;
+      const maxOrderInput = document.getElementById('prodMaxOrder') as HTMLInputElement | null;
       const shopeeInput = document.getElementById('prodShopee') as HTMLInputElement | null;
       const capacityInput = document.getElementById('prodProductionCapacity') as HTMLInputElement | null;
+      const shelfLifeInput = document.getElementById('prodShelfLifeNotes') as HTMLInputElement | null;
+      const deliveryInput = document.getElementById('prodDeliveryCoverage') as HTMLSelectElement | null;
       const descInput = document.getElementById('prodDesc') as HTMLTextAreaElement | null;
 
       if (nameInput) nameInput.value = '';
-      if (priceInput) priceInput.value = '';
-      if (origPriceInput) origPriceInput.value = '';
+      if (hidePriceInput) hidePriceInput.checked = false;
+      if (priceInput) {
+        priceInput.disabled = false;
+        priceInput.required = true;
+        priceInput.value = '';
+      }
+      if (origPriceInput) {
+        origPriceInput.disabled = false;
+        origPriceInput.value = '';
+      }
+      if (stockInput) stockInput.value = 'ready';
+      if (leadTimeInput) leadTimeInput.value = '0';
+      if (minOrderInput) minOrderInput.value = '1';
+      if (maxOrderInput) maxOrderInput.value = '';
       if (shopeeInput) shopeeInput.value = '';
       if (capacityInput) capacityInput.value = '';
+      if (shelfLifeInput) shelfLifeInput.value = '';
+      if (deliveryInput) deliveryInput.value = 'all_sumenep';
       if (descInput) descInput.value = '';
 
       petugasPhotos = [];
@@ -1472,6 +1493,22 @@ export function initAdminClient() {
 
   btnSubmitStep2?.addEventListener('click', () => {
     isAddMoreMode = false;
+  });
+
+  const prodHidePriceCheckbox = document.getElementById('prodHidePrice') as HTMLInputElement | null;
+  prodHidePriceCheckbox?.addEventListener('change', () => {
+    const priceInput = document.getElementById('prodPrice') as HTMLInputElement | null;
+    const origPriceInput = document.getElementById('prodOriginalPrice') as HTMLInputElement | null;
+    const isHidden = prodHidePriceCheckbox.checked;
+    if (priceInput) {
+      priceInput.disabled = isHidden;
+      priceInput.required = !isHidden;
+      if (isHidden) priceInput.value = '';
+    }
+    if (origPriceInput) {
+      origPriceInput.disabled = isHidden;
+      if (isHidden) origPriceInput.value = '';
+    }
   });
 
   // Step 2: Submit Product for Active Store

@@ -11,6 +11,7 @@ import {
 } from "../../../lib/db";
 import {
   formatRupiah,
+  formatProductPrice,
   formatPhoneDisplay,
   createProductWhatsAppUrl,
   getOptimizedImageUrl,
@@ -19,6 +20,7 @@ import {
 } from "../../../lib/utils";
 import {
   DEFAULT_PRODUCT_IMAGE,
+  DELIVERY_COVERAGE_LABELS,
   buildWhatsAppHelpUrl,
 } from "../../../lib/constants";
 import { isHttpsRequest } from "../../../lib/security";
@@ -99,13 +101,7 @@ const storeHref = product
   : "/toko";
 const sellerUrl = new URL(storeHref, Astro.url.origin).href;
 
-const deliveryLabels: Record<string, string> = {
-  all_sumenep: "Seluruh Wilayah Sumenep (COD / Ekspedisi Lokal)",
-  pickup_only: "Ambil di Tempat / Toko Penjual (Pickup Saja)",
-  local_village: "Sekitar Desa / Kelurahan Terdekat",
-  mwc_wide: "Satu Wilayah Kecamatan / MWC NU Terkait",
-  island_delivery: "Aman Kirim ke Wilayah Kepulauan (Tahan Jalur Laut)",
-};
+const deliveryLabels: Record<string, string> = DELIVERY_COVERAGE_LABELS;
 
 const waLink = product
   ? createProductWhatsAppUrl({
@@ -183,10 +179,12 @@ const productSchema = product
   : undefined;
 
 const pageTitle = product
-  ? `${product.name} - ${formatRupiah(product.price)} | Mamasar`
+  ? `${product.name} - ${formatProductPrice(product.price)} | Mamasar`
   : "Produk/Layanan Jasa Tidak Ditemukan (404) | Mamasar";
 const pageDescription = product
-  ? `Beli ${product.name} langsung dari ${product.umkm_name} (${product.zone_name}, Sumenep) seharga ${formatRupiah(product.price)}. Hubungi penjual warga NU langsung via WhatsApp tanpa perantara.`
+  ? product.price <= 0
+    ? `Temukan ${product.name} dari ${product.umkm_name} (${product.zone_name}, Sumenep). Hubungi penjual warga NU langsung via WhatsApp untuk info harga.`
+    : `Beli ${product.name} langsung dari ${product.umkm_name} (${product.zone_name}, Sumenep) seharga ${formatRupiah(product.price)}. Hubungi penjual warga NU langsung via WhatsApp tanpa perantara.`
   : "Maaf, produk/layanan jasa UMKM yang Anda cari tidak tersedia atau telah dihapus oleh penjual.";
 ---
 
@@ -386,9 +384,9 @@ const pageDescription = product
                   <div>
                     <div class="flex items-baseline gap-2.5 flex-wrap">
                       <span class="text-2xl sm:text-3xl font-black text-emerald-700 font-mono tabular-nums tracking-tight">
-                        {formatRupiah(product.price)}
+                        {formatProductPrice(product.price)}
                       </span>
-                      {hasDiscount && (
+                      {hasDiscount && product.price > 0 && (
                         <>
                           <span class="text-sm sm:text-base font-bold text-slate-500 line-through font-mono tabular-nums">
                             {formatRupiah(product.original_price!)}
@@ -640,6 +638,7 @@ const pageDescription = product
               <div class="hidden md:block space-y-2.5">
                 <a
                   href={waLink}
+                  data-track-wa-product-id={product.id}
                   target="_blank"
                   rel="noopener noreferrer"
                   class="w-full min-h-[48px] py-3 px-4 bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white rounded-lg font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 transition cursor-pointer"
@@ -781,6 +780,7 @@ const pageDescription = product
                 <div class="pt-2 space-y-2">
                   <a
                     href={waLink}
+                    data-track-wa-product-id={product.id}
                     target="_blank"
                     rel="noopener noreferrer"
                     class="w-full min-h-[44px] py-2 px-3 bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 rounded-lg text-xs font-bold font-mono flex items-center justify-center gap-2 transition cursor-pointer"
@@ -941,7 +941,7 @@ const pageDescription = product
                 </span>
               )}
               <span class="text-sm font-black text-emerald-700 block leading-tight font-mono tabular-nums">
-                {formatRupiah(product.price)}
+                {formatProductPrice(product.price)}
               </span>
             </div>
             {marketplace && (
@@ -957,6 +957,7 @@ const pageDescription = product
             )}
             <a
               href={waLink}
+              data-track-wa-product-id={product.id}
               target="_blank"
               rel="noopener noreferrer"
               class="flex-1 min-h-[44px] py-2.5 px-3 bg-emerald-700 active:bg-emerald-800 text-white rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition"
@@ -1028,7 +1029,7 @@ const pageDescription = product
                 </h4>
                 <div class="pt-1 flex items-center justify-center gap-2 flex-wrap">
                   <span class="text-xl sm:text-2xl font-black text-emerald-800 font-mono">
-                    {formatRupiah(product.price)}
+                    {formatProductPrice(product.price)}
                   </span>
                   {hasDiscount && (
                     <span class="text-xs font-bold text-slate-500 line-through font-mono">

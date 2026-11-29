@@ -1,6 +1,7 @@
 ---
-import { PRODUCT_CATEGORIES } from '../../../lib/constants';
+import { PRODUCT_CATEGORIES, DELIVERY_COVERAGE_OPTIONS } from '../../../lib/constants';
 import AppIcon from '../common/AppIcon.astro';
+import RantingSelect from '../common/RantingSelect.astro';
 
 interface Zone {
   id: number;
@@ -212,13 +213,13 @@ const scopeText = assignedZone ? `MWC ${assignedZone.name}` : 'PCNU Sumenep';
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="space-y-1.5">
               <label for="umkmName" class="block text-xs font-semibold text-slate-800">
-                Nama Usaha / Toko <span class="text-rose-600" aria-hidden="true">*</span>
+                Nama Toko / Usaha <span class="text-rose-600" aria-hidden="true">*</span>
               </label>
               <input
                 type="text"
                 id="umkmName"
                 name="name"
-                placeholder="Contoh: Dapur Barokah Bu Fatimah"
+                placeholder="Contoh: Toko Barokah Gapura"
                 required
                 class="w-full min-h-[44px] sm:min-h-[40px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition"
               />
@@ -226,14 +227,14 @@ const scopeText = assignedZone ? `MWC ${assignedZone.name}` : 'PCNU Sumenep';
 
             <div class="space-y-1.5">
               <label for="storePhone" class="block text-xs font-semibold text-slate-800">
-                Nomor WhatsApp Penjual <span class="text-rose-600" aria-hidden="true">*</span>
+                Nomor WhatsApp Aktif <span class="text-rose-600" aria-hidden="true">*</span>
               </label>
               <input
                 type="tel"
                 id="storePhone"
                 name="phone"
                 inputmode="tel"
-                placeholder="08xxxxxxxxxx (aktif WhatsApp)"
+                placeholder="Contoh: 081234567890"
                 required
                 class="w-full min-h-[44px] sm:min-h-[40px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono text-slate-900 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition"
               />
@@ -243,7 +244,7 @@ const scopeText = assignedZone ? `MWC ${assignedZone.name}` : 'PCNU Sumenep';
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="space-y-1.5">
               <label for="entryZoneId" class="block text-xs font-semibold text-slate-800">
-                Wilayah MWC Kecamatan <span class="text-rose-600" aria-hidden="true">*</span>
+                Wilayah MWC NU (Kecamatan) <span class="text-rose-600" aria-hidden="true">*</span>
               </label>
               <select
                 id="entryZoneId"
@@ -261,30 +262,73 @@ const scopeText = assignedZone ? `MWC ${assignedZone.name}` : 'PCNU Sumenep';
 
             <div class="space-y-1.5">
               <label for="entryRanting" class="block text-xs font-semibold text-slate-800">
-                Ranting NU (Desa / Kelurahan) <span class="text-rose-600" aria-hidden="true">*</span>
+                Ranting NU (Desa / Kelurahan)
               </label>
-              <input
-                type="text"
+              <RantingSelect
                 id="entryRanting"
-                name="ranting"
-                value={user.agent_ranting || ''}
-                placeholder="Nama desa / kelurahan"
-                required
-                class="w-full min-h-[44px] sm:min-h-[40px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition"
+                zoneSelectId="entryZoneId"
+                zones={zones}
+                initialZoneId={user.assigned_zone_id}
+                initialValue={user.agent_ranting || ''}
+                class="w-full min-h-[44px] sm:min-h-[40px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 cursor-pointer transition"
               />
             </div>
           </div>
 
           <div class="space-y-1.5">
             <label for="entryAddress" class="block text-xs font-semibold text-slate-800">
-              Alamat Lengkap / Dusun / RT &amp; RW (Opsional)
+              Alamat Lengkap / Dusun Fisik <span class="text-rose-600" aria-hidden="true">*</span>
             </label>
             <input
               type="text"
               id="entryAddress"
               name="address"
-              placeholder="Dusun, RT/RW, atau patokan lokasi usaha"
+              placeholder="Contoh: Dusun Karang Anyar, RT 01 RW 02"
+              required
               class="w-full min-h-[44px] sm:min-h-[40px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition"
+            />
+          </div>
+        </div>
+
+        {/* Kesiapan Konsumsi Acara NU & Partai Besar */}
+        <div class="px-4 sm:px-6 lg:px-8 py-5 border-b border-slate-200 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-800 inline-flex items-center gap-1.5">
+              <AppIcon name="calendar" size="xs" class="text-emerald-700" />
+              <span>Kesiapan Konsumsi Acara NU &amp; Partai Besar</span>
+            </span>
+            <span class="text-xs text-amber-700 font-semibold">* Syarat Mitra Tier 2</span>
+          </div>
+
+          <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer bg-white transition">
+            <input
+              type="checkbox"
+              id="entryBulkCatering"
+              name="orderModes"
+              value="bulk_catering"
+              class="mt-0.5 rounded text-emerald-700 focus:ring-emerald-700"
+            />
+            <div class="text-xs space-y-0.5">
+              <span class="font-bold text-slate-900 block">
+                Sanggup Menerima Pesanan Konsumsi / Acara NU
+              </span>
+              <span class="text-slate-600 text-[11px] block leading-relaxed">
+                Toko bersedia menyediakan konsumsi makanan/minuman partai besar atau katering untuk kegiatan jam'iyyah NU dan hajatan warga.
+              </span>
+            </div>
+          </label>
+
+          <div class="space-y-1">
+            <label for="entryMaxBulkOrder" class="block text-xs font-medium text-slate-700">
+              Kapasitas Maksimum Pesanan Partai Besar (Opsional)
+            </label>
+            <input
+              type="number"
+              id="entryMaxBulkOrder"
+              name="maxBulkOrder"
+              min="1"
+              placeholder="Contoh: 300 (porsi / kotak / bungkus)"
+              class="w-full min-h-[44px] sm:min-h-[38px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono text-slate-900 focus:border-emerald-700 focus:outline-none transition"
             />
           </div>
         </div>
@@ -294,52 +338,52 @@ const scopeText = assignedZone ? `MWC ${assignedZone.name}` : 'PCNU Sumenep';
           <div class="flex items-center justify-between flex-wrap gap-2">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-800 inline-flex items-center gap-1.5">
               <AppIcon name="shield-check" size="xs" class="text-emerald-700" />
-              <span>Legalitas &amp; Perizinan (Opsional)</span>
+              <span>Legalitas &amp; Izin Usaha</span>
             </span>
-            <span class="text-xs text-slate-600">Kosongkan jika belum ada</span>
+            <span class="text-xs text-slate-600">Opsional</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
             <div class="space-y-1">
-              <label for="storeNib" class="block text-xs font-medium text-slate-700">Nomor NIB OSS</label>
+              <label for="storeNib" class="block text-xs font-medium text-slate-700">Nomor Induk Berusaha (NIB OSS)</label>
               <input
                 type="text"
                 id="storeNib"
                 name="nib"
-                placeholder="13 digit NIB"
+                placeholder="Contoh: 1234567890123"
                 class="w-full min-h-[44px] sm:min-h-[38px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono text-slate-900 focus:border-emerald-700 focus:outline-none transition"
               />
             </div>
 
             <div class="space-y-1">
-              <label for="storeHalal" class="block text-xs font-medium text-slate-700">Sertifikat Halal</label>
+              <label for="storeHalal" class="block text-xs font-medium text-slate-700">Sertifikat Halal (BPJPH / Kemenag)</label>
               <input
                 type="text"
                 id="storeHalal"
                 name="halalCert"
-                placeholder="Nomor BPJPH"
+                placeholder="Contoh: ID35110001234560723"
                 class="w-full min-h-[44px] sm:min-h-[38px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono text-slate-900 focus:border-emerald-700 focus:outline-none transition"
               />
             </div>
 
             <div class="space-y-1">
-              <label for="storePirt" class="block text-xs font-medium text-slate-700">Nomor P-IRT</label>
+              <label for="storePirt" class="block text-xs font-medium text-slate-700">Izin P-IRT (Dinkes)</label>
               <input
                 type="text"
                 id="storePirt"
                 name="pirt"
-                placeholder="Nomor Dinkes"
+                placeholder="Contoh: P-IRT 2063529010123-26"
                 class="w-full min-h-[44px] sm:min-h-[38px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono text-slate-900 focus:border-emerald-700 focus:outline-none transition"
               />
             </div>
 
             <div class="space-y-1">
-              <label for="storeBpom" class="block text-xs font-medium text-slate-700">Izin BPOM</label>
+              <label for="storeBpom" class="block text-xs font-medium text-slate-700">Nomor Registrasi BPOM (MD/ML)</label>
               <input
                 type="text"
                 id="storeBpom"
                 name="bpom"
-                placeholder="MD / ML"
+                placeholder="Contoh: BPOM RI MD 231435001234"
                 class="w-full min-h-[44px] sm:min-h-[38px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono text-slate-900 focus:border-emerald-700 focus:outline-none transition"
               />
             </div>
@@ -443,21 +487,21 @@ const scopeText = assignedZone ? `MWC ${assignedZone.name}` : 'PCNU Sumenep';
       <div class="min-w-0 px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 lg:border-r lg:border-slate-200">
         <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
           <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">
-            Detail Barang Dagangan
+            Informasi Produk/Layanan Jasa
           </h2>
-          <span class="text-xs text-slate-600">Tanda * wajib diisi</span>
+          <span class="text-xs text-slate-600">* Wajib</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="space-y-1.5">
             <label for="productName" class="block text-xs font-semibold text-slate-800">
-              Nama Barang / Judul Iklan <span class="text-rose-600" aria-hidden="true">*</span>
+              Nama Produk/Layanan Jasa <span class="text-rose-600" aria-hidden="true">*</span>
             </label>
             <input
               type="text"
               id="productName"
               name="productName"
-              placeholder="Contoh: Rengginang Lorjuk Super Gurih"
+              placeholder="Contoh: Keripik Pisang Madu 250gr"
               required
               class="w-full min-h-[44px] sm:min-h-[40px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition"
             />
@@ -465,7 +509,7 @@ const scopeText = assignedZone ? `MWC ${assignedZone.name}` : 'PCNU Sumenep';
 
           <div class="space-y-1.5">
             <label for="prodCategory" class="block text-xs font-semibold text-slate-800">
-              Kategori Produk/Layanan Jasa <span class="text-rose-600" aria-hidden="true">*</span>
+              Kategori <span class="text-rose-600" aria-hidden="true">*</span>
             </label>
             <select
               id="prodCategory"
@@ -480,10 +524,10 @@ const scopeText = assignedZone ? `MWC ${assignedZone.name}` : 'PCNU Sumenep';
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="space-y-1.5">
             <label for="prodPrice" class="block text-xs font-semibold text-slate-800">
-              Harga Jual (Rp) <span class="text-rose-600" aria-hidden="true">*</span>
+              Harga (Rp) <span class="text-rose-600" aria-hidden="true">*</span>
             </label>
             <div class="relative">
               <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-600">Rp</span>
@@ -491,9 +535,9 @@ const scopeText = assignedZone ? `MWC ${assignedZone.name}` : 'PCNU Sumenep';
                 type="number"
                 id="prodPrice"
                 name="price"
-                placeholder="25000"
+                placeholder="16000"
                 required
-                min="500"
+                min="0"
                 step="500"
                 class="w-full min-h-[44px] sm:min-h-[40px] bg-white border border-slate-300 rounded-lg py-2 pr-3 pl-9 text-sm font-mono tabular-nums font-bold text-slate-900 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition"
               />
@@ -510,17 +554,141 @@ const scopeText = assignedZone ? `MWC ${assignedZone.name}` : 'PCNU Sumenep';
                 type="number"
                 id="prodOriginalPrice"
                 name="originalPrice"
-                placeholder="30000"
-                min="500"
+                placeholder="20000"
+                min="0"
                 step="500"
                 class="w-full min-h-[44px] sm:min-h-[40px] bg-white border border-slate-300 rounded-lg py-2 pr-3 pl-9 text-sm font-mono tabular-nums text-slate-900 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition"
               />
             </div>
           </div>
+        </div>
+
+        <label for="prodHidePrice" class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            id="prodHidePrice"
+            name="hidePrice"
+            value="1"
+            class="w-4 h-4 accent-emerald-700 rounded border-slate-300"
+          />
+          <span>Harga relatif / sembunyikan harga (tampil: <strong class="text-slate-900">Hubungi</strong>)</span>
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="prodStockStatus" class="block text-xs font-semibold text-slate-800">
+              Status Stok <span class="text-rose-600" aria-hidden="true">*</span>
+            </label>
+            <select
+              id="prodStockStatus"
+              name="stockStatus"
+              required
+              class="w-full min-h-[44px] sm:min-h-[40px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 cursor-pointer transition"
+            >
+              <option value="ready" selected>Ready Stock (Tersedia)</option>
+              <option value="po">Pre-Order (PO)</option>
+              <option value="sold_out">Habis</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="prodOrderLeadTimeDays" class="block text-xs font-semibold text-slate-800">
+              Waktu Persiapan / Pengerjaan
+            </label>
+            <select
+              id="prodOrderLeadTimeDays"
+              name="orderLeadTimeDays"
+              class="w-full min-h-[44px] sm:min-h-[40px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 cursor-pointer transition"
+            >
+              <option value="0" selected>Langsung Siap / Same-day</option>
+              <option value="1">PO H-1 (Siap 1 Hari)</option>
+              <option value="2">PO H-2 (Siap 2 Hari)</option>
+              <option value="3">PO H-3 (Siap 3 Hari)</option>
+              <option value="7">PO H-7 (Siap 1 Minggu)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="prodMinOrder" class="block text-xs font-semibold text-slate-800">
+              Minimal Pesanan
+            </label>
+            <input
+              type="number"
+              id="prodMinOrder"
+              name="minOrder"
+              min="1"
+              value="1"
+              placeholder="1"
+              class="w-full min-h-[44px] sm:min-h-[40px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="prodMaxOrder" class="block text-xs font-semibold text-slate-800">
+              Maksimal Pesanan (Opsional)
+            </label>
+            <input
+              type="number"
+              id="prodMaxOrder"
+              name="maxOrder"
+              min="1"
+              placeholder="Contoh: 300"
+              class="w-full min-h-[44px] sm:min-h-[40px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="prodProductionCapacity" class="block text-xs font-semibold text-slate-800">
+              Kapasitas Produksi (Opsional)
+            </label>
+            <input
+              type="text"
+              id="prodProductionCapacity"
+              name="productionCapacity"
+              placeholder="Contoh: 50 bungkus/hari"
+              class="w-full min-h-[44px] sm:min-h-[40px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="prodShelfLifeNotes" class="block text-xs font-semibold text-slate-800">
+              Ketahanan Produk (Khusus Makanan / Basah)
+            </label>
+            <input
+              type="text"
+              id="prodShelfLifeNotes"
+              name="shelfLifeNotes"
+              placeholder="Contoh: 2 hari suhu ruang, 1 bulan freezer"
+              class="w-full min-h-[44px] sm:min-h-[40px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="prodDeliveryCoverage" class="block text-xs font-semibold text-slate-800">
+              Jangkauan Pengiriman
+            </label>
+            <select
+              id="prodDeliveryCoverage"
+              name="deliveryCoverage"
+              class="w-full min-h-[44px] sm:min-h-[40px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 cursor-pointer transition"
+            >
+              {DELIVERY_COVERAGE_OPTIONS.map((opt) => (
+                <option value={opt.value} selected={opt.value === 'all_sumenep'}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
 
           <div class="space-y-1.5">
             <label for="prodShopee" class="block text-xs font-semibold text-slate-800">
-              Tautan Toko Online / Marketplace
+              Link Toko Online / Marketplace (Opsional)
             </label>
             <input
               type="url"
@@ -532,46 +700,16 @@ const scopeText = assignedZone ? `MWC ${assignedZone.name}` : 'PCNU Sumenep';
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="space-y-1.5">
-            <label for="prodStockStatus" class="block text-xs font-semibold text-slate-800">
-              Ketersediaan Stok <span class="text-rose-600" aria-hidden="true">*</span>
-            </label>
-            <select
-              id="prodStockStatus"
-              name="stockStatus"
-              required
-              class="w-full min-h-[44px] sm:min-h-[40px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 cursor-pointer transition"
-            >
-              <option value="ready" selected>Ready Stock (Siap Kirim)</option>
-              <option value="po">Pre-Order (PO)</option>
-              <option value="sold_out">Habis</option>
-            </select>
-          </div>
-
-          <div class="space-y-1.5">
-            <label for="prodProductionCapacity" class="block text-xs font-semibold text-slate-800">
-              Kapasitas / Estimasi PO (Opsional)
-            </label>
-            <input
-              type="text"
-              id="prodProductionCapacity"
-              name="productionCapacity"
-              placeholder="Misal: 50 bungkus/hari"
-              class="w-full min-h-[44px] sm:min-h-[40px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition"
-            />
-          </div>
-        </div>
-
         <div class="space-y-1.5">
           <label for="prodDesc" class="block text-xs font-semibold text-slate-800">
-            Deskripsi Produk/Layanan Jasa
+            Deskripsi Produk/Layanan Jasa <span class="text-rose-600" aria-hidden="true">*</span>
           </label>
           <textarea
             id="prodDesc"
             name="description"
             rows="4"
-            placeholder="Rasa, berat kemasan, varian, atau ketentuan pesanan..."
+            required
+            placeholder="Jelaskan rasa, komposisi, berat bersih, varian, dan pengiriman..."
             class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-900 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition"
           ></textarea>
         </div>

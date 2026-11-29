@@ -137,3 +137,23 @@ export function getPromoPaymentConfig() {
     qrisImageUrl: getEnv('PROMO_QRIS_IMAGE_URL') || '',
   };
 }
+
+export const DELIVERY_COVERAGE_OPTIONS = [
+  { value: 'all_sumenep', label: 'Seluruh Sumenep (COD / Ekspedisi)' },
+  { value: 'pickup_only', label: 'Ambil di Tempat Saja (Pickup)' },
+  { value: 'local_village', label: 'Sekitar Desa / Kelurahan Terdekat' },
+  { value: 'mwc_wide', label: 'Satu Wilayah MWC NU (Kecamatan)' },
+  { value: 'island_delivery', label: 'Aman Kirim ke Kepulauan (Tahan Kapal)' },
+  { value: 'java_area', label: 'Area Jawa (Ekspedisi / Kargo)' },
+  { value: 'all_indonesia', label: 'Seluruh Indonesia (Ekspedisi Nasional)' },
+] as const;
+
+export const DELIVERY_COVERAGE_LABELS: Record<string, string> = {
+  all_sumenep: 'Seluruh Wilayah Sumenep (COD / Ekspedisi Lokal)',
+  pickup_only: 'Ambil di Tempat / Toko Penjual (Pickup Saja)',
+  local_village: 'Sekitar Desa / Kelurahan Terdekat',
+  mwc_wide: 'Satu Wilayah Kecamatan / MWC NU Terkait',
+  island_delivery: 'Aman Kirim ke Wilayah Kepulauan (Tahan Jalur Laut)',
+  java_area: 'Area Pulau Jawa (Pengiriman Ekspedisi)',
+  all_indonesia: 'Seluruh Indonesia (Pengiriman Ekspedisi Nasional)',
+};

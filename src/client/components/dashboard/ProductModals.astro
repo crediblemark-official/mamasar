@@ -1,5 +1,5 @@
 ---
-import { PRODUCT_CATEGORIES } from '../../../lib/constants';
+import { PRODUCT_CATEGORIES, DELIVERY_COVERAGE_OPTIONS } from '../../../lib/constants';
 import AppIcon from '../common/AppIcon.astro';
 ---
 
@@ -78,6 +78,17 @@ import AppIcon from '../common/AppIcon.astro';
           />
         </div>
       </div>
+
+      <label for="editProdHidePrice" class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+        <input
+          type="checkbox"
+          id="editProdHidePrice"
+          name="hidePrice"
+          value="1"
+          class="w-4 h-4 accent-emerald-700 rounded border-slate-300"
+        />
+        <span>Harga relatif / sembunyikan harga (tampil: <strong class="text-slate-900">Hubungi</strong>)</span>
+      </label>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="space-y-1.5">
@@ -169,11 +180,9 @@ import AppIcon from '../common/AppIcon.astro';
             name="deliveryCoverage"
             class="w-full min-h-[40px] bg-white border border-slate-300 rounded-lg p-2.5 text-xs font-medium text-slate-900 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 cursor-pointer"
           >
-            <option value="all_sumenep">Seluruh Sumenep (COD / Ekspedisi)</option>
-            <option value="pickup_only">Ambil di Tempat Saja (Pickup)</option>
-            <option value="local_village">Sekitar Desa / Kelurahan Terdekat</option>
-            <option value="mwc_wide">Satu Wilayah MWC NU (Kecamatan)</option>
-            <option value="island_delivery">Aman Kirim ke Kepulauan (Tahan Kapal)</option>
+            {DELIVERY_COVERAGE_OPTIONS.map((opt) => (
+              <option value={opt.value}>{opt.label}</option>
+            ))}
           </select>
         </div>
 

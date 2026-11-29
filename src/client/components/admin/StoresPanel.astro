@@ -204,30 +204,33 @@ function storeInitials(name: string): string {
                   </div>
 
                   <div class="min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <h3 class="font-bold text-sm text-slate-900">{store.name}</h3>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <h3 class="font-bold text-sm text-slate-900 mr-0.5">{store.name}</h3>
                       {store.verification_status === 'submitted' && (
-                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-sky-900 bg-sky-50 px-2 py-0.5 rounded border border-sky-300">
+                        <span class="inline-flex items-center gap-1 text-[10px] leading-tight font-bold text-sky-900 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-300">
                           <span class="w-1.5 h-1.5 rounded-full bg-sky-600 animate-pulse"></span>
-                          <span>Menunggu Peninjauan</span>
+                          <span>Menunggu</span>
                         </span>
                       )}
                       {!store.user_id && !store.owner_email && (
-                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                          Data Awal (Belum Diklaim)
+                        <span
+                          title="Data Awal (Belum Diklaim)"
+                          class="inline-flex items-center text-[10px] leading-tight font-semibold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200"
+                        >
+                          Belum Diklaim
                         </span>
                       )}
-                      <span class="inline-flex items-center gap-1 text-xs font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
-                        <AppIcon name="map-pin" size="xs" />
-                        <span>MWC {store.zone_name}</span>
+                      <span class="inline-flex items-center gap-1 text-[10px] leading-tight font-medium text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">
+                        <AppIcon name="map-pin" size="xs" class="w-3 h-3" />
+                        <span>{store.zone_name.startsWith('MWC') ? store.zone_name : `MWC ${store.zone_name}`}</span>
                       </span>
                       {store.ranting && (
-                        <span class="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                        <span class="text-[10px] leading-tight font-semibold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
                           Desa {store.ranting}
                         </span>
                       )}
-                      <span class="text-xs font-mono tabular-nums text-slate-600">
-                        {store.product_count || 0} produk/layanan jasa<span class="hidden sm:inline"> ({formatDate(store.created_at)})</span>
+                      <span class="text-[11px] font-mono tabular-nums text-slate-500">
+                        {store.product_count || 0} produk/jasa<span class="hidden sm:inline"> ({formatDate(store.created_at)})</span>
                       </span>
                     </div>
                     <p class="hidden sm:block text-xs text-slate-600 truncate mt-0.5">
@@ -357,35 +360,38 @@ function storeInitials(name: string): string {
                   </div>
 
                   <div class="min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <h3 class="font-bold text-sm text-slate-900">{store.name}</h3>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <h3 class="font-bold text-sm text-slate-900 mr-0.5">{store.name}</h3>
                       {Number(store.is_verified) === 2 ? (
-                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-300">
+                        <span class="inline-flex items-center gap-1 text-[10px] leading-tight font-bold text-amber-900 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-300">
                           <span class="text-amber-600">⭐</span>
-                          <span>Mitra Resmi (Tier 2)</span>
+                          <span>Mitra Tier 2</span>
                         </span>
                       ) : (
-                        <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                          <AppIcon name="check" size="xs" />
+                        <span class="inline-flex items-center gap-1 text-[10px] leading-tight font-semibold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                          <AppIcon name="check" size="xs" class="w-3 h-3" />
                           <span>Terverifikasi MWC</span>
                         </span>
                       )}
                       {!store.user_id && !store.owner_email && (
-                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                          Data Awal (Belum Diklaim)
+                        <span
+                          title="Data Awal (Belum Diklaim)"
+                          class="inline-flex items-center text-[10px] leading-tight font-semibold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200"
+                        >
+                          Belum Diklaim
                         </span>
                       )}
-                      <span class="inline-flex items-center gap-1 text-xs font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
-                        <AppIcon name="map-pin" size="xs" />
-                        <span>MWC {store.zone_name}</span>
+                      <span class="inline-flex items-center gap-1 text-[10px] leading-tight font-medium text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">
+                        <AppIcon name="map-pin" size="xs" class="w-3 h-3" />
+                        <span>{store.zone_name.startsWith('MWC') ? store.zone_name : `MWC ${store.zone_name}`}</span>
                       </span>
                       {store.ranting && (
-                        <span class="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                        <span class="text-[10px] leading-tight font-semibold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
                           Desa {store.ranting}
                         </span>
                       )}
-                      <span class="text-xs font-mono tabular-nums text-slate-600">
-                        {store.product_count || 0} produk/layanan jasa
+                      <span class="text-[11px] font-mono tabular-nums text-slate-500">
+                        {store.product_count || 0} produk/jasa
                       </span>
                     </div>
                     <p class="hidden sm:block text-xs text-slate-600 truncate mt-0.5">

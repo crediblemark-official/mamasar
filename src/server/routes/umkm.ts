@@ -60,6 +60,9 @@ export const umkmRoutes = new Elysia({ name: 'routes:umkm', prefix: '/umkm' })
       const pirt = strField(data, 'pirt') || undefined;
       const bpom = strField(data, 'bpom') || undefined;
       const otherLegalities = strField(data, 'otherLegalities') || undefined;
+      const orderModes = strField(data, 'orderModes') || undefined;
+      const rawMaxBulk = strField(data, 'maxBulkOrder');
+      const maxBulkOrder = rawMaxBulk && !isNaN(Number(rawMaxBulk)) && Number(rawMaxBulk) > 0 ? Number(rawMaxBulk) : undefined;
 
       if (!name || !phone || !zoneId) {
         return jsonResponse(
@@ -108,6 +111,8 @@ export const umkmRoutes = new Elysia({ name: 'routes:umkm', prefix: '/umkm' })
           pirt,
           bpom,
           otherLegalities,
+          orderModes,
+          maxBulkOrder,
         },
         { verified: true }
       );

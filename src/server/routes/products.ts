@@ -8,6 +8,7 @@ import {
   getAllZones,
   getUMKMByUserId,
   getUMKMScope,
+  incrementProductWaClicks,
   toggleProductStock,
   updateProduct,
 } from '../../lib/db';
@@ -92,11 +93,13 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
 
       const targetUmkmId = explicitUmkmId ?? userStore?.id ?? user.umkm?.id;
       const productName = strField(data, 'productName');
-      const price = Number(strField(data, 'price'));
+      const hidePrice = ['1', 'true', 'on'].includes(strField(data, 'hidePrice').toLowerCase());
+      const rawPriceValue = Number(strField(data, 'price'));
+      const price = hidePrice ? 0 : rawPriceValue;
       const category = strField(data, 'category') || 'Makanan & Minuman';
       const description = strField(data, 'description');
 
-      if (!productName || !Number.isFinite(price) || price <= 0) {
+      if (!productName || (!hidePrice && (!Number.isFinite(price) || price <= 0))) {
         return jsonResponse(
           { success: false, message: 'Nama produk/layanan jasa dan harga valid wajib diisi.' },
           400
@@ -152,7 +155,7 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
       const shelfLifeNotes = strField(data, 'shelfLifeNotes') || undefined;
       const rawOrigPrice = strField(data, 'originalPrice');
       const originalPrice =
-        rawOrigPrice && Number(rawOrigPrice) > 0 ? Number(rawOrigPrice) : undefined;
+        !hidePrice && rawOrigPrice && Number(rawOrigPrice) > 0 ? Number(rawOrigPrice) : undefined;
       const galleryImages = (await resolveGalleryImages(data?.galleryImages)) || [];
       const imageUrl = await saveUploadedImage({ imageFile, imageBase64 });
 
@@ -274,15 +277,19 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
         : undefined;
       const shelfLifeNotes = hasField('shelfLifeNotes') ? strField(data, 'shelfLifeNotes') : undefined;
       const rawOrigPrice = strField(data, 'originalPrice');
+      const hidePrice = ['1', 'true', 'on'].includes(strField(data, 'hidePrice').toLowerCase());
+      const finalPrice = hidePrice ? 0 : price;
       const originalPrice =
-        hasField('originalPrice')
-          ? rawOrigPrice && !isNaN(Number(rawOrigPrice)) && Number(rawOrigPrice) > 0
-            ? Number(rawOrigPrice)
-            : null
-          : undefined;
+        hidePrice
+          ? null
+          : hasField('originalPrice')
+            ? rawOrigPrice && !isNaN(Number(rawOrigPrice)) && Number(rawOrigPrice) > 0
+              ? Number(rawOrigPrice)
+              : null
+            : undefined;
       const galleryImages = await resolveGalleryImages(data?.galleryImages);
 
-      if (!Number.isInteger(productId) || productId <= 0 || !name || !Number.isFinite(price) || price <= 0) {
+      if (!Number.isInteger(productId) || productId <= 0 || !name || (!hidePrice && (!Number.isFinite(finalPrice) || finalPrice <= 0))) {
         return jsonResponse(
           { success: false, message: 'ID produk/layanan jasa, nama, dan harga valid wajib diisi.' },
           400
@@ -299,7 +306,7 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
 
       const success = await updateProduct(productId, user.umkm.id, {
         name,
-        price,
+        price: finalPrice,
         originalPrice,
         category,
         imageUrl,
@@ -437,5 +444,17 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
       );
     } catch (err) {
       return jsonError(500, 'Terjadi kesalahan server.', err);
+    }
+  })
+  .post('/:id/wa-click', async ({ params }) => {
+    try {
+      const productId = Number(params.id);
+      if (!Number.isInteger(productId) || productId <= 0) {
+        return jsonResponse({ success: false }, 400);
+      }
+      const result = await incrementProductWaClicks(productId);
+      return jsonResponse({ success: result.success }, result.success ? 200 : 404);
+    } catch {
+      return jsonResponse({ success: false }, 500);
     }
   });

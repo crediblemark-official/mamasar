@@ -1,5 +1,6 @@
 ---
 import AppIcon from "../common/AppIcon.astro";
+import RantingSelect from "../common/RantingSelect.astro";
 
 interface Zone {
   id: number;
@@ -337,12 +338,11 @@ const {
               >
                 Ranting NU (Desa / Kelurahan)
               </label>
-              <input
-                type="text"
+              <RantingSelect
                 id="storeRanting"
-                name="ranting"
-                placeholder="Contoh: Gapura Barat / Paberasan"
-                class="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg p-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 transition"
+                zoneSelectId="storeZoneId"
+                zones={zones}
+                class="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg p-2.5 text-xs sm:text-sm font-semibold text-slate-900 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 cursor-pointer transition"
               />
             </div>
           </div>

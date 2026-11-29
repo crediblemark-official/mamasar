@@ -745,6 +745,8 @@ export async function createStoreByPetugas(
     pirt?: string;
     bpom?: string;
     otherLegalities?: string;
+    orderModes?: string;
+    maxBulkOrder?: number | null;
   },
   options?: { verified?: boolean }
 ): Promise<{
@@ -817,6 +819,8 @@ export async function createStoreByPetugas(
       pirt: data.pirt || null,
       bpom: data.bpom || null,
       other_legalities: data.otherLegalities || null,
+      order_modes: data.orderModes || null,
+      max_bulk_order: data.maxBulkOrder ?? null,
     })
     .returning({ id: schema.umkm.id, name: schema.umkm.name, phone: schema.umkm.phone });
 

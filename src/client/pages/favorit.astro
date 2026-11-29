@@ -36,6 +36,7 @@ if (user) {
 }
 
 function formatRupiah(amount: number) {
+  if (!Number.isFinite(amount) || amount <= 0) return 'Hubungi';
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
     currency: "IDR",

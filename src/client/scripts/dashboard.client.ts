@@ -582,6 +582,7 @@ export function initDashboardClient() {
 
       const idInput = document.getElementById('editProductId') as HTMLInputElement | null;
       const nameInput = document.getElementById('editProdName') as HTMLInputElement | null;
+      const hidePriceInput = document.getElementById('editProdHidePrice') as HTMLInputElement | null;
       const priceInput = document.getElementById('editProdPrice') as HTMLInputElement | null;
       const origPriceInput = document.getElementById('editProdOriginalPrice') as HTMLInputElement | null;
       const catSelect = document.getElementById('editProdCategory') as HTMLSelectElement | null;
@@ -595,10 +596,19 @@ export function initDashboardClient() {
       const deliverySelect = document.getElementById('editProdDeliveryCoverage') as HTMLSelectElement | null;
       const shelfLifeInput = document.getElementById('editProdShelfLife') as HTMLInputElement | null;
 
+      const isPriceHidden = Number(price) <= 0;
       if (idInput) idInput.value = id;
       if (nameInput) nameInput.value = name;
-      if (priceInput) priceInput.value = price;
-      if (origPriceInput) origPriceInput.value = originalPrice;
+      if (hidePriceInput) hidePriceInput.checked = isPriceHidden;
+      if (priceInput) {
+        priceInput.disabled = isPriceHidden;
+        priceInput.required = !isPriceHidden;
+        priceInput.value = isPriceHidden ? '' : price;
+      }
+      if (origPriceInput) {
+        origPriceInput.disabled = isPriceHidden;
+        origPriceInput.value = isPriceHidden ? '' : originalPrice;
+      }
       if (catSelect) catSelect.value = category;
       if (descInput) descInput.value = desc;
       if (shopeeInput) shopeeInput.value = shopee;
@@ -615,6 +625,22 @@ export function initDashboardClient() {
 
       openModal('edit-product');
     });
+  });
+
+  const editHidePriceCheckbox = document.getElementById('editProdHidePrice') as HTMLInputElement | null;
+  editHidePriceCheckbox?.addEventListener('change', () => {
+    const priceInput = document.getElementById('editProdPrice') as HTMLInputElement | null;
+    const origPriceInput = document.getElementById('editProdOriginalPrice') as HTMLInputElement | null;
+    const isHidden = editHidePriceCheckbox.checked;
+    if (priceInput) {
+      priceInput.disabled = isHidden;
+      priceInput.required = !isHidden;
+      if (isHidden) priceInput.value = '';
+    }
+    if (origPriceInput) {
+      origPriceInput.disabled = isHidden;
+      if (isHidden) origPriceInput.value = '';
+    }
   });
 
   const editStockSelect = document.getElementById('editProdStockStatus') as HTMLSelectElement | null;

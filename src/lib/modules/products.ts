@@ -81,6 +81,7 @@ export function toProduct(row: ProductRow): Product {
       : [],
     description: row.description ?? '',
     views: row.views ?? 0,
+    wa_clicks: row.wa_clicks ?? 0,
     is_sold_out: row.is_sold_out ?? 0,
     stock_status: row.stock_status ?? 'ready',
     production_capacity: row.production_capacity ?? undefined,
@@ -363,6 +364,20 @@ export async function incrementProductViews(slug: string): Promise<{ success: bo
     return { success: rows.length > 0 };
   } catch (err) {
     console.error('Error incrementing views:', err);
+    return { success: false };
+  }
+}
+
+export async function incrementProductWaClicks(productId: number): Promise<{ success: boolean }> {
+  try {
+    const rows = await getDb()
+      .update(schema.products)
+      .set({ wa_clicks: sql`COALESCE(${schema.products.wa_clicks}, 0) + 1` })
+      .where(eq(schema.products.id, productId))
+      .returning({ id: schema.products.id });
+    return { success: rows.length > 0 };
+  } catch (err) {
+    console.error('Error incrementing wa_clicks:', err);
     return { success: false };
   }
 }

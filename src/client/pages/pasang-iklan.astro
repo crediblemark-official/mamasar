@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import AppIcon from '../components/common/AppIcon.astro';
 import { getUMKMByUserId } from '../../lib/db';
 import { resolveUser } from '../../lib/neon-auth';
-import { PRODUCT_CATEGORIES, DEFAULT_PRODUCT_IMAGE } from '../../lib/constants';
+import { PRODUCT_CATEGORIES, DEFAULT_PRODUCT_IMAGE, DELIVERY_COVERAGE_OPTIONS } from '../../lib/constants';
 
 const user = await resolveUser(Astro.request);
 if (!user) {
@@ -154,6 +154,17 @@ if (!userStore) {
               </div>
             </div>
 
+            <label for="hidePrice" class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                id="hidePrice"
+                name="hidePrice"
+                value="1"
+                class="w-4 h-4 accent-emerald-700 rounded border-slate-300"
+              />
+              <span>Harga relatif / sembunyikan harga (tampil: <strong class="text-slate-900">Hubungi</strong>)</span>
+            </label>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="space-y-1.5">
                 <label for="stockStatus" class="block text-xs font-bold text-slate-700">
@@ -258,11 +269,11 @@ if (!userStore) {
                   name="deliveryCoverage"
                   class="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg p-2.5 text-xs sm:text-sm font-semibold text-slate-900 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 cursor-pointer transition"
                 >
-                  <option value="all_sumenep" selected>Seluruh Sumenep (COD / Ekspedisi)</option>
-                  <option value="pickup_only">Ambil di Tempat Saja (Pickup)</option>
-                  <option value="local_village">Sekitar Desa / Kelurahan Terdekat</option>
-                  <option value="mwc_wide">Satu Wilayah MWC NU (Kecamatan)</option>
-                  <option value="island_delivery">Aman Kirim ke Kepulauan (Tahan Kapal)</option>
+                  {DELIVERY_COVERAGE_OPTIONS.map((opt) => (
+                    <option value={opt.value} selected={opt.value === 'all_sumenep'}>
+                      {opt.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -758,16 +769,39 @@ if (!userStore) {
       item.classList.toggle('text-slate-600', !done);
     }
 
+    function syncHidePriceState() {
+      const hideCb = document.getElementById('hidePrice') as HTMLInputElement | null;
+      const priceInput = document.getElementById('price') as HTMLInputElement | null;
+      const origInput = document.getElementById('originalPrice') as HTMLInputElement | null;
+      const isHidden = Boolean(hideCb?.checked);
+
+      if (priceInput) {
+        priceInput.disabled = isHidden;
+        priceInput.required = !isHidden;
+        if (isHidden) priceInput.value = '';
+      }
+      if (origInput) {
+        origInput.disabled = isHidden;
+        if (isHidden) origInput.value = '';
+      }
+    }
+
+    document.getElementById('hidePrice')?.addEventListener('change', () => {
+      syncHidePriceState();
+      updatePreview();
+    });
+
     function updatePreview() {
       const nameVal = (document.getElementById('productName') as HTMLInputElement | null)?.value.trim() || '';
       const categoryVal = (document.getElementById('category') as HTMLSelectElement | null)?.value.trim() || '';
+      const isPriceHidden = Boolean((document.getElementById('hidePrice') as HTMLInputElement | null)?.checked);
       const rawPrice = (document.getElementById('price') as HTMLInputElement | null)?.value || '';
       const rawOriginal = (document.getElementById('originalPrice') as HTMLInputElement | null)?.value || '';
       const stockVal = (document.getElementById('stockStatus') as HTMLSelectElement | null)?.value || 'ready';
 
       const priceNum = Number(rawPrice);
       const originalNum = Number(rawOriginal);
-      const hasValidPrice = Number.isFinite(priceNum) && priceNum > 0;
+      const hasValidPrice = isPriceHidden || (Number.isFinite(priceNum) && priceNum > 0);
 
       if (previewImg) {
         previewImg.src = photos.length > 0 ? photos[0] : defaultPreviewImg;
@@ -788,13 +822,15 @@ if (!userStore) {
       }
 
       if (previewPrice) {
-        previewPrice.textContent = hasValidPrice
-          ? `Rp ${priceNum.toLocaleString('id-ID')}`
-          : 'Rp 16.000';
+        previewPrice.textContent = isPriceHidden
+          ? 'Hubungi'
+          : hasValidPrice
+            ? `Rp ${priceNum.toLocaleString('id-ID')}`
+            : 'Rp 16.000';
       }
 
       if (previewOriginalPrice) {
-        if (hasValidPrice && Number.isFinite(originalNum) && originalNum > priceNum) {
+        if (!isPriceHidden && hasValidPrice && Number.isFinite(originalNum) && originalNum > priceNum) {
           previewOriginalPrice.textContent = `Rp ${originalNum.toLocaleString('id-ID')}`;
           previewOriginalPrice.classList.remove('hidden');
         } else {

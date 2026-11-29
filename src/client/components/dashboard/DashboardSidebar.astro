@@ -41,7 +41,7 @@ const activeMobileTitleMap: Record<
   string
 > = {
   overview: "Ringkasan Toko",
-  products: "Produk/Layanan Jasa",
+  products: "Produk & Jasa",
   cashbook: "Buku Kas Usaha",
   profile: "Profil & Data Toko",
   services: "Klinik UMKM",
@@ -73,17 +73,18 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
           type="button"
           data-trigger="open-promo"
           aria-label="Promosi dan Sundul"
-          class="min-w-[44px] min-h-[44px] px-2.5 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-xs rounded-lg border border-slate-300 transition inline-flex items-center justify-center gap-1 cursor-pointer"
+          class="min-w-[36px] h-9 px-2.5 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-xs rounded-lg border border-slate-300 transition inline-flex items-center justify-center gap-1 cursor-pointer"
         >
           <AppIcon name="zap" size="xs" class="text-amber-600" />
           <span class="hidden min-[390px]:inline">Promosi</span>
         </button>
         <a
           href="/pasang-iklan"
-          class="min-h-[44px] py-2 px-3 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs rounded-lg shrink-0 transition inline-flex items-center gap-1"
+          aria-label="Tambah Produk atau Layanan Jasa"
+          class="h-9 px-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs rounded-lg shrink-0 transition inline-flex items-center gap-1 whitespace-nowrap"
         >
           <AppIcon name="plus" size="xs" />
-          <span>Produk/Layanan Jasa</span>
+          <span>Tambah</span>
         </a>
       </>
     )}

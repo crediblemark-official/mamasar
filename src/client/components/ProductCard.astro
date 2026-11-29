@@ -1,6 +1,6 @@
 ---
 import type { Product } from '../../lib/db';
-import { formatRupiah, createProductWhatsAppUrl, getOptimizedImageUrl, getImageSrcSet } from '../../lib/utils';
+import { formatRupiah, formatProductPrice, createProductWhatsAppUrl, getOptimizedImageUrl, getImageSrcSet } from '../../lib/utils';
 import { DEFAULT_PRODUCT_IMAGE } from '../../lib/constants';
 import AppIcon from './common/AppIcon.astro';
 
@@ -134,9 +134,9 @@ const storeInitials =
             )}
             <div class="flex items-baseline gap-1.5 flex-wrap">
               <span class="text-sm sm:text-base font-mono font-semibold tracking-wider text-white tabular-nums drop-shadow-sm">
-                {formatRupiah(product.price)}
+                {formatProductPrice(product.price)}
               </span>
-              {hasDiscount && (
+              {hasDiscount && product.price > 0 && (
                 <span class="text-xs text-slate-200 line-through font-mono tabular-nums">
                   {formatRupiah(product.original_price!)}
                 </span>
@@ -272,6 +272,7 @@ const storeInitials =
           </a>
           <a
             href={waLink}
+            data-track-wa-product-id={product.id}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Hubungi WhatsApp ${product.umkm_name} untuk ${product.name}`}
@@ -309,6 +310,7 @@ const storeInitials =
               ) : null}
               <a
                 href={waLink}
+            data-track-wa-product-id={product.id}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Hubungi WhatsApp ${product.umkm_name} untuk ${product.name}`}

@@ -1,5 +1,5 @@
 ---
-import { formatRupiah } from '../../../lib/utils';
+import { formatRupiah, formatProductPrice } from '../../../lib/utils';
 import type { NotificationItem } from '../../../lib/db';
 import AppIcon from '../common/AppIcon.astro';
 
@@ -13,6 +13,7 @@ interface Product {
   is_sold_out?: boolean | number | null;
   stock_status?: string | null;
   views?: number;
+  wa_clicks?: number;
   is_featured?: number | null;
   featured_until?: string | null;
 }
@@ -31,6 +32,13 @@ interface Props {
     slug?: string;
     name: string;
     zone_name: string;
+    logo_url?: string | null;
+    address?: string | null;
+    maps_url?: string | null;
+    nib?: string | null;
+    halal_cert?: string | null;
+    pirt?: string | null;
+    bpom?: string | null;
     is_verified?: boolean | number | null;
     bump_credits?: number;
     products?: Product[];
@@ -55,17 +63,38 @@ const products = store.products || [];
 const bumpCredits = store.bump_credits ?? 3;
 const activeCount = products.filter((p) => !p.is_sold_out).length;
 const totalViews = products.reduce((sum, p) => sum + (Number(p.views) || 0), 0);
+const totalWaClicks = products.reduce((sum, p) => sum + (Number(p.wa_clicks) || 0), 0);
 const topProducts = products.slice(0, 5);
 const recentCash = cashbookEntries.slice(0, 4);
+
+const sortedByViews = [...products].sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0));
+const topViewedProduct = sortedByViews[0] && (Number(sortedByViews[0].views) || 0) > 0 ? sortedByViews[0] : null;
+const zeroViewCount = products.filter((p) => !p.is_sold_out && (Number(p.views) || 0) === 0).length;
+const lowConversionProduct = sortedByViews.find(
+  (p) => (Number(p.views) || 0) >= 10 && (Number(p.wa_clicks) || 0) === 0
+);
+
+const profileChecks = [
+  { label: 'Logo Toko', done: Boolean(store.logo_url), href: '/dashboard/profil#store-logo-section' },
+  { label: 'Alamat Lengkap', done: Boolean(store.address && store.address.trim().length >= 5), href: '/dashboard/profil' },
+  { label: 'Titik Google Maps', done: Boolean(store.maps_url), href: '/dashboard/profil' },
+  { label: 'Min. 2 Produk/Jasa', done: products.length >= 2, href: '/pasang-iklan' },
+  { label: 'Legalitas (NIB/Halal/P-IRT)', done: Boolean(store.nib || store.halal_cert || store.pirt || store.bpom), href: '/dashboard/profil' },
+];
+const completedProfileCount = profileChecks.filter((c) => c.done).length;
+const nextMissingProfile = profileChecks.find((c) => !c.done);
+
+const hasCashActivity = cashbookSummary.totalIncome > 0 || cashbookSummary.totalExpense > 0;
+const netCashflow = cashbookSummary.totalIncome - cashbookSummary.totalExpense;
 ---
 
 <section id="panel-overview">
-  {/* 4-Column Hairline KPI Strip: Horizontal Scroll on Mobile, 4x1 on Desktop */}
+  {/* 5-Column Hairline KPI Strip: Horizontal Scroll on Mobile, 5x1 on Desktop */}
   <div
     tabindex="0"
     role="region"
     aria-label="Ringkasan statistik toko"
-    class="flex lg:grid lg:grid-cols-4 overflow-x-auto no-scrollbar snap-x snap-mandatory divide-x divide-slate-200 border-b border-slate-200 bg-white"
+    class="flex lg:grid lg:grid-cols-5 overflow-x-auto no-scrollbar snap-x snap-mandatory divide-x divide-slate-200 border-b border-slate-200 bg-white"
   >
     <div class="shrink-0 min-w-[160px] sm:min-w-[190px] lg:min-w-0 snap-start px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
       <span class="text-xs font-medium text-slate-600 block whitespace-nowrap">Produk/Layanan Jasa Tayang</span>
@@ -80,6 +109,16 @@ const recentCash = cashbookEntries.slice(0, 4);
       <span class="mt-0.5 text-xl font-bold text-slate-900 font-mono tabular-nums block">
         {totalViews.toLocaleString('id-ID')}
       </span>
+    </div>
+
+    <div class="shrink-0 min-w-[160px] sm:min-w-[190px] lg:min-w-0 snap-start px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
+      <span class="text-xs font-medium text-slate-600 block whitespace-nowrap">Klik WhatsApp</span>
+      <div class="mt-0.5 flex items-baseline gap-1.5 whitespace-nowrap">
+        <span class="text-xl font-bold text-emerald-700 font-mono tabular-nums">
+          {totalWaClicks.toLocaleString('id-ID')}
+        </span>
+        <span class="text-xs text-slate-600">minat</span>
+      </div>
     </div>
 
     <div class="shrink-0 min-w-[170px] sm:min-w-[190px] lg:min-w-0 snap-start px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
@@ -102,19 +141,19 @@ const recentCash = cashbookEntries.slice(0, 4);
     {/* Notifications Strip (Collapsed to latest 1 on mobile) */}
     {notifications.length > 0 && (
       <div class="space-y-2 pb-4 border-b border-slate-200" data-notifications-panel>
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Pemberitahuan Terbaru</h3>
-          <div class="flex items-center gap-3">
-            {notifications.some((n) => n.is_read === 0) && (
-              <button
-                type="button"
-                class="btn-mark-all-read text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer"
-              >
-                Tandai semua dibaca
-              </button>
-            )}
-            <span class="text-xs text-slate-600 font-mono tabular-nums">{notifications.length} pesan</span>
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <div class="flex items-center gap-2 min-w-0">
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider whitespace-nowrap">Pemberitahuan</h3>
+            <span class="text-[11px] text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded font-mono tabular-nums whitespace-nowrap">{notifications.length} pesan</span>
           </div>
+          {notifications.some((n) => n.is_read === 0) && (
+            <button
+              type="button"
+              class="btn-mark-all-read text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Tandai semua dibaca
+            </button>
+          )}
         </div>
         <ul class="divide-y divide-slate-100">
           {notifications.map((n, nIdx) => (
@@ -139,6 +178,106 @@ const recentCash = cashbookEntries.slice(0, 4);
         </ul>
       </div>
     )}
+
+  {/* Insight Toko */}
+  <div class="space-y-3 pb-4 border-b border-slate-200">
+    <div class="flex items-center justify-between gap-2">
+      <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Insight Toko</h3>
+      <span class="text-[11px] text-slate-500">Ringkasan performa &amp; saran</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      {/* 1. Performa Produk & Minat WA */}
+      <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/60 space-y-2 flex flex-col justify-between">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Performa &amp; Minat WA</span>
+            <AppIcon name="eye" size="xs" class="text-emerald-700" />
+          </div>
+          {topViewedProduct ? (
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Terlaris dilihat: <strong class="text-slate-900">{topViewedProduct.name}</strong> ({topViewedProduct.views || 0} dilihat, {topViewedProduct.wa_clicks || 0} klik WA).
+            </p>
+          ) : (
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Belum ada kunjungan produk. Bagikan tautan toko Anda atau gunakan Token Sundul.
+            </p>
+          )}
+          {lowConversionProduct ? (
+            <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1 leading-snug">
+              <strong>{lowConversionProduct.name}</strong> sering dilihat tapi belum ada klik WA — cek kejelasan harga &amp; deskripsi.
+            </p>
+          ) : zeroViewCount > 0 ? (
+            <p class="text-[11px] text-slate-600">
+              Ada <strong>{zeroViewCount}</strong> produk belum pernah dilihat.
+            </p>
+          ) : null}
+        </div>
+        <a href="/dashboard/produk" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1 pt-1">
+          <span>Kelola Produk</span>
+          <AppIcon name="arrow-right" size="xs" />
+        </a>
+      </div>
+
+      {/* 2. Kelengkapan Profil & Peluang Verifikasi */}
+      <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/60 space-y-2 flex flex-col justify-between">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Kelengkapan Toko</span>
+            <span class="text-[11px] font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+              {completedProfileCount}/{profileChecks.length}
+            </span>
+          </div>
+          {nextMissingProfile ? (
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Lengkapi <strong class="text-slate-900">{nextMissingProfile.label}</strong> untuk meningkatkan kepercayaan pembeli &amp; peluang verifikasi Tier 2.
+            </p>
+          ) : (
+            <p class="text-xs text-emerald-800 font-medium leading-relaxed">
+              Profil toko Anda sudah lengkap dan siap dipercaya pembeli.
+            </p>
+          )}
+        </div>
+        <a
+          href={nextMissingProfile ? nextMissingProfile.href : '/dashboard/profil'}
+          class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1 pt-1"
+        >
+          <span>{nextMissingProfile ? `Lengkapi ${nextMissingProfile.label}` : 'Lihat Profil'}</span>
+          <AppIcon name="arrow-right" size="xs" />
+        </a>
+      </div>
+
+      {/* 3. Kesehatan Kas Usaha */}
+      <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/60 space-y-2 flex flex-col justify-between">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Kesehatan Kas</span>
+            <AppIcon name="cash" size="xs" class="text-emerald-700" />
+          </div>
+          {hasCashActivity ? (
+            <div class="text-xs text-slate-700 space-y-0.5">
+              <p>Masuk: <strong class="font-mono text-emerald-700">{formatRupiah(cashbookSummary.totalIncome)}</strong></p>
+              <p>Keluar: <strong class="font-mono text-rose-700">{formatRupiah(cashbookSummary.totalExpense)}</strong></p>
+              <p class="pt-0.5">
+                Status:{' '}
+                <strong class={netCashflow >= 0 ? 'text-emerald-800' : 'text-rose-700'}>
+                  {netCashflow >= 0 ? `Surplus ${formatRupiah(netCashflow)}` : `Defisit ${formatRupiah(Math.abs(netCashflow))}`}
+                </strong>
+              </p>
+            </div>
+          ) : (
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Belum ada catatan pemasukan atau pengeluaran. Mulai catat transaksi harian agar arus kas terpantau.
+            </p>
+          )}
+        </div>
+        <a href="/dashboard/kas" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1 pt-1">
+          <span>Buka Buku Kas</span>
+          <AppIcon name="arrow-right" size="xs" />
+        </a>
+      </div>
+    </div>
+  </div>
 
   {/* Main 2-Column Operational Summary */}
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -181,7 +320,7 @@ const recentCash = cashbookEntries.slice(0, 4);
                     ) : null}
                   </div>
                   <div class="flex items-center gap-2 text-xs text-slate-600">
-                    <span class="font-bold text-slate-900 font-mono tabular-nums">{formatRupiah(prod.price)}</span>
+                    <span class="font-bold text-slate-900 font-mono tabular-nums">{formatProductPrice(prod.price)}</span>
                     <span class="text-slate-300" aria-hidden="true">·</span>
                     <span>{prod.category}</span>
                   </div>

@@ -112,6 +112,7 @@ export const products = pgTable(
     gallery_images: text('gallery_images'),
     description: text('description'),
     views: integer('views').default(0),
+    wa_clicks: integer('wa_clicks').default(0),
     is_sold_out: integer('is_sold_out').default(0),
     stock_status: varchar('stock_status', { length: 50 }).default('ready'),
     production_capacity: varchar('production_capacity', { length: 255 }),

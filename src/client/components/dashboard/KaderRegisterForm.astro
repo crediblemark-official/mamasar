@@ -1,6 +1,7 @@
 ---
 import { buildWhatsAppHelpUrl } from '../../../lib/constants';
 import AppIcon from '../common/AppIcon.astro';
+import RantingSelect from '../common/RantingSelect.astro';
 
 interface Zone {
   id: number;
@@ -241,15 +242,14 @@ const banomPills = ['LPNU', 'GP Ansor', 'Fatayat', 'Muslimat', 'IPNU/IPPNU', 'IS
           <label for="regRanting" id="regRantingLabel" class="block text-xs font-bold text-slate-700">
             Ranting NU (Desa / Kelurahan) <span id="regRantingRequiredMark" class="text-rose-600">*</span>
           </label>
-          <input
-            type="text"
+          <RantingSelect
             id="regRanting"
-            name="ranting"
-            value={user?.agent_ranting || ''}
-            placeholder="Contoh: Gapura Barat / Pajagalan"
-            required
-            aria-invalid="false"
-            class="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg p-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 transition"
+            zoneSelectId="regZoneId"
+            zones={zones}
+            initialZoneId={user?.assigned_zone_id}
+            initialValue={user?.agent_ranting || ''}
+            required={true}
+            class="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg p-2.5 text-xs sm:text-sm font-semibold text-slate-900 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 cursor-pointer transition"
           />
         </div>
       </div>

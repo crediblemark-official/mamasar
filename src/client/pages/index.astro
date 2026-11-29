@@ -1009,11 +1009,13 @@ function buildFilterUrl(updates: Record<string, string | null>) {
     }
 
     function formatRupiahClient(val: unknown): string {
+      const num = Number(val) || 0;
+      if (num <= 0) return "Hubungi";
       return new Intl.NumberFormat("id-ID", {
         style: "currency",
         currency: "IDR",
         maximumFractionDigits: 0,
-      }).format(Number(val) || 0);
+      }).format(num);
     }
 
     interface RecentProduct {

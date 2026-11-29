@@ -10,6 +10,14 @@ export function formatRupiah(amount: number): string {
 }
 
 /**
+ * Format product price; returns contactLabel ("Hubungi") when price is 0 (relative/hidden)
+ */
+export function formatProductPrice(price: number, contactLabel = 'Hubungi'): string {
+  if (!Number.isFinite(price) || price <= 0) return contactLabel;
+  return formatRupiah(price);
+}
+
+/**
  * Normalize an Indonesian phone number to international 62 format
  */
 export function formatPhoneForWhatsApp(phone: string): string {
@@ -78,7 +86,10 @@ export function createProductWhatsAppUrl(params: {
   stockStatus?: string;
 }): string {
   const cleanPhone = formatPhoneForWhatsApp(params.phone);
-  const formattedPrice = formatRupiah(params.price);
+  const formattedPrice =
+    !Number.isFinite(params.price) || params.price <= 0
+      ? 'Hubungi (harga menyesuaikan)'
+      : formatRupiah(params.price);
 
   let message = `Halo *${params.storeName}*,\n\nSaya melihat produk/layanan jasa Anda di *Mamasar*:\n📦 *Produk/Layanan Jasa:* ${params.productName}\n💰 *Harga:* ${formattedPrice}`;
 
