@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import { SITE_CONFIG } from '../../lib/constants';
-import { getAllZones, isPCNU, isRanting } from '../../lib/db';
+import { getAllZones, getUserFavoriteIds, isPCNU, isRanting } from '../../lib/db';
 import { resolveUser } from '../../lib/neon-auth';
 import { safeJsonLd } from '../../lib/security';
 import AppIcon from '../components/common/AppIcon.astro';
@@ -43,6 +43,7 @@ const zones = await getAllZones();
 const currentYear = new Date().getFullYear();
 
 const user = Astro.locals?.user !== undefined ? Astro.locals.user : await resolveUser(Astro.request);
+const serverFavIds = user ? await getUserFavoriteIds(user.id) : null;
 const isSuperadmin = isPCNU(user);
 const isPetugas = isRanting(user);
 const currentPath = Astro.url.pathname;
@@ -92,7 +93,10 @@ const navLinkClass = (active: boolean) =>
       <script type="application/ld+json" set:html={safeJsonLd(schema)} />
     )}
   </head>
-  <body class={`min-h-full flex flex-col font-sans antialiased overflow-x-clip bg-[#f8fafc] text-slate-900 ${hideMobileNav ? '' : 'pb-16 md:pb-0'}`}>
+  <body
+    data-server-favs={serverFavIds ? JSON.stringify(serverFavIds) : undefined}
+    class={`min-h-full flex flex-col font-sans antialiased overflow-x-clip bg-[#f8fafc] text-slate-900 ${hideMobileNav ? '' : 'pb-16 md:pb-0'}`}
+  >
     <!-- Global Navigation Progress Bar for Instant Touch/Click Feedback in PWA & Mobile -->
     <div
       id="global-page-progress"
@@ -684,15 +688,33 @@ const navLinkClass = (active: boolean) =>
           }, 2000);
         }
 
-        function getFavorites(): number[] {
+        const serverFavRaw = document.body.getAttribute('data-server-favs');
+        const isLoggedIn = serverFavRaw !== null;
+        let serverFavs: number[] = [];
+        if (serverFavRaw) {
           try {
-            return JSON.parse(localStorage.getItem('mamasar_favorites') || '[]');
+            const parsed = JSON.parse(serverFavRaw);
+            if (Array.isArray(parsed)) {
+              serverFavs = parsed.filter((id): id is number => typeof id === 'number');
+            }
+          } catch {}
+        }
+
+        function getLocalFavorites(): number[] {
+          try {
+            const parsed = JSON.parse(localStorage.getItem('mamasar_favorites') || '[]');
+            return Array.isArray(parsed) ? parsed.filter((id): id is number => typeof id === 'number') : [];
           } catch {
             return [];
           }
         }
 
-        function saveFavorites(favs: number[]) {
+        function getFavorites(): number[] {
+          const local = getLocalFavorites();
+          return isLoggedIn ? Array.from(new Set([...serverFavs, ...local])) : local;
+        }
+
+        function saveLocalFavorites(favs: number[]) {
           localStorage.setItem('mamasar_favorites', JSON.stringify(favs));
         }
 
@@ -723,28 +745,44 @@ const navLinkClass = (active: boolean) =>
           const id = Number(target.getAttribute('data-id'));
           if (!id) return;
 
-          const favs = getFavorites();
-          const idx = favs.indexOf(id);
-          let isNowFav = false;
+          const currentFavs = getFavorites();
+          const wasFav = currentFavs.includes(id);
+          const nextFav = !wasFav;
 
-          if (idx > -1) {
-            favs.splice(idx, 1);
-            isNowFav = false;
+          if (isLoggedIn) {
+            if (nextFav) {
+              if (!serverFavs.includes(id)) serverFavs.push(id);
+            } else {
+              serverFavs = serverFavs.filter((f) => f !== id);
+              saveLocalFavorites(getLocalFavorites().filter((f) => f !== id));
+            }
           } else {
-            favs.push(id);
-            isNowFav = true;
+            const local = getLocalFavorites();
+            const updated = nextFav ? Array.from(new Set([...local, id])) : local.filter((f) => f !== id);
+            saveLocalFavorites(updated);
           }
 
-          saveFavorites(favs);
           syncButtonStyles();
-          showToast(isNowFav ? 'Disimpan ke Favorit' : 'Dihapus dari Favorit');
+          showToast(nextFav ? 'Disimpan ke Favorit' : 'Dihapus dari Favorit');
 
           // Background sync to database if user is logged in
           fetch('/api/favorites/toggle', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ productId: id }),
-          }).catch(() => {});
+          })
+            .then((res) => (res.ok ? res.json() : null))
+            .then((data) => {
+              if (isLoggedIn && data && typeof data.favorited === 'boolean') {
+                if (data.favorited) {
+                  if (!serverFavs.includes(id)) serverFavs.push(id);
+                } else {
+                  serverFavs = serverFavs.filter((f) => f !== id);
+                }
+                syncButtonStyles();
+              }
+            })
+            .catch(() => {});
         });
 
         syncButtonStyles();

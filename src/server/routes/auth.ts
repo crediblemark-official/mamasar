@@ -377,7 +377,9 @@ export const authRoutes = new Elysia({ name: 'routes:auth', prefix: '/auth' })
     try {
       const existingUser = await resolveUser(request);
       if (existingUser) {
-        return redirectResponse('/dashboard');
+        const headers = new Headers();
+        headers.append('Set-Cookie', clearRedirectCookieHeader(isHttpsRequest(request)));
+        return redirectResponse(resolvePostAuthRedirect(request), 302, headers);
       }
     } catch {
       // Continue with callback exchange

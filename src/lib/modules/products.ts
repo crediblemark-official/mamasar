@@ -19,6 +19,7 @@ export async function resolveProductStoreLogos(items: Product[]): Promise<Produc
     items.map(async (item) => ({
       ...item,
       umkm_logo_url: (await resolveAvatarUrl(item.umkm_logo_url)) ?? undefined,
+      umkm_qris_image_url: (await resolveAvatarUrl(item.umkm_qris_image_url)) ?? undefined,
     }))
   );
 }
@@ -555,7 +556,7 @@ export async function updateProduct(
   data: {
     name: string;
     price: number;
-    originalPrice?: number;
+    originalPrice?: number | null;
     category: string;
     imageUrl?: string;
     galleryImages?: string[] | string;
@@ -565,7 +566,7 @@ export async function updateProduct(
     productionCapacity?: string;
     orderLeadTimeDays?: number;
     minOrder?: number;
-    maxOrder?: number;
+    maxOrder?: number | null;
     deliveryCoverage?: string;
     shelfLifeNotes?: string;
     isSoldOut?: number;
@@ -653,7 +654,7 @@ export async function getProductsByIds(productIds: number[]): Promise<Product[]>
   const rows = await productSelect()
     .where(inArray(schema.products.id, productIds))
     .orderBy(desc(schema.products.id));
-  return rows.map(toProduct);
+  return resolveProductStoreLogos(rows.map(toProduct));
 }
 
 export async function getMostFavoritedProducts(limit = 4): Promise<Product[]> {
@@ -663,6 +664,7 @@ export async function getMostFavoritedProducts(limit = 4): Promise<Product[]> {
         ...getTableColumns(schema.products),
         umkm_slug: schema.umkm.slug,
         umkm_name: schema.umkm.name,
+        umkm_logo_url: schema.umkm.logo_url,
         umkm_phone: schema.umkm.phone,
         umkm_address: schema.umkm.address,
         umkm_ranting: schema.umkm.ranting,
@@ -687,7 +689,7 @@ export async function getMostFavoritedProducts(limit = 4): Promise<Product[]> {
       )
       .limit(limit);
 
-    return rows.map(toProduct);
+    return resolveProductStoreLogos(rows.map(toProduct));
   });
 }
 

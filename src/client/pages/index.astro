@@ -51,17 +51,23 @@ const isFiltered =
   currentStock !== "semua" ||
   currentVerified === "1";
 
-const offset = (currentPage - 1) * PAGE_SIZE;
-const showDiscoverySections = !isFiltered && currentPage === 1;
 const sessionUser =
   Astro.locals?.user !== undefined
     ? Astro.locals.user
     : await resolveUser(Astro.request);
 
-// Parallelize all independent DB operations concurrently via Promise.all
+const [zones, totalProducts] = await Promise.all([
+  getAllZones(),
+  getProductsCount(filterOptions),
+]);
+
+const totalPages = Math.max(1, Math.ceil(totalProducts / PAGE_SIZE));
+const safePage = Math.min(currentPage, totalPages);
+const offset = (safePage - 1) * PAGE_SIZE;
+const showDiscoverySections = !isFiltered && safePage === 1;
+
+// Parallelize all remaining independent DB operations concurrently via Promise.all
 const [
-  zones,
-  totalProducts,
   products,
   popularProducts,
   featuredStores,
@@ -70,8 +76,6 @@ const [
   userFavIds,
   popularTags,
 ] = await Promise.all([
-  getAllZones(),
-  getProductsCount(filterOptions),
   getProducts({
     ...filterOptions,
     limit: PAGE_SIZE,
@@ -85,8 +89,6 @@ const [
   getPopularTags(7),
 ]);
 
-const totalPages = Math.max(1, Math.ceil(totalProducts / PAGE_SIZE));
-const safePage = Math.min(currentPage, totalPages);
 const spotlightProducts = showDiscoverySections ? products.slice(0, 4) : [];
 const ssrFavCount = sessionUser ? userFavIds.length : null;
 

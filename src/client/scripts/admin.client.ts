@@ -1782,6 +1782,23 @@ export function initAdminClient() {
     });
   }
 
+  function initStoreLogoFallbacks() {
+    document.querySelectorAll<HTMLImageElement>('[data-store-logo-img]').forEach((img) => {
+      const showFallback = () => {
+        img.classList.add('hidden');
+        const fallback = img.nextElementSibling as HTMLElement | null;
+        if (fallback?.hasAttribute('data-store-logo-fallback')) {
+          fallback.classList.remove('hidden');
+        }
+      };
+      img.addEventListener('error', showFallback, { once: true });
+      if (img.complete && img.naturalWidth === 0) {
+        showFallback();
+      }
+    });
+  }
+
+  initStoreLogoFallbacks();
   initAdminArticleManagement();
   initTabs();
 }

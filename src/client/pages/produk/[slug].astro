@@ -4,7 +4,7 @@ import ProductCard from '../../components/ProductCard.astro';
 import NotFoundView from '../../components/common/NotFoundView.astro';
 import AppIcon from '../../components/common/AppIcon.astro';
 import { getProductBySlug, getProducts, incrementProductViews, type Product } from '../../../lib/db';
-import { formatRupiah, createProductWhatsAppUrl, getOptimizedImageUrl, getImageSrcSet, getMarketplaceInfo } from '../../../lib/utils';
+import { formatRupiah, formatPhoneDisplay, createProductWhatsAppUrl, getOptimizedImageUrl, getImageSrcSet, getMarketplaceInfo } from '../../../lib/utils';
 import { DEFAULT_PRODUCT_IMAGE, buildWhatsAppHelpUrl } from '../../../lib/constants';
 import { isHttpsRequest } from '../../../lib/security';
 
@@ -870,7 +870,7 @@ const pageDescription = product
 
               <div class="pt-2 border-t border-slate-200 text-center space-y-0.5 text-xs">
                 <span class="text-[11px] text-slate-600 block">WhatsApp Pemilik Usaha:</span>
-                <strong class="font-mono text-slate-900 text-sm font-black">+62 {product.umkm_phone}</strong>
+                <strong class="font-mono text-slate-900 text-sm font-black">{formatPhoneDisplay(product.umkm_phone)}</strong>
                 <p class="text-[11px] text-slate-600">mamasar.id • Pasar Digital Warga NU</p>
               </div>
             </div>

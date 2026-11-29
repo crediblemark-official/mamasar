@@ -24,8 +24,7 @@ import {
 } from '../context';
 
 async function resolveGalleryImages(
-  raw: unknown,
-  filterExistingUrl: boolean
+  raw: unknown
 ): Promise<string[] | undefined> {
   if (!raw) return undefined;
   let parsed: unknown = raw;
@@ -44,10 +43,7 @@ async function resolveGalleryImages(
       if (item.startsWith('data:image')) {
         return await saveUploadedImage({ imageBase64: item });
       }
-      if (filterExistingUrl) {
-        return isSafeMediaUrl(item) ? item : '';
-      }
-      return item;
+      return isSafeMediaUrl(item) ? item : '';
     })
   );
   return items.filter(Boolean);
@@ -157,7 +153,7 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
       const rawOrigPrice = strField(data, 'originalPrice');
       const originalPrice =
         rawOrigPrice && Number(rawOrigPrice) > 0 ? Number(rawOrigPrice) : undefined;
-      const galleryImages = (await resolveGalleryImages(data?.galleryImages, false)) || [];
+      const galleryImages = (await resolveGalleryImages(data?.galleryImages)) || [];
       const imageUrl = await saveUploadedImage({ imageFile, imageBase64 });
 
       if (targetUmkmId) {
@@ -248,20 +244,43 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
       const price = Number(strField(data, 'price'));
       const category = strField(data, 'category') || 'Makanan & Minuman';
       const description = strField(data, 'description');
-      const shopeeUrl = strField(data, 'shopeeUrl') || undefined;
+      const hasField = (key: string) => Boolean(data && Object.prototype.hasOwnProperty.call(data, key));
+      const shopeeUrl = hasField('shopeeUrl') ? strField(data, 'shopeeUrl') : undefined;
       const stockStatus = strField(data, 'stockStatus') || undefined;
-      const productionCapacity = strField(data, 'productionCapacity') || undefined;
+      const productionCapacity = hasField('productionCapacity') ? strField(data, 'productionCapacity') : undefined;
       const rawLeadTime = strField(data, 'orderLeadTimeDays');
-      const orderLeadTimeDays = rawLeadTime !== '' && !isNaN(Number(rawLeadTime)) ? Number(rawLeadTime) : undefined;
+      const orderLeadTimeDays =
+        hasField('orderLeadTimeDays')
+          ? rawLeadTime !== '' && !isNaN(Number(rawLeadTime))
+            ? Number(rawLeadTime)
+            : 0
+          : undefined;
       const rawMinOrder = strField(data, 'minOrder');
-      const minOrder = rawMinOrder !== '' && !isNaN(Number(rawMinOrder)) ? Math.max(1, Number(rawMinOrder)) : undefined;
+      const minOrder =
+        hasField('minOrder')
+          ? rawMinOrder !== '' && !isNaN(Number(rawMinOrder))
+            ? Math.max(1, Number(rawMinOrder))
+            : 1
+          : undefined;
       const rawMaxOrder = strField(data, 'maxOrder');
-      const maxOrder = rawMaxOrder !== '' && !isNaN(Number(rawMaxOrder)) ? Number(rawMaxOrder) : undefined;
-      const deliveryCoverage = strField(data, 'deliveryCoverage') || undefined;
-      const shelfLifeNotes = strField(data, 'shelfLifeNotes') || undefined;
+      const maxOrder =
+        hasField('maxOrder')
+          ? rawMaxOrder !== '' && !isNaN(Number(rawMaxOrder)) && Number(rawMaxOrder) > 0
+            ? Number(rawMaxOrder)
+            : null
+          : undefined;
+      const deliveryCoverage = hasField('deliveryCoverage')
+        ? strField(data, 'deliveryCoverage') || 'all_sumenep'
+        : undefined;
+      const shelfLifeNotes = hasField('shelfLifeNotes') ? strField(data, 'shelfLifeNotes') : undefined;
       const rawOrigPrice = strField(data, 'originalPrice');
-      const originalPrice = rawOrigPrice ? Number(rawOrigPrice) : undefined;
-      const galleryImages = await resolveGalleryImages(data?.galleryImages, true);
+      const originalPrice =
+        hasField('originalPrice')
+          ? rawOrigPrice && !isNaN(Number(rawOrigPrice)) && Number(rawOrigPrice) > 0
+            ? Number(rawOrigPrice)
+            : null
+          : undefined;
+      const galleryImages = await resolveGalleryImages(data?.galleryImages);
 
       if (!Number.isInteger(productId) || productId <= 0 || !name || !Number.isFinite(price) || price <= 0) {
         return jsonResponse(

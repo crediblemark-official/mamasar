@@ -210,13 +210,18 @@ async function saveStoreAsset(
   emptyMessage: string
 ): Promise<string> {
   const { storeId } = options;
+  const rawStoreId = storeId !== undefined && storeId !== null ? String(storeId).trim() : '';
+  if (!rawStoreId || rawStoreId === 'undefined' || rawStoreId === 'null') {
+    throw new InvalidUploadError('ID toko tidak valid untuk mengunggah aset.');
+  }
+
   const validated = await extractAndValidateImage(options);
 
   if (!validated) {
     throw new InvalidUploadError(emptyMessage);
   }
 
-  const baseName = `${kind === 'qris' ? 'qris' : 'store'}-${storeId}-${crypto.randomUUID()}${validated.ext}`;
+  const baseName = `${kind === 'qris' ? 'qris' : 'store'}-${rawStoreId}-${crypto.randomUUID()}${validated.ext}`;
   const objectKey = `${kind}/${baseName}`;
 
   if (getNeonS3Client()) {

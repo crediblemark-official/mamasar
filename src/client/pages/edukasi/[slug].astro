@@ -97,19 +97,50 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#039;');
 }
 
-// Simple Markdown to HTML formatter for headings, lists, quotes, and images with anti-XSS sanitization
+function isSafeArticleUrl(rawUrl: string): boolean {
+  const decoded = rawUrl.replace(/&amp;/g, '&').trim();
+  if (!decoded) return false;
+  if (decoded.startsWith('/') && !decoded.startsWith('//')) return true;
+  return /^https?:\/\//i.test(decoded);
+}
+
+// Simple Markdown to HTML formatter for headings, lists, quotes, links, and images with anti-XSS sanitization
 function formatContent(text: string): string {
   if (!text) return '';
-  const safeText = escapeHtml(text);
-  return safeText
-    .replace(/^### (.*$)/gim, '<h3 class="text-base sm:text-lg font-black text-slate-900 mt-6 mb-2">$1</h3>')
-    .replace(/^## (.*$)/gim, '<h2 class="text-lg sm:text-xl font-black text-slate-900 mt-8 mb-3">$1</h2>')
-    .replace(/^\> (.*$)/gim, '<blockquote class="border-l-4 border-emerald-600 bg-emerald-50/60 pl-4 py-2 my-4 text-slate-800 italic rounded-r-lg">$1</blockquote>')
-    .replace(/^\- (.*$)/gim, '<li class="ml-4 list-disc text-slate-700 leading-relaxed">$1</li>')
-    .replace(/^\d+\. (.*$)/gim, '<li class="ml-4 list-decimal text-slate-700 leading-relaxed">$1</li>')
-    .replace(/\*\*(.*?)\*\*/gim, '<strong class="text-slate-900 font-bold">$1</strong>')
-    .replace(/\*(.*?)\*/gim, '<em class="italic">$1</em>')
-    .replace(/\n\n/gim, '</p><p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-4">');
+  const blocks = text.split(/\n{2,}/);
+  return blocks
+    .map((rawBlock) => {
+      const trimmed = rawBlock.trim();
+      if (!trimmed) return '';
+      if (/^---+$/.test(trimmed)) {
+        return '<hr class="my-6 border-slate-200" />';
+      }
+
+      const safe = escapeHtml(trimmed)
+        .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_m, alt, url) => {
+          if (!isSafeArticleUrl(url)) return '';
+          return `<figure class="my-4"><img src="${url}" alt="${alt || 'Foto panduan'}" loading="lazy" class="w-full rounded-xl border border-slate-200 object-cover max-h-96" />${alt ? `<figcaption class="text-[11px] text-slate-500 mt-1.5 text-center">${alt}</figcaption>` : ''}</figure>`;
+        })
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label, url) => {
+          if (!isSafeArticleUrl(url)) return label;
+          return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:text-emerald-800 font-semibold underline">${label}</a>`;
+        })
+        .replace(/^### (.*$)/gim, '<h3 class="text-base sm:text-lg font-black text-slate-900 mt-6 mb-2">$1</h3>')
+        .replace(/^## (.*$)/gim, '<h2 class="text-lg sm:text-xl font-black text-slate-900 mt-8 mb-3">$1</h2>')
+        .replace(/^\> (.*$)/gim, '<blockquote class="border-l-4 border-emerald-600 bg-emerald-50/60 pl-4 py-2 my-4 text-slate-800 italic rounded-r-lg">$1</blockquote>')
+        .replace(/^\- (.*$)/gim, '<li class="ml-4 list-disc text-slate-700 leading-relaxed">$1</li>')
+        .replace(/^\d+\. (.*$)/gim, '<li class="ml-4 list-decimal text-slate-700 leading-relaxed">$1</li>')
+        .replace(/\*\*(.*?)\*\*/gim, '<strong class="text-slate-900 font-bold">$1</strong>')
+        .replace(/\*(.*?)\*/gim, '<em class="italic">$1</em>')
+        .replace(/&lt;u&gt;([\s\S]*?)&lt;\/u&gt;/gim, '<u class="underline underline-offset-2">$1</u>');
+
+      if (/^<(h2|h3|blockquote|li|figure|hr)\b/i.test(safe)) {
+        return safe;
+      }
+      return `<p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-4">${safe.replace(/\n/g, '<br />')}</p>`;
+    })
+    .filter(Boolean)
+    .join('');
 }
 
 const renderedContent = article ? formatContent(article.content || article.summary) : '';
@@ -205,7 +236,7 @@ const renderedContent = article ? formatContent(article.content || article.summa
           </div>
 
           <article class="prose max-w-none text-xs sm:text-sm text-slate-700 leading-relaxed space-y-4">
-            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-4" set:html={renderedContent} />
+            <div set:html={renderedContent} />
           </article>
 
           <footer class="pt-5 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">

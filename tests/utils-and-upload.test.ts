@@ -146,4 +146,21 @@ describe('storage: magic-byte detection and size validation', () => {
     assert.ok(Array.isArray(prodEmpty.gallery_images));
     assert.equal(prodEmpty.gallery_images.length, 0);
   });
+
+  it('rejects missing or undefined storeId in saveStoreLogo and formats 62-prefixed phones cleanly', async () => {
+    const { saveStoreLogo } = await import('../src/lib/storage.ts');
+    const { formatPhoneDisplay } = await import('../src/lib/utils.ts');
+    const pngBase64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+    await assert.rejects(
+      () => saveStoreLogo({ imageBase64: pngBase64, storeId: undefined as any }),
+      (err) => err instanceof InvalidUploadError && err.message.includes('ID toko')
+    );
+    await assert.rejects(
+      () => saveStoreLogo({ imageBase64: pngBase64, storeId: 'undefined' }),
+      (err) => err instanceof InvalidUploadError && err.message.includes('ID toko')
+    );
+
+    assert.equal(formatPhoneDisplay('6281234567890'), '+62 812-3456-7890');
+  });
 });

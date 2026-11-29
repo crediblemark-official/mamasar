@@ -400,12 +400,13 @@ export async function getUMKMForVerification(zoneId?: number): Promise<UMKMVerif
   const rows = await (zoneId ? query.where(eq(schema.umkm.zone_id, zoneId)) : query)
     .orderBy(asc(schema.umkm.is_verified), desc(schema.umkm.verification_submitted_at), asc(schema.umkm.created_at));
 
-  return rows.map((row) => ({
-    id: row.id,
-    name: row.name,
-    slug: row.slug ?? undefined,
-    logo_url: row.logo_url ?? undefined,
-    phone: row.phone,
+  return Promise.all(
+    rows.map(async (row) => ({
+      id: row.id,
+      name: row.name,
+      slug: row.slug ?? undefined,
+      logo_url: (await resolveAvatarUrl(row.logo_url)) ?? undefined,
+      phone: row.phone,
     address: row.address ?? undefined,
     ranting: row.ranting ?? undefined,
     is_verified: row.is_verified ?? 0,
@@ -433,7 +434,7 @@ export async function getUMKMForVerification(zoneId?: number): Promise<UMKMVerif
     owner_email: row.owner_email ?? undefined,
     product_count: row.product_count ?? 0,
     created_at: row.created_at!.toISOString(),
-  }));
+  })));
 }
 
 export async function getUMKMScope(umkmId: number): Promise<{

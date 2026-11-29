@@ -142,7 +142,7 @@ export function initDashboardClient() {
     if ((window as any).showAppToast) {
       (window as any).showAppToast(msg, isError);
     } else {
-      const actionStatus = document.getElementById('action-status');
+      const actionStatus = document.getElementById('action-status') || document.getElementById('setup-status');
       if (actionStatus) {
         actionStatus.className = isError
           ? 'p-3 rounded-xl text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200'
@@ -905,13 +905,21 @@ export function initDashboardClient() {
     if (isSignIn) {
       neonAuthAction.value = 'signup';
       nameFieldGroup?.classList.remove('hidden');
-      if (neonPasswordInput) neonPasswordInput.autocomplete = 'new-password';
+      if (neonPasswordInput) {
+        neonPasswordInput.autocomplete = 'new-password';
+        neonPasswordInput.minLength = 8;
+        neonPasswordInput.placeholder = 'Minimal 8 karakter';
+      }
       if (neonSubmitBtn) neonSubmitBtn.textContent = 'Daftar';
       toggleAuthModeBtn.textContent = 'Sudah punya akun? Masuk';
     } else {
       neonAuthAction.value = 'signin';
       nameFieldGroup?.classList.add('hidden');
-      if (neonPasswordInput) neonPasswordInput.autocomplete = 'current-password';
+      if (neonPasswordInput) {
+        neonPasswordInput.autocomplete = 'current-password';
+        neonPasswordInput.minLength = 1;
+        neonPasswordInput.placeholder = 'Masukkan kata sandi';
+      }
       if (neonSubmitBtn) neonSubmitBtn.textContent = 'Masuk';
       toggleAuthModeBtn.textContent = 'Belum punya akun? Buat akun';
     }

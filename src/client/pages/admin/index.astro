@@ -39,7 +39,7 @@ if (!isSuper && !isCadre) {
 const [zones, pendingPetugas, allUsers, allStores, allEventOrders, articles] = await Promise.all([
   getAllZones(),
   isSuper ? getPendingPetugas() : Promise.resolve([]),
-  getAllUsersForAdmin(),
+  isSuper ? getAllUsersForAdmin() : Promise.resolve([]),
   getUMKMForVerification(),
   getEventOrders(),
   isSuper ? getArticles() : Promise.resolve([]),

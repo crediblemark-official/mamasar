@@ -67,9 +67,9 @@ const {
 
     {/* Quick Portal Banner for Superadmin / Active Kader */}
     {(isSuper || isCadre) && (
-      <div class="-mx-3 sm:mx-0 px-3.5 py-3 sm:p-4 rounded-none sm:rounded-lg border-y sm:border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${
+      <div class={`-mx-3 sm:mx-0 px-3.5 py-3 sm:p-4 rounded-none sm:rounded-lg border-y sm:border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${
         isSuper ? 'bg-rose-50/70 border-rose-200' : 'bg-emerald-50/70 border-emerald-200'
-      }">
+      }`}>
         <div class="space-y-0.5">
           <p class="font-bold text-slate-900">
             {isSuper

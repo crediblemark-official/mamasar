@@ -43,7 +43,7 @@ if (!user) {
   return Astro.redirect(`/login${redirectQuery}`);
 }
 
-const store = propStore || user.umkm || (await getUMKMByUserId(user.id));
+const store = propStore || (await getUMKMByUserId(user.id));
 
 const [zones, avatarUrl, cashbookSummary, cashbookEntries, adOrders, bumpLedger, notifications] = await Promise.all([
   getAllZones(),
