@@ -56,38 +56,80 @@ const sessionUser =
     ? Astro.locals.user
     : await resolveUser(Astro.request);
 
-const [zones, totalProducts] = await Promise.all([
-  getAllZones(),
-  getProductsCount(filterOptions),
-]);
+let zones: Awaited<ReturnType<typeof getAllZones>>;
+let totalProducts: number;
+let totalPages: number;
+let safePage: number;
+let showDiscoverySections: boolean;
+let products: Awaited<ReturnType<typeof getProducts>>;
+let popularProducts: Awaited<ReturnType<typeof getMostFavoritedProducts>>;
+let featuredStores: Awaited<ReturnType<typeof getFeaturedStores>>;
+let totalStores: number;
+let articles: Awaited<ReturnType<typeof getRecentArticles>>;
+let userFavIds: Awaited<ReturnType<typeof getUserFavoriteIds>>;
+let popularTags: Awaited<ReturnType<typeof getPopularTags>>;
 
-const totalPages = Math.max(1, Math.ceil(totalProducts / PAGE_SIZE));
-const safePage = Math.min(currentPage, totalPages);
-const offset = (safePage - 1) * PAGE_SIZE;
-const showDiscoverySections = !isFiltered && safePage === 1;
+if (currentPage === 1) {
+  safePage = 1;
+  showDiscoverySections = !isFiltered;
+  [
+    zones,
+    totalProducts,
+    products,
+    popularProducts,
+    featuredStores,
+    totalStores,
+    articles,
+    userFavIds,
+    popularTags,
+  ] = await Promise.all([
+    getAllZones(),
+    getProductsCount(filterOptions),
+    getProducts({
+      ...filterOptions,
+      limit: PAGE_SIZE,
+      offset: 0,
+    }),
+    showDiscoverySections ? getMostFavoritedProducts(4) : Promise.resolve([]),
+    showDiscoverySections ? getFeaturedStores(4) : Promise.resolve([]),
+    showDiscoverySections ? getStoresCount() : Promise.resolve(0),
+    showDiscoverySections ? getRecentArticles(3) : Promise.resolve([]),
+    sessionUser ? getUserFavoriteIds(sessionUser.id) : Promise.resolve([]),
+    getPopularTags(7),
+  ]);
+  totalPages = Math.max(1, Math.ceil(totalProducts / PAGE_SIZE));
+} else {
+  [zones, totalProducts] = await Promise.all([
+    getAllZones(),
+    getProductsCount(filterOptions),
+  ]);
+  totalPages = Math.max(1, Math.ceil(totalProducts / PAGE_SIZE));
+  safePage = Math.min(currentPage, totalPages);
+  const offset = (safePage - 1) * PAGE_SIZE;
+  showDiscoverySections = !isFiltered && safePage === 1;
 
-// Parallelize all remaining independent DB operations concurrently via Promise.all
-const [
-  products,
-  popularProducts,
-  featuredStores,
-  totalStores,
-  articles,
-  userFavIds,
-  popularTags,
-] = await Promise.all([
-  getProducts({
-    ...filterOptions,
-    limit: PAGE_SIZE,
-    offset,
-  }),
-  showDiscoverySections ? getMostFavoritedProducts(4) : Promise.resolve([]),
-  showDiscoverySections ? getFeaturedStores(4) : Promise.resolve([]),
-  showDiscoverySections ? getStoresCount() : Promise.resolve(0),
-  showDiscoverySections ? getRecentArticles(3) : Promise.resolve([]),
-  sessionUser ? getUserFavoriteIds(sessionUser.id) : Promise.resolve([]),
-  getPopularTags(7),
-]);
+  [
+    products,
+    popularProducts,
+    featuredStores,
+    totalStores,
+    articles,
+    userFavIds,
+    popularTags,
+  ] = await Promise.all([
+    getProducts({
+      ...filterOptions,
+      limit: PAGE_SIZE,
+      offset,
+    }),
+    showDiscoverySections ? getMostFavoritedProducts(4) : Promise.resolve([]),
+    showDiscoverySections ? getFeaturedStores(4) : Promise.resolve([]),
+    showDiscoverySections ? getStoresCount() : Promise.resolve(0),
+    showDiscoverySections ? getRecentArticles(3) : Promise.resolve([]),
+    sessionUser ? getUserFavoriteIds(sessionUser.id) : Promise.resolve([]),
+    getPopularTags(7),
+  ]);
+}
 
 const spotlightProducts = showDiscoverySections ? products.slice(0, 4) : [];
 const ssrFavCount = sessionUser ? userFavIds.length : null;

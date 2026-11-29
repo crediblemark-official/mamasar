@@ -70,6 +70,12 @@ export const GET: APIRoute = async ({ request }) => {
   </url>
 
   <url>
+    <loc>${siteUrl}/panduan-pasang-iklan</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
     <loc>${siteUrl}/panduan-petugas</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

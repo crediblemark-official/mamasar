@@ -366,6 +366,8 @@ const navLinkClass = (active: boolean) =>
           <span class="text-slate-300" aria-hidden="true">|</span>
           <a href="/kebijakan-privasi" class="hover:text-emerald-700 transition">Kebijakan Privasi</a>
           <span class="text-slate-300" aria-hidden="true">|</span>
+          <a href="/panduan-pasang-iklan" class="hover:text-emerald-700 transition">Panduan Pasang Iklan</a>
+          <span class="text-slate-300" aria-hidden="true">|</span>
           <a href="/panduan-petugas" class="hover:text-emerald-700 transition">Panduan Petugas</a>
           <span class="text-slate-300" aria-hidden="true">|</span>
           <a href="/bantuan" class="hover:text-emerald-700 transition">Bantuan</a>
@@ -482,33 +484,11 @@ const navLinkClass = (active: boolean) =>
               <li><a href="/tentang" class="hover:text-emerald-700 transition">Tentang Mamasar</a></li>
               <li><a href="/syarat-ketentuan" class="hover:text-emerald-700 transition">Syarat &amp; Ketentuan</a></li>
               <li><a href="/kebijakan-privasi" class="hover:text-emerald-700 transition">Kebijakan Privasi</a></li>
+              <li><a href="/panduan-pasang-iklan" class="hover:text-emerald-700 transition font-medium text-slate-800">Panduan Daftar &amp; Pasang Iklan</a></li>
               <li><a href="/panduan-petugas" class="hover:text-emerald-700 transition">Panduan Petugas Lapangan</a></li>
               <li><a href="/bantuan" class="hover:text-emerald-700 transition">Pusat Bantuan &amp; FAQ</a></li>
               <li><a href="/kontak" class="hover:text-emerald-700 transition">Kontak Layanan PCNU</a></li>
             </ul>
-            <div class="pt-1.5 space-y-2">
-              <a
-                href="/edukasi?kategori=Ekonomi+Pekarangan"
-                class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 hover:text-emerald-900 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg transition"
-              >
-                <AppIcon name="sprout" size="xs" class="text-emerald-700" />
-                <span>Rubrik Unggulan Pekarangan</span>
-              </a>
-              <div>
-                <a
-                  href={isPetugas ? '/admin#entry' : '/daftar-kader'}
-                  class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 underline"
-                >
-                  <span>{isPetugas ? 'Masuk Portal Pengurus / Petugas MWC' : 'Daftar Pengurus / Petugas MWC'}</span>
-                  <AppIcon name="arrow-right" size="xs" />
-                </a>
-              </div>
-            </div>
-            <div class="pt-1">
-              <span class="inline-block bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md text-xs border border-slate-200">
-                Kabupaten Sumenep, Madura
-              </span>
-            </div>
           </div>
         </div>
 
@@ -522,6 +502,8 @@ const navLinkClass = (active: boolean) =>
             <a href="/syarat-ketentuan" class="hover:text-slate-900">Syarat &amp; Ketentuan</a>
             <span aria-hidden="true">•</span>
             <a href="/kebijakan-privasi" class="hover:text-slate-900">Kebijakan Privasi</a>
+            <span aria-hidden="true">•</span>
+            <a href="/panduan-pasang-iklan" class="hover:text-slate-900">Panduan Pasang Iklan</a>
             <span aria-hidden="true">•</span>
             <a href="/panduan-petugas" class="hover:text-slate-900">Panduan Petugas</a>
             <span aria-hidden="true">•</span>

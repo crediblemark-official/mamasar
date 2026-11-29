@@ -1,0 +1,361 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AppIcon from '../components/common/AppIcon.astro';
+import { buildWhatsAppHelpUrl } from '../../lib/constants';
+
+const helpWaUrl = buildWhatsAppHelpUrl(
+  "Assalamu'alaikum Pengurus Mamasar, saya butuh bantuan mendaftar akun atau memasang iklan UMKM."
+);
+---
+
+<Layout
+  title="Panduan Daftar Akun hingga Pasang Iklan | Mamasar Sumenep"
+  description="Langkah lengkap dari membuka situs mamasar.com, masuk atau membuat akun, melengkapi profil toko UMKM, hingga menerbitkan iklan produk atau layanan jasa gratis."
+  canonicalUrl={`${Astro.url.origin}/panduan-pasang-iklan`}
+>
+  <div class="max-w-5xl mx-auto py-8 sm:py-12 px-4 sm:px-6 space-y-10">
+    <!-- Header -->
+    <header class="pb-6 border-b border-slate-200 space-y-4">
+      <div class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold px-3 py-1 rounded-full">
+        <AppIcon name="book-open" size="xs" class="text-emerald-700" />
+        <span>Panduan Pelaku UMKM &amp; Penjual</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+        Cara Daftar Akun hingga Pasang Iklan di Mamasar
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl">
+        Ikuti lima tahap berikut untuk membuka profil toko usaha Anda dan menayangkan iklan produk atau layanan jasa di direktori Mamasar Sumenep. Pendaftaran gratis tanpa potongan komisi transaksi.
+      </p>
+
+      <!-- Lompat Cepat Langkah -->
+      <nav aria-label="Daftar langkah panduan" class="flex flex-wrap gap-2 pt-1">
+        <a href="#langkah-1" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-xs font-semibold text-slate-700 hover:text-emerald-800 inline-flex items-center gap-1.5 transition">
+          <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px] inline-flex items-center justify-center">1</span>
+          <span>Buka Mamasar</span>
+        </a>
+        <a href="#langkah-2" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-xs font-semibold text-slate-700 hover:text-emerald-800 inline-flex items-center gap-1.5 transition">
+          <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px] inline-flex items-center justify-center">2</span>
+          <span>Masuk / Buat Akun</span>
+        </a>
+        <a href="#langkah-3" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-xs font-semibold text-slate-700 hover:text-emerald-800 inline-flex items-center gap-1.5 transition">
+          <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px] inline-flex items-center justify-center">3</span>
+          <span>Buka Profil Toko</span>
+        </a>
+        <a href="#langkah-4" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-xs font-semibold text-slate-700 hover:text-emerald-800 inline-flex items-center gap-1.5 transition">
+          <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px] inline-flex items-center justify-center">4</span>
+          <span>Pasang Iklan</span>
+        </a>
+        <a href="#langkah-5" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-xs font-semibold text-slate-700 hover:text-emerald-800 inline-flex items-center gap-1.5 transition">
+          <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px] inline-flex items-center justify-center">5</span>
+          <span>Kelola di Dashboard</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- Persiapan Sebelum Memulai -->
+    <section aria-labelledby="persiapan-heading" class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center gap-2">
+        <AppIcon name="clipboard-list" size="sm" class="text-emerald-700" />
+        <h2 id="persiapan-heading" class="text-sm sm:text-base font-bold text-slate-900">
+          Siapkan Data Berikut Sebelum Mulai
+        </h2>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-slate-700">
+        <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1">
+          <p class="font-bold text-slate-900">Akun Google / Email</p>
+          <p class="text-slate-600 leading-relaxed">Gunakan akun Google aktif atau alamat email pribadi untuk masuk dan mengelola toko.</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1">
+          <p class="font-bold text-slate-900">Nomor WhatsApp Usaha</p>
+          <p class="text-slate-600 leading-relaxed">Pembeli menghubungi penjual langsung lewat tombol WhatsApp di halaman produk.</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1">
+          <p class="font-bold text-slate-900">Alamat &amp; Wilayah MWC</p>
+          <p class="text-slate-600 leading-relaxed">Nama dusun/desa dan kecamatan (24 wilayah MWC NU Sumenep) agar mudah ditemukan tetangga.</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1">
+          <p class="font-bold text-slate-900">1–4 Foto Produk/Jasa</p>
+          <p class="text-slate-600 leading-relaxed">Format JPG, PNG, atau WebP (maks. 2 MB per foto) dengan pencahayaan terang dan jelas.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Langkah 1: Buka Beranda & Pilih Tombol Masuk/Pasang Iklan -->
+    <section id="langkah-1" class="scroll-mt-20 bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-2xs space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-6 space-y-3.5">
+          <span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 font-extrabold text-xs px-2.5 py-1 rounded-md">
+            Langkah 1
+          </span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 border-l-4 border-emerald-600 pl-3">
+            Buka mamasar.com &amp; Klik Ikon Toko atau + Pasang Iklan
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Kunjungi halaman utama <strong>mamasar.com</strong>. Di pojok kanan atas layar desktop terdapat dua tombol utama:
+          </p>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <li class="flex items-start gap-2">
+              <AppIcon name="store" size="xs" class="text-emerald-700 mt-1 shrink-0" />
+              <span><strong>Ikon Toko (Dashboard / Masuk):</strong> membuka halaman masuk akun, lalu langsung menuju Dashboard Toko Anda.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <AppIcon name="plus" size="xs" class="text-emerald-700 mt-1 shrink-0" />
+              <span><strong>Tombol + Pasang Iklan:</strong> alur tercepat untuk mulai menjual. Jika belum masuk atau belum punya toko, sistem otomatis mengarahkan Anda langkah demi langkah hingga kembali ke formulir pasang iklan.</span>
+            </li>
+          </ul>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-2">
+            <p class="font-semibold text-slate-800">Tampilan tombol di pojok kanan atas:</p>
+            <img
+              src="/images/panduan/02-tombol-header.png"
+              alt="Tombol ikon toko untuk ke dashboard dan tombol hijau + Pasang Iklan di header kanan atas"
+              class="h-10 w-auto rounded-lg border border-slate-200 bg-white p-1"
+              loading="lazy"
+            />
+            <p class="text-[11px] text-slate-500">
+              Pada layar HP, tekan tombol bulat hijau <strong>+</strong> di tengah menu bawah untuk pasang iklan, atau tab <strong>Toko Saya</strong> di kanan bawah.
+            </p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-2">
+          <figure class="rounded-xl border border-slate-200 overflow-hidden bg-slate-100 shadow-xs">
+            <img
+              src="/images/panduan/01-beranda.jpg"
+              alt="Halaman utama direktori Mamasar dengan tombol ikon toko dan + Pasang Iklan di kanan atas"
+              class="w-full h-auto object-cover"
+              fetchpriority="high"
+            />
+          </figure>
+          <p class="text-[11px] text-slate-500 text-center">
+            Tampilan beranda mamasar.com dengan tombol ikon toko dan + Pasang Iklan di bagian kanan atas.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Langkah 2: Masuk atau Buat Akun -->
+    <section id="langkah-2" class="scroll-mt-20 bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-2xs space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-6 space-y-3.5 lg:order-2">
+          <span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 font-extrabold text-xs px-2.5 py-1 rounded-md">
+            Langkah 2
+          </span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 border-l-4 border-emerald-600 pl-3">
+            Masuk dengan Google atau Buat Akun Email
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Di halaman <strong>Masuk Akun</strong> (<code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">/login</code>), pilih salah satu cara berikut:
+          </p>
+          <ol class="list-decimal pl-5 space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <li>
+              <strong>Masuk dengan Google (paling praktis):</strong> klik tombol <strong>Masuk dengan Google</strong>, lalu pilih akun Google Anda tanpa perlu menghafal kata sandi baru.
+            </li>
+            <li>
+              <strong>Daftar menggunakan Email:</strong> jika baru pertama kali mendaftar lewat email, klik tautan <strong>Belum punya akun? Buat akun</strong> di bawah tombol Masuk. Isi Nama Lengkap, Alamat Email aktif, dan Kata Sandi (minimal <strong>8 karakter</strong>), lalu tekan <strong>Daftar</strong>.
+            </li>
+          </ol>
+          <div class="pt-1">
+            <a
+              href="/login"
+              class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-800 underline"
+            >
+              <span>Buka Halaman Masuk Akun</span>
+              <AppIcon name="arrow-right" size="xs" />
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-2 lg:order-1">
+          <figure class="rounded-xl border border-slate-200 overflow-hidden bg-slate-100 shadow-xs">
+            <img
+              src="/images/panduan/03-login.png"
+              alt="Halaman Masuk Akun Mamasar Console dengan tombol Masuk dengan Google dan formulir email"
+              class="w-full h-auto object-cover"
+              loading="lazy"
+            />
+          </figure>
+          <p class="text-[11px] text-slate-500 text-center">
+            Layar Masuk Akun di mamasar.com/login.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Langkah 3: Lengkapi Profil Toko UMKM -->
+    <section id="langkah-3" class="scroll-mt-20 bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-2xs space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-6 space-y-3.5">
+          <span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 font-extrabold text-xs px-2.5 py-1 rounded-md">
+            Langkah 3
+          </span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 border-l-4 border-emerald-600 pl-3">
+            Lengkapi Profil Toko Usaha Anda
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Bagi pengguna baru yang belum memiliki profil toko, sistem akan menampilkan halaman <strong>Buka Profil Toko Anda</strong> (<code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">/buka-toko</code>). Pengisian ini hanya dilakukan satu kali:
+          </p>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <li class="flex items-start gap-2">
+              <AppIcon name="check" size="xs" class="text-emerald-700 mt-1 shrink-0" />
+              <span><strong>Identitas &amp; Kontak Wajib:</strong> isi Nama Toko/Usaha dan Nomor WhatsApp aktif. Anda juga bisa mengunggah Foto/Logo Toko (opsional).</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <AppIcon name="check" size="xs" class="text-emerald-700 mt-1 shrink-0" />
+              <span><strong>Wilayah &amp; Alamat Toko:</strong> pilih Kecamatan <strong>MWC NU</strong>, isi Ranting NU/Desa (opsional), dan tulis Alamat Lengkap/Dusun untuk kebutuhan verifikasi lapangan.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <AppIcon name="check" size="xs" class="text-emerald-700 mt-1 shrink-0" />
+              <span><strong>Konsumsi Acara NU &amp; Legalitas (Opsional):</strong> centang jika sanggup menerima pesanan partai besar/acara NU, dan tambahkan nomor NIB, Sertifikat Halal, P-IRT, atau BPOM jika sudah punya.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <AppIcon name="check" size="xs" class="text-emerald-700 mt-1 shrink-0" />
+              <span>Centang persetujuan Kebijakan Privasi, lalu klik <strong>Buka Toko</strong>.</span>
+            </li>
+          </ul>
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+            <strong>Sudah pernah didata Petugas/Kader MWC?</strong> Jika nomor WhatsApp yang Anda masukkan cocok dengan toko hasil pendataan petugas lapangan, sistem otomatis menawarkan tombol untuk mengambil alih pengelolaan toko tersebut agar data dan produk lama tetap tersambung ke akun Anda.
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-2">
+          <figure class="rounded-xl border border-slate-200 overflow-hidden bg-slate-100 shadow-xs">
+            <img
+              src="/images/panduan/04-buka-toko.jpg"
+              alt="Formulir Buka Profil Toko Anda beserta Pratinjau Toko di sisi kanan"
+              class="w-full h-auto object-cover max-h-[520px] object-top"
+              loading="lazy"
+            />
+          </figure>
+          <p class="text-[11px] text-slate-500 text-center">
+            Formulir pembukaan profil toko (/buka-toko) dengan pratinjau kartu toko otomatis.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Langkah 4: Isi Formulir Pasang Iklan & Terbitkan -->
+    <section id="langkah-4" class="scroll-mt-20 bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-2xs space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-6 space-y-3.5 lg:order-2">
+          <span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 font-extrabold text-xs px-2.5 py-1 rounded-md">
+            Langkah 4
+          </span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 border-l-4 border-emerald-600 pl-3">
+            Isi Detail Produk atau Jasa &amp; Terbitkan Iklan
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Setelah profil toko tersimpan, buka formulir <strong>Pasang Iklan</strong> (<code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">/pasang-iklan</code>):
+          </p>
+          <ol class="list-decimal pl-5 space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <li>
+              <strong>Informasi Utama:</strong> isi Nama Produk/Layanan Jasa yang spesifik (mis. <em>Keripik Pisang Madu 250gr</em>), pilih Kategori yang tepat, dan masukkan Harga (Rp). Jika sedang promo, isi Harga Coret opsional di atas harga jual.
+            </li>
+            <li>
+              <strong>Stok, PO &amp; Pengiriman:</strong> pilih Status Stok (<em>Ready Stock</em> atau <em>Pre-Order / PO</em>), waktu persiapan/pengerjaan, minimal pesanan, kapasitas produksi harian, ketahanan produk (khusus makanan), jangkauan pengiriman, serta link toko online bila ada.
+            </li>
+            <li>
+              <strong>Deskripsi Jelas:</strong> jelaskan varian, bahan, berat/ukuran, dan area antar sekitar agar calon pembeli yakin sebelum menghubungi WhatsApp Anda.
+            </li>
+            <li>
+              <strong>Unggah Foto (Maks. 4 Foto):</strong> pilih dari galeri atau gunakan <strong>Kamera Langsung</strong>. Foto pertama menjadi sampul utama di katalog (dapat dipantau di panel <strong>Pratinjau Katalog</strong> di kanan).
+            </li>
+            <li>
+              Centang persetujuan Kebijakan Privasi, lalu tekan tombol <strong>Terbitkan</strong>. Produk Anda langsung tayang di katalog publik Mamasar.
+            </li>
+          </ol>
+        </div>
+
+        <div class="lg:col-span-6 space-y-2 lg:order-1">
+          <figure class="rounded-xl border border-slate-200 overflow-hidden bg-slate-100 shadow-xs">
+            <img
+              src="/images/panduan/05-pasang-iklan.jpg"
+              alt="Formulir Pasang Iklan produk atau layanan jasa lengkap dengan Pratinjau Katalog di sisi kanan"
+              class="w-full h-auto object-cover max-h-[540px] object-top"
+              loading="lazy"
+            />
+          </figure>
+          <p class="text-[11px] text-slate-500 text-center">
+            Formulir Pasang Iklan (/pasang-iklan) lengkap dengan pratinjau katalog.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Langkah 5: Kelola Produk, Sundul, Buku Kas & Verifikasi di Dashboard -->
+    <section id="langkah-5" class="scroll-mt-20 bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-7 space-y-4">
+      <div class="space-y-1.5">
+        <span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 font-extrabold text-xs px-2.5 py-1 rounded-md">
+          Langkah 5
+        </span>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900">
+          Kelola Toko, Sundul Iklan &amp; Verifikasi di Dashboard
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Kapan saja Anda bisa menekan ikon toko di header (atau menu <strong>Toko Saya</strong>) untuk membuka <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-slate-200">/dashboard</code>:
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700">
+        <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-1.5">
+          <div class="flex items-center gap-2 font-bold text-slate-900">
+            <AppIcon name="edit" size="xs" class="text-emerald-700" />
+            <span>Sunting &amp; Status Stok</span>
+          </div>
+          <p class="text-slate-600 leading-relaxed">Perbarui harga, foto, deskripsi, atau tandai produk sebagai habis sementara tanpa menghapus iklan.</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-1.5">
+          <div class="flex items-center gap-2 font-bold text-slate-900">
+            <AppIcon name="zap" size="xs" class="text-emerald-700" />
+            <span>Sundul Katalog</span>
+          </div>
+          <p class="text-slate-600 leading-relaxed">Gunakan fitur sundul di daftar produk Dashboard untuk menaikkan kembali iklan Anda ke urutan atas katalog.</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-1.5">
+          <div class="flex items-center gap-2 font-bold text-slate-900">
+            <AppIcon name="shield" size="xs" class="text-emerald-700" />
+            <span>Ajukan Verifikasi MWC</span>
+          </div>
+          <p class="text-slate-600 leading-relaxed">Lengkapi alamat jelas dan minimal 2 produk aktif, lalu ajukan verifikasi toko agar memperoleh lencana terverifikasi.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ajakan Aksi & Bantuan -->
+    <section class="bg-emerald-900 text-white rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-5">
+      <div class="space-y-1.5 text-center md:text-left">
+        <h2 class="text-lg sm:text-xl font-bold">Siap Menayangkan Usaha Anda?</h2>
+        <p class="text-xs sm:text-sm text-emerald-100 max-w-xl leading-relaxed">
+          Mulai dari masuk akun atau langsung ke formulir pasang iklan. Jika mengalami kendala teknis, Anda juga bisa menghubungi sekretariat PCNU atau kader MWC terdekat.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-3 shrink-0">
+        <a
+          href="/pasang-iklan"
+          class="min-h-[44px] px-5 py-2.5 bg-white hover:bg-emerald-50 text-emerald-900 font-bold text-xs sm:text-sm rounded-xl transition shadow-xs inline-flex items-center gap-1.5"
+        >
+          <AppIcon name="plus" size="xs" />
+          <span>Pasang Iklan Sekarang</span>
+        </a>
+        {helpWaUrl ? (
+          <a
+            href={helpWaUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="min-h-[44px] px-5 py-2.5 bg-emerald-800 hover:bg-emerald-700 border border-emerald-600 text-white font-semibold text-xs sm:text-sm rounded-xl transition inline-flex items-center gap-1.5"
+          >
+            <AppIcon name="phone" size="xs" />
+            <span>Tanya via WhatsApp</span>
+          </a>
+        ) : (
+          <a
+            href="/kontak"
+            class="min-h-[44px] px-5 py-2.5 bg-emerald-800 hover:bg-emerald-700 border border-emerald-600 text-white font-semibold text-xs sm:text-sm rounded-xl transition inline-flex items-center gap-1.5"
+          >
+            <AppIcon name="phone" size="xs" />
+            <span>Hubungi Sekretariat</span>
+          </a>
+        )}
+      </div>
+    </section>
+  </div>
+</Layout>

@@ -1,6 +1,7 @@
 // Mamasar Progressive Web App (PWA) Service Worker
-const CACHE_NAME = 'mamasar-pwa-v2';
+const CACHE_NAME = 'mamasar-pwa-v3';
 const MAX_RUNTIME_CACHE_ENTRIES = 80;
+const NAVIGATE_TIMEOUT_MS = 600;
 
 async function trimRuntimeCache(cacheName) {
   const cache = await caches.open(cacheName);
@@ -16,6 +17,7 @@ async function trimRuntimeCache(cacheName) {
 
 const STATIC_PRECACHE = [
   '/',
+  '/?source=pwa',
   '/offline.html',
   '/manifest.webmanifest',
   '/favicon.svg',
@@ -96,11 +98,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Strategy A: HTML Page Navigations (Network-First -> Cache -> Offline Fallback)
+  // Strategy A: HTML Page Navigations
+  // Network-First with fast timeout fallback to cache so PWA splash screen dismisses quickly
   if (request.mode === 'navigate') {
     event.respondWith(
       (async () => {
-        try {
+        const cache = await caches.open(CACHE_NAME);
+        const cachedResponse =
+          (await cache.match(request)) ||
+          (url.pathname === '/' ? await cache.match('/') : null);
+
+        const networkPromise = (async () => {
           let preload = null;
           try {
             preload = await event.preloadResponse;
@@ -109,15 +117,27 @@ self.addEventListener('fetch', (event) => {
           const networkResponse = preload || (await fetch(request));
           if (networkResponse && networkResponse.status === 200) {
             const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(request, responseClone).then(() => trimRuntimeCache(CACHE_NAME));
-            });
+            cache.put(request, responseClone).then(() => trimRuntimeCache(CACHE_NAME));
           }
           return networkResponse;
+        })();
+
+        if (cachedResponse) {
+          event.waitUntil(networkPromise.catch(() => {}));
+          const timeoutPromise = new Promise((resolve) =>
+            setTimeout(() => resolve(null), NAVIGATE_TIMEOUT_MS)
+          );
+          try {
+            const fastNetwork = await Promise.race([networkPromise, timeoutPromise]);
+            if (fastNetwork) return fastNetwork;
+          } catch (_) {}
+          return cachedResponse;
+        }
+
+        try {
+          return await networkPromise;
         } catch (_) {
-          const cachedResponse = await caches.match(request);
-          if (cachedResponse) return cachedResponse;
-          const offlinePage = await caches.match('/offline.html');
+          const offlinePage = await cache.match('/offline.html');
           return (
             offlinePage ||
             new Response('Sedang offline', {

@@ -119,7 +119,7 @@ export const SITE_CONFIG = {
     'Direktori Resmi Produk/Layanan Jasa UMKM Nahdliyin Kabupaten Sumenep. Temukan produk/layanan jasa lokal tetangga, transaksi langsung via WhatsApp tanpa perantara.',
   defaultOgImage: '/og-image.jpg',
   organization: 'PCNU Kabupaten Sumenep',
-  whatsappHelp: (getEnv('WHATSAPP_HELP') || '').replace(/[^\d]/g, ''),
+  whatsappHelp: (getEnv('WHATSAPP_HELP') || '6287850392699').replace(/[^\d]/g, ''),
   address: 'Jl. Trunojoyo No. 45, Gedung PCNU Kabupaten Sumenep, Jawa Timur',
 };
 

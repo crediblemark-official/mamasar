@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import AppIcon from '../components/common/AppIcon.astro';
 import { SITE_CONFIG } from '../../lib/constants';
+import { formatPhoneDisplay } from '../../lib/utils';
 ---
 
 <Layout
@@ -49,7 +50,7 @@ import { SITE_CONFIG } from '../../lib/constants';
             <div>
               <p class="font-bold text-slate-900">WhatsApp Resmi</p>
               <p class="leading-relaxed">
-                {SITE_CONFIG.whatsappHelp ? SITE_CONFIG.whatsappHelp.replace(/^62/, '+62 ') : 'Melalui Sekretariat PCNU Sumenep'}
+                {SITE_CONFIG.whatsappHelp ? formatPhoneDisplay(SITE_CONFIG.whatsappHelp) : 'Melalui Sekretariat PCNU Sumenep'}
               </p>
             </div>
           </div>
