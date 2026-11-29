@@ -24,6 +24,16 @@ interface Props {
 }
 
 const { user, zones, assignedZone } = Astro.props;
+
+const kendalaOptions = [
+  'Legalitas',
+  'Pemasaran',
+  'Distribusi',
+  'Literasi Keuangan',
+  'Kualitas Produk',
+  'Branding',
+  'Lain-Lain',
+];
 ---
 
 <section id="panel-services" class="tab-panel px-4 sm:px-6 lg:px-8 py-6 space-y-6">
@@ -36,12 +46,12 @@ const { user, zones, assignedZone } = Astro.props;
     <div class="space-y-2.5 pb-5 border-b md:border-b-0 md:border-r border-slate-200 md:pr-6">
       <div class="flex items-center gap-2">
         <AppIcon name="cash" size="sm" class="text-emerald-700" />
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">Permodalan Syariah (BMTNU &amp; Lazisnu)</h3>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">Permodalan Syariah (Lazisnu Produktif)</h3>
       </div>
       <ul class="space-y-1.5 text-xs text-slate-600">
         <li class="flex items-start gap-2">
           <AppIcon name="check" size="xs" class="text-emerald-700 mt-0.5 shrink-0" />
-          <span>Pembiayaan syariah murabahah &amp; mudharabah BMTNU</span>
+          <span>Pembiayaan syariah murabahah &amp; mudharabah</span>
         </li>
         <li class="flex items-start gap-2">
           <AppIcon name="check" size="xs" class="text-emerald-700 mt-0.5 shrink-0" />
@@ -50,7 +60,7 @@ const { user, zones, assignedZone } = Astro.props;
       </ul>
       <div class="pt-1">
         <a
-          href={buildWhatsAppHelpUrl("Assalamu'alaikum LPNU PCNU Sumenep, saya pemilik UMKM warga NU ingin konsultasi akses permodalan BMTNU / Lazisnu") || '/kontak'}
+          href={buildWhatsAppHelpUrl("Assalamu'alaikum LPNU PCNU Sumenep, saya pemilik UMKM warga NU ingin konsultasi akses permodalan syariah / Lazisnu") || '/kontak'}
           target={buildWhatsAppHelpUrl('x') ? '_blank' : undefined}
           rel={buildWhatsAppHelpUrl('x') ? 'noopener noreferrer' : undefined}
           class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800"
@@ -79,22 +89,212 @@ const { user, zones, assignedZone } = Astro.props;
       </ul>
       <div class="pt-1 flex items-center gap-3">
         <a
-          href="/edukasi/sertifikasi-halal-gratis-sehati-umkm-sumenep"
-          class="text-xs font-medium text-slate-600 hover:text-slate-900 underline"
-        >
-          Panduan Halal
-        </a>
-        <span class="text-slate-300" aria-hidden="true">·</span>
-        <a
-          href={buildWhatsAppHelpUrl("Assalamu'alaikum LPNU Sumenep, saya butuh bantuan pendampingan NIB dan Sertifikasi Halal") || '/kontak'}
-          target={buildWhatsAppHelpUrl('x') ? '_blank' : undefined}
-          rel={buildWhatsAppHelpUrl('x') ? 'noopener noreferrer' : undefined}
+          href={`https://wa.me/6281939363544?text=${encodeURIComponent("Assalamu'alaikum LPNU Sumenep, saya butuh bantuan pendampingan NIB dan Sertifikasi Halal")}`}
+          target="_blank"
+          rel="noopener noreferrer"
           class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800"
         >
-          <span>Dampingi Halal</span>
+          <span>Dampingi</span>
           <AppIcon name="arrow-right" size="xs" />
         </a>
       </div>
     </div>
   </div>
+
+  <!-- BAGIAN 3: LAYANAN PENGEMBANGAN USAHA -->
+  <div class="pt-6 border-t border-slate-200 space-y-4">
+    <div class="space-y-1">
+      <div class="flex items-center gap-2">
+        <AppIcon name="sprout" size="sm" class="text-emerald-700" />
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">
+          Form Layanan Pengembangan Usaha
+        </h3>
+      </div>
+      <p class="text-xs text-slate-600">
+        Sampaikan rencana pengembangan dan kendala usaha Anda agar tim pendamping LPNU PCNU Sumenep dapat memberikan pendampingan yang tepat.
+      </p>
+    </div>
+
+    <div
+      id="dev-form-alert"
+      role="status"
+      aria-live="polite"
+      class="hidden p-3 rounded-xl text-xs font-semibold"
+    ></div>
+
+    <form id="business-dev-form" class="space-y-4">
+      <div class="space-y-1.5">
+        <label for="dev-reason" class="block text-xs font-bold text-slate-800">
+          Alasan ingin mengembangkan usaha <span class="text-rose-600">*</span>
+        </label>
+        <textarea
+          id="dev-reason"
+          name="reason"
+          rows="3"
+          required
+          maxlength="1500"
+          placeholder="Contoh: Ingin meningkatkan kapasitas produksi, memperluas jangkauan pasar ke luar kecamatan, atau menaikkan omzet toko..."
+          class="w-full bg-white border border-slate-300 rounded-lg p-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 transition"
+        ></textarea>
+      </div>
+
+      <fieldset class="space-y-2">
+        <legend class="text-xs font-bold text-slate-800">
+          Sebutkan kendala <span class="text-rose-600">*</span>
+          <span class="font-normal text-slate-500">(pilih satu atau lebih)</span>
+        </legend>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          {kendalaOptions.map((item) => (
+            <label class="flex items-center gap-2.5 min-h-[44px] px-3 py-2 bg-white border border-slate-300 hover:border-emerald-600 rounded-lg cursor-pointer transition text-xs font-semibold text-slate-800 select-none has-[:checked]:bg-emerald-50 has-[:checked]:border-emerald-700 has-[:checked]:text-emerald-900">
+              <input
+                type="checkbox"
+                name="obstacles"
+                value={item}
+                class="w-4 h-4 accent-emerald-700 shrink-0 rounded border-slate-300"
+              />
+              <span>{item}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div id="dev-other-obstacle-wrap" class="hidden space-y-1.5">
+        <label for="dev-other-obstacle" class="block text-xs font-bold text-slate-800">
+          Sebutkan kendala lainnya <span class="text-rose-600">*</span>
+        </label>
+        <input
+          type="text"
+          id="dev-other-obstacle"
+          name="otherObstacle"
+          maxlength="300"
+          placeholder="Tuliskan kendala spesifik yang Anda hadapi..."
+          class="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 transition"
+        />
+      </div>
+
+      <div class="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <button
+          type="submit"
+          id="btn-submit-dev-form"
+          class="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] disabled:opacity-50 text-white font-bold text-xs sm:text-sm rounded-lg transition inline-flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>Kirim Pengajuan</span>
+          <AppIcon name="arrow-right" size="xs" />
+        </button>
+
+        <a
+          id="dev-wa-followup"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden w-full sm:w-auto min-h-[44px] px-5 py-2.5 border border-emerald-700 text-emerald-800 hover:bg-emerald-50 font-bold text-xs sm:text-sm rounded-lg transition items-center justify-center gap-2"
+        >
+          <AppIcon name="whatsapp" size="xs" />
+          <span>Lanjutkan via WhatsApp</span>
+        </a>
+      </div>
+    </form>
+  </div>
 </section>
+
+<script>
+  const form = document.getElementById('business-dev-form') as HTMLFormElement | null;
+  const alertBox = document.getElementById('dev-form-alert');
+  const submitBtn = document.getElementById('btn-submit-dev-form') as HTMLButtonElement | null;
+  const otherWrap = document.getElementById('dev-other-obstacle-wrap');
+  const otherInput = document.getElementById('dev-other-obstacle') as HTMLInputElement | null;
+  const waFollowup = document.getElementById('dev-wa-followup') as HTMLAnchorElement | null;
+
+  function showDevAlert(message: string, type: 'success' | 'error') {
+    if (!alertBox) return;
+    alertBox.textContent = message;
+    alertBox.className =
+      type === 'success'
+        ? 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200 block'
+        : 'p-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 block';
+  }
+
+  form?.querySelectorAll<HTMLInputElement>('input[name="obstacles"]').forEach((checkbox) => {
+    checkbox.addEventListener('change', () => {
+      if (checkbox.value !== 'Lain-Lain') return;
+      const showOther = checkbox.checked;
+      otherWrap?.classList.toggle('hidden', !showOther);
+      if (otherInput) {
+        otherInput.required = showOther;
+        if (!showOther) otherInput.value = '';
+      }
+    });
+  });
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form) return;
+
+    const reasonInput = document.getElementById('dev-reason') as HTMLTextAreaElement | null;
+    const reason = reasonInput?.value.trim() || '';
+    const obstacles = Array.from(
+      form.querySelectorAll<HTMLInputElement>('input[name="obstacles"]:checked')
+    ).map((el) => el.value);
+    const otherObstacle = otherInput?.value.trim() || '';
+
+    if (!reason) {
+      showDevAlert('Alasan ingin mengembangkan usaha wajib diisi.', 'error');
+      reasonInput?.focus();
+      return;
+    }
+    if (obstacles.length === 0) {
+      showDevAlert('Pilih minimal satu kendala yang sedang dihadapi.', 'error');
+      return;
+    }
+    if (obstacles.includes('Lain-Lain') && !otherObstacle) {
+      showDevAlert('Sebutkan kendala lainnya pada kolom yang tersedia.', 'error');
+      otherInput?.focus();
+      return;
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.dataset.originalText = submitBtn.innerHTML;
+      submitBtn.textContent = 'Mengirim...';
+    }
+    if (alertBox) alertBox.classList.add('hidden');
+    if (waFollowup) {
+      waFollowup.classList.add('hidden');
+      waFollowup.classList.remove('inline-flex');
+    }
+
+    try {
+      const res = await fetch('/api/umkm/pengembangan-usaha', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason, obstacles, otherObstacle }),
+      });
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        showDevAlert(data.message || 'Gagal mengirim pengajuan.', 'error');
+        return;
+      }
+
+      showDevAlert(data.message || 'Pengajuan berhasil dikirim.', 'success');
+      form.reset();
+      otherWrap?.classList.add('hidden');
+      if (otherInput) otherInput.required = false;
+
+      if (data.whatsappUrl && waFollowup) {
+        waFollowup.href = data.whatsappUrl;
+        waFollowup.classList.remove('hidden');
+        waFollowup.classList.add('inline-flex');
+      }
+    } catch {
+      showDevAlert('Terjadi kendala jaringan. Silakan coba lagi.', 'error');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        if (submitBtn.dataset.originalText) {
+          submitBtn.innerHTML = submitBtn.dataset.originalText;
+        }
+      }
+    }
+  });
+</script>

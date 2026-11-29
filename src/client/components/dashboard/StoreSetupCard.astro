@@ -1,5 +1,5 @@
 ---
-import AppIcon from '../common/AppIcon.astro';
+import AppIcon from "../common/AppIcon.astro";
 
 interface Zone {
   id: number;
@@ -33,64 +33,78 @@ const {
   isCadre = false,
   notice = null,
 } = Astro.props;
-
 ---
 
 <div class="pb-12 space-y-2.5 sm:space-y-6">
   {/* Hairline Page Header */}
   <header class="-mx-0 sm:-mx-6 lg:-mx-8 px-3 sm:px-6 lg:px-8 py-3.5 sm:py-5 space-y-2 sm:space-y-3 bg-white border-b border-slate-200">
-      <div class="hidden md:flex items-center justify-between text-xs text-slate-600">
-        <nav aria-label="Breadcrumb" class="flex items-center gap-1.5">
-          <a href="/" class="hover:text-emerald-700 font-medium">Beranda</a>
-          <AppIcon name="chevron-right" size="xs" class="text-slate-400" />
-          <span class="text-slate-900 font-bold">Buka Toko</span>
-        </nav>
-      </div>
+    <div class="hidden md:flex items-center justify-between text-xs text-slate-600">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-1.5">
+        <a href="/" class="hover:text-emerald-700 font-medium">
+          Beranda
+        </a>
+        <AppIcon name="chevron-right" size="xs" class="text-slate-400" />
+        <span class="text-slate-900 font-bold">Buka Toko</span>
+      </nav>
+    </div>
 
-      <div>
-        <h1 class="text-xl sm:text-3xl font-black text-slate-900 tracking-tight">
-          Buka Profil Toko Anda
-        </h1>
-        <p class="hidden sm:block text-xs sm:text-sm text-slate-600">
-          Lengkapi profil toko usaha Anda untuk mulai memajang produk/layanan jasa di pasar UMKM Nahdliyin Sumenep.
-        </p>
-      </div>
+    <div>
+      <h1 class="text-xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        Buka Profil Toko Anda
+      </h1>
+      <p class="hidden sm:block text-xs sm:text-sm text-slate-600">
+        Lengkapi profil toko usaha Anda untuk mulai memajang produk/layanan jasa
+        di pasar UMKM Nahdliyin Sumenep.
+      </p>
+    </div>
   </header>
 
   <div class="px-3 sm:px-0 space-y-4 sm:space-y-5">
-    {notice === 'need_store' && (
-      <div role="alert" class="-mx-3 sm:mx-0 px-3.5 py-3 sm:p-4 rounded-none sm:rounded-lg bg-amber-50 border-y sm:border border-amber-300 text-amber-950 text-xs flex items-center gap-2">
+    {notice === "need_store" && (
+      <div
+        role="alert"
+        class="-mx-3 sm:mx-0 px-3.5 py-3 sm:p-4 rounded-none sm:rounded-lg bg-amber-50 border-y sm:border border-amber-300 text-amber-950 text-xs flex items-center gap-2"
+      >
         <AppIcon name="info" size="xs" class="text-amber-700 shrink-0" />
-        <span>Lengkapi profil toko usaha Anda terlebih dahulu sebelum dapat menerbitkan iklan produk/layanan jasa di katalog.</span>
+        <span>
+          Lengkapi profil toko usaha Anda terlebih dahulu sebelum dapat
+          menerbitkan iklan produk/layanan jasa di katalog.
+        </span>
       </div>
     )}
 
     {/* Quick Portal Banner for Superadmin / Active Kader */}
     {(isSuper || isCadre) && (
-      <div class={`-mx-3 sm:mx-0 px-3.5 py-3 sm:p-4 rounded-none sm:rounded-lg border-y sm:border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${
-        isSuper ? 'bg-rose-50/70 border-rose-200' : 'bg-emerald-50/70 border-emerald-200'
-      }`}>
+      <div
+        class={`-mx-3 sm:mx-0 px-3.5 py-3 sm:p-4 rounded-none sm:rounded-lg border-y sm:border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${
+          isSuper
+            ? "bg-rose-50/70 border-rose-200"
+            : "bg-emerald-50/70 border-emerald-200"
+        }`}
+      >
         <div class="space-y-0.5">
           <p class="font-bold text-slate-900">
             {isSuper
-              ? 'Akun Superadmin PCNU Aktif'
-              : user.role === 'mwcnu'
-                ? `Akun Pengurus MWC ${assignedZone?.name || 'Sumenep'} Aktif`
-                : `Akun Kader Ranting ${user.agent_ranting || ''} (MWC ${assignedZone?.name || 'Sumenep'}) Aktif`}
+              ? "Akun Superadmin PCNU Aktif"
+              : user.role === "mwcnu"
+                ? `Akun Pengurus MWC ${assignedZone?.name || "Sumenep"} Aktif`
+                : `Akun Kader Ranting ${user.agent_ranting || ""} (MWC ${assignedZone?.name || "Sumenep"}) Aktif`}
           </p>
           <p class="text-slate-600">
             {isSuper
-              ? 'Atur seluruh peran akun, setujui pengajuan kader, dan kelola wilayah di Konsol Admin.'
-              : 'Anda dapat masuk ke portal kerja untuk mendata UMKM warga jemput bola.'}
+              ? "Atur seluruh peran akun, setujui pengajuan kader, dan kelola wilayah di Konsol Admin."
+              : "Anda dapat masuk ke portal kerja untuk mendata UMKM warga jemput bola."}
           </p>
         </div>
         <a
-          href={isSuper ? '/admin' : '/admin#entry'}
+          href={isSuper ? "/admin" : "/admin#entry"}
           class={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold text-white transition shrink-0 ${
-            isSuper ? 'bg-rose-700 hover:bg-rose-800' : 'bg-emerald-700 hover:bg-emerald-800'
+            isSuper
+              ? "bg-rose-700 hover:bg-rose-800"
+              : "bg-emerald-700 hover:bg-emerald-800"
           }`}
         >
-          <span>{isSuper ? 'Konsol Admin' : 'Portal Kerja Petugas'}</span>
+          <span>{isSuper ? "Konsol Admin" : "Portal Kerja Petugas"}</span>
           <AppIcon name="arrow-right" size="xs" />
         </a>
       </div>
@@ -101,8 +115,13 @@ const {
       <div class="flex items-center gap-1.5 min-w-0">
         <AppIcon name="info" size="xs" class="text-slate-400 shrink-0" />
         <span class="truncate">
-          <span class="hidden sm:inline">Ingin bertugas sebagai <strong>Kader Ranting</strong> atau <strong>Pengurus MWC NU</strong>?</span>
-          <span class="sm:hidden">Ingin jadi <strong>Kader</strong> atau <strong>Pengurus NU</strong>?</span>
+          <span class="hidden sm:inline">
+            Ingin bertugas sebagai <strong>Kader Ranting</strong> atau{" "}
+            <strong>Pengurus MWC NU</strong>?
+          </span>
+          <span class="sm:hidden">
+            Ingin jadi <strong>Kader</strong> atau <strong>Pengurus NU</strong>?
+          </span>
         </span>
       </div>
       <a
@@ -116,13 +135,27 @@ const {
     </div>
 
     {/* Notification Alert Box */}
-    <div id="setup-status" role="status" aria-live="polite" class="hidden -mx-3 sm:mx-0 px-3.5 py-3.5 sm:p-4 rounded-none sm:rounded-lg text-xs font-semibold"></div>
+    <div
+      id="setup-status"
+      role="status"
+      aria-live="polite"
+      class="hidden -mx-3 sm:mx-0 px-3.5 py-3.5 sm:p-4 rounded-none sm:rounded-lg text-xs font-semibold"
+    ></div>
 
     {/* Main Grid 2 Kolom Asimetris (Persis pasang-iklan.astro) */}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       {/* Kolom Kiri: Form Utama (8 Kolom, Tanpa Box Card) */}
-      <form id="store-setup-form" class="lg:col-span-8 space-y-6" aria-label="Formulir pembukaan profil toko UMKM">
-        <input type="hidden" id="claimStoreIdInput" name="claimStoreId" value="" />
+      <form
+        id="store-setup-form"
+        class="lg:col-span-8 space-y-6"
+        aria-label="Formulir pembukaan profil toko UMKM"
+      >
+        <input
+          type="hidden"
+          id="claimStoreIdInput"
+          name="claimStoreId"
+          value=""
+        />
         <input type="hidden" id="skipClaimInput" name="skipClaim" value="" />
 
         {/* Section 1: Identitas & Informasi Toko */}
@@ -154,8 +187,12 @@ const {
 
             <div class="space-y-1.5 flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
-                <span class="block text-xs font-bold text-slate-700">Foto Profil / Logo Toko</span>
-                <span class="text-[11px] text-slate-500 font-medium">Opsional</span>
+                <span class="block text-xs font-bold text-slate-700">
+                  Foto Profil / Logo Toko
+                </span>
+                <span class="text-[11px] text-slate-500 font-medium">
+                  Opsional
+                </span>
               </div>
               <input
                 type="file"
@@ -182,14 +219,18 @@ const {
                 </button>
               </div>
               <p class="text-[11px] text-slate-500 leading-relaxed">
-                Format JPG, PNG, atau WebP (maks. 2 MB). Disarankan rasio persegi (1:1).
+                Format JPG, PNG, atau WebP (maks. 2 MB). Disarankan rasio
+                persegi (1:1).
               </p>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="space-y-1.5">
-              <label for="storeName" class="block text-xs font-bold text-slate-700">
+              <label
+                for="storeName"
+                class="block text-xs font-bold text-slate-700"
+              >
                 Nama Toko / Usaha <span class="text-rose-600">*</span>
               </label>
               <input
@@ -203,7 +244,10 @@ const {
             </div>
 
             <div class="space-y-1.5">
-              <label for="storePhone" class="block text-xs font-bold text-slate-700">
+              <label
+                for="storePhone"
+                class="block text-xs font-bold text-slate-700"
+              >
                 Nomor WhatsApp Aktif <span class="text-rose-600">*</span>
               </label>
               <input
@@ -215,15 +259,24 @@ const {
                 class="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg p-2.5 text-xs sm:text-sm font-mono font-bold text-slate-900 placeholder:text-slate-500 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 transition"
               />
               <p class="text-[11px] text-slate-500">
-                Pastikan nomor aktif di WhatsApp untuk menerima pesanan langsung.
+                Pastikan nomor aktif di WhatsApp untuk menerima pesanan
+                langsung.
               </p>
             </div>
           </div>
 
           {/* Pending Claim Card (Jika nomor telepon cocok dengan toko yatim) */}
-          <div id="claim-offer" class="hidden -mx-3 sm:mx-0 px-3.5 py-3.5 sm:p-4 rounded-none sm:rounded-lg bg-amber-50 border-y sm:border border-amber-300 space-y-3">
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-900">Toko Terdeteksi di Sistem</span>
-            <p id="claim-offer-text" class="text-xs text-amber-950 leading-relaxed font-medium"></p>
+          <div
+            id="claim-offer"
+            class="hidden -mx-3 sm:mx-0 px-3.5 py-3.5 sm:p-4 rounded-none sm:rounded-lg bg-amber-50 border-y sm:border border-amber-300 space-y-3"
+          >
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-900">
+              Toko Terdeteksi di Sistem
+            </span>
+            <p
+              id="claim-offer-text"
+              class="text-xs text-amber-950 leading-relaxed font-medium"
+            ></p>
             <div class="flex flex-wrap items-center gap-2 pt-1">
               <button
                 type="button"
@@ -256,7 +309,10 @@ const {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="space-y-1.5">
-              <label for="storeZoneId" class="block text-xs font-bold text-slate-700">
+              <label
+                for="storeZoneId"
+                class="block text-xs font-bold text-slate-700"
+              >
                 Wilayah MWC NU (Kecamatan) <span class="text-rose-600">*</span>
               </label>
               <select
@@ -265,7 +321,9 @@ const {
                 required
                 class="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg p-2.5 text-xs sm:text-sm font-semibold text-slate-900 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 cursor-pointer transition"
               >
-                <option value="" disabled selected>Pilih Wilayah MWC Kecamatan</option>
+                <option value="" disabled selected>
+                  Pilih Wilayah MWC Kecamatan
+                </option>
                 {zones.map((z) => (
                   <option value={z.id}>{z.name}</option>
                 ))}
@@ -273,7 +331,10 @@ const {
             </div>
 
             <div class="space-y-1.5">
-              <label for="storeRanting" class="block text-xs font-bold text-slate-700">
+              <label
+                for="storeRanting"
+                class="block text-xs font-bold text-slate-700"
+              >
                 Ranting NU (Desa / Kelurahan)
               </label>
               <input
@@ -287,7 +348,10 @@ const {
           </div>
 
           <div class="space-y-1.5">
-            <label for="storeAddress" class="block text-xs font-bold text-slate-700">
+            <label
+              for="storeAddress"
+              class="block text-xs font-bold text-slate-700"
+            >
               Alamat Lengkap / Dusun Fisik <span class="text-rose-600">*</span>
             </label>
             <input
@@ -298,7 +362,10 @@ const {
               required
               class="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg p-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 transition"
             />
-            <p class="text-[11px] text-slate-500">Wajib diisi jelas untuk peninjauan fisik verifikasi oleh pengurus MWC.</p>
+            <p class="text-[11px] text-slate-500">
+              Wajib diisi jelas untuk peninjauan fisik verifikasi oleh pengurus
+              MWC.
+            </p>
           </div>
         </div>
 
@@ -309,11 +376,16 @@ const {
               <AppIcon name="calendar" size="xs" class="text-emerald-700" />
               <span>Kesiapan Konsumsi Acara NU &amp; Partai Besar</span>
             </h2>
-            <span class="text-xs text-amber-700 font-semibold">* Syarat Mitra Tier 2</span>
+            <span class="text-xs text-amber-700 font-semibold">
+              * Syarat Mitra Tier 2
+            </span>
           </div>
 
           <div class="p-3 bg-amber-50/60 rounded-lg border border-amber-200 text-xs text-amber-950 leading-relaxed">
-            <strong>Penting:</strong> Data ini menjadi rujukan Pengurus MWC dan Ranting NU saat mencari penyedia katering atau konsumsi untuk kegiatan jam'iyyah (Lailatul Ijtima', Konferensi MWC/Ranting, Pengajian Akbar, Harlah).
+            <strong>Penting:</strong> Data ini menjadi rujukan Pengurus MWC dan
+            Ranting NU saat mencari penyedia katering atau konsumsi untuk
+            kegiatan jam'iyyah (Lailatul Ijtima', Konferensi MWC/Ranting,
+            Pengajian Akbar, Harlah).
           </div>
 
           <label class="flex items-start gap-3 p-3.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer bg-white transition">
@@ -325,16 +397,28 @@ const {
               class="mt-0.5 rounded text-emerald-700 focus:ring-emerald-700"
             />
             <div class="text-xs space-y-0.5">
-              <span class="font-bold text-slate-900 block">Sanggup Menerima Pesanan Konsumsi / Acara NU</span>
+              <span class="font-bold text-slate-900 block">
+                Sanggup Menerima Pesanan Konsumsi / Acara NU
+              </span>
               <span class="text-slate-600 text-[11px] block leading-relaxed">
-                Toko kami bersedia dan sanggup menyediakan konsumsi makanan/minuman partai besar atau katering untuk kegiatan jam'iyyah NU dan hajatan warga.
+                Toko kami bersedia dan sanggup menyediakan konsumsi
+                makanan/minuman partai besar atau katering untuk kegiatan
+                jam'iyyah NU dan hajatan warga.
               </span>
             </div>
           </label>
-          <input type="hidden" id="setupStoreOrderModes" name="orderModes" value="" />
+          <input
+            type="hidden"
+            id="setupStoreOrderModes"
+            name="orderModes"
+            value=""
+          />
 
           <div class="space-y-1.5">
-            <label for="setupMaxBulkOrder" class="block text-xs font-bold text-slate-700">
+            <label
+              for="setupMaxBulkOrder"
+              class="block text-xs font-bold text-slate-700"
+            >
               Kapasitas Maksimum Pesanan Partai Besar (Opsional)
             </label>
             <input
@@ -346,7 +430,8 @@ const {
               class="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg p-2.5 text-xs sm:text-sm font-mono text-slate-900 placeholder:text-slate-500 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 transition"
             />
             <p class="text-[11px] text-slate-500">
-              Estimasi batas jumlah pesanan maksimal yang aman dapat disiapkan toko Anda sekaligus untuk satu agenda acara.
+              Estimasi batas jumlah pesanan maksimal yang aman dapat disiapkan
+              toko Anda sekaligus untuk satu agenda acara.
             </p>
           </div>
         </div>
@@ -362,12 +447,17 @@ const {
           </div>
 
           <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs text-slate-700 leading-relaxed">
-            💡 <em>Opsional.</em> Dapat Anda isi sekarang atau dilengkapi kapan saja. Toko yang memiliki legalitas berhak mendapatkan lencana resmi <strong>⭐ Tier 2 (Mitra Berizin &amp; Konsumsi NU)</strong>.
+            💡 <em>Opsional.</em> Dapat Anda isi sekarang atau dilengkapi kapan
+            saja. Toko yang memiliki legalitas berhak mendapatkan lencana resmi{" "}
+            <strong>⭐ Tier 2 (Mitra Berizin &amp; Konsumsi NU)</strong>.
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="space-y-1.5">
-              <label for="setupStoreNib" class="block text-xs font-bold text-slate-700">
+              <label
+                for="setupStoreNib"
+                class="block text-xs font-bold text-slate-700"
+              >
                 Nomor Induk Berusaha (NIB OSS)
               </label>
               <input
@@ -380,7 +470,10 @@ const {
             </div>
 
             <div class="space-y-1.5">
-              <label for="setupStoreHalal" class="block text-xs font-bold text-slate-700">
+              <label
+                for="setupStoreHalal"
+                class="block text-xs font-bold text-slate-700"
+              >
                 Sertifikat Halal (BPJPH / Kemenag)
               </label>
               <input
@@ -395,7 +488,10 @@ const {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="space-y-1.5">
-              <label for="setupStorePirt" class="block text-xs font-bold text-slate-700">
+              <label
+                for="setupStorePirt"
+                class="block text-xs font-bold text-slate-700"
+              >
                 Izin P-IRT (Dinkes)
               </label>
               <input
@@ -408,7 +504,10 @@ const {
             </div>
 
             <div class="space-y-1.5">
-              <label for="setupStoreBpom" class="block text-xs font-bold text-slate-700">
+              <label
+                for="setupStoreBpom"
+                class="block text-xs font-bold text-slate-700"
+              >
                 Nomor Registrasi BPOM (MD/ML)
               </label>
               <input
@@ -423,7 +522,10 @@ const {
         </div>
 
         {/* Section 5: Persetujuan Privasi (Persis pasang-iklan.astro) */}
-        <label for="storeSetupConsent" class="flex items-start gap-2.5 pt-2 cursor-pointer text-xs text-slate-700">
+        <label
+          for="storeSetupConsent"
+          class="flex items-start gap-2.5 pt-2 cursor-pointer text-xs text-slate-700"
+        >
           <input
             type="checkbox"
             id="storeSetupConsent"
@@ -431,7 +533,15 @@ const {
             class="mt-0.5 w-4 h-4 accent-emerald-700 shrink-0 rounded border-slate-300"
           />
           <span>
-            Saya menyetujui <a href="/privasi" target="_blank" class="text-emerald-700 font-semibold underline">Kebijakan Privasi Mamasar</a> untuk menampilkan data kontak toko di direktori publik.
+            Saya menyetujui{" "}
+            <a
+              href="/privasi"
+              target="_blank"
+              class="text-emerald-700 font-semibold underline"
+            >
+              Kebijakan Privasi Mamasar
+            </a>{" "}
+            untuk menampilkan data kontak toko di direktori publik.
           </span>
         </label>
 
@@ -488,19 +598,30 @@ const {
         {/* Pratinjau Toko (Live Card Preview - Persis Card Direktori Toko) */}
         <section aria-labelledby="preview-heading" class="space-y-3">
           <div class="flex items-center justify-between">
-            <h2 id="preview-heading" class="text-xs font-black uppercase tracking-wider text-slate-800">
+            <h2
+              id="preview-heading"
+              class="text-xs font-black uppercase tracking-wider text-slate-800"
+            >
               Pratinjau Toko
             </h2>
             <span class="text-xs text-slate-600">Katalog</span>
           </div>
 
-          <div class="bg-white border border-slate-200 rounded-lg p-3.5 sm:p-4 shadow-xs space-y-3.5" aria-hidden="true">
+          <div
+            class="bg-white border border-slate-200 rounded-lg p-3.5 sm:p-4 shadow-xs space-y-3.5"
+            aria-hidden="true"
+          >
             <div class="flex items-start gap-3">
               <div
                 id="preview-store-avatar"
                 class="w-11 h-11 rounded-lg bg-emerald-800 text-white flex items-center justify-center font-black text-sm shrink-0 select-none uppercase tracking-wider overflow-hidden"
               >
-                <img id="preview-store-avatar-img" src="" alt="Logo Toko" class="w-full h-full object-cover hidden" />
+                <img
+                  id="preview-store-avatar-img"
+                  src=""
+                  alt="Logo Toko"
+                  class="w-full h-full object-cover hidden"
+                />
                 <span id="preview-store-avatar-initials">UB</span>
               </div>
 
@@ -518,16 +639,26 @@ const {
                   >
                     <AppIcon name="check" size="xs" />
                     <span>Terverifikasi</span>
-                    <span aria-hidden="true" class="text-slate-300 px-0.5">·</span>
+                    <span aria-hidden="true" class="text-slate-300 px-0.5">
+                      ·
+                    </span>
                   </span>
                   <p id="preview-store-address" class="truncate text-slate-500">
                     Dusun Karang Anyar, Gapura
                   </p>
                 </div>
                 <div class="flex items-center gap-1 text-xs text-slate-600 pt-0.5">
-                  <AppIcon name="map-pin" size="xs" class="text-emerald-700 shrink-0" />
+                  <AppIcon
+                    name="map-pin"
+                    size="xs"
+                    class="text-emerald-700 shrink-0"
+                  />
                   <span id="preview-store-zone" class="truncate font-medium">
-                    {assignedZone ? (assignedZone.name.startsWith('MWC') ? assignedZone.name : `MWC ${assignedZone.name}`) : 'MWC Gapura'}
+                    {assignedZone
+                      ? assignedZone.name.startsWith("MWC")
+                        ? assignedZone.name
+                        : `MWC ${assignedZone.name}`
+                      : "MWC Gapura"}
                   </span>
                 </div>
               </div>
@@ -535,16 +666,16 @@ const {
 
             {/* Bottom Action Buttons (Matching exact card) */}
             <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 shrink-0">
-              <span
-                class="min-h-[44px] px-3 bg-white border border-slate-300 text-slate-800 text-xs font-bold rounded-lg inline-flex items-center justify-center cursor-default select-none"
-              >
+              <span class="min-h-[44px] px-3 bg-white border border-slate-300 text-slate-800 text-xs font-bold rounded-lg inline-flex items-center justify-center cursor-default select-none">
                 Lihat Etalase
               </span>
 
-              <span
-                class="min-h-[44px] px-3 bg-emerald-700 text-white text-xs font-bold rounded-lg inline-flex items-center justify-center gap-1.5 cursor-default select-none shadow-xs"
-              >
-                <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <span class="min-h-[44px] px-3 bg-emerald-700 text-white text-xs font-bold rounded-lg inline-flex items-center justify-center gap-1.5 cursor-default select-none shadow-xs">
+                <svg
+                  class="w-3.5 h-3.5 fill-current shrink-0"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
                   <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z" />
                 </svg>
                 <span>WhatsApp</span>
@@ -554,67 +685,138 @@ const {
         </section>
 
         {/* Checklist Kelengkapan Profil Toko */}
-        <section aria-labelledby="checklist-heading" class="lg:pt-5 lg:border-t lg:border-slate-200 space-y-2.5">
-          <h2 id="checklist-heading" class="text-xs font-black uppercase tracking-wider text-slate-800">
+        <section
+          aria-labelledby="checklist-heading"
+          class="lg:pt-5 lg:border-t lg:border-slate-200 space-y-2.5"
+        >
+          <h2
+            id="checklist-heading"
+            class="text-xs font-black uppercase tracking-wider text-slate-800"
+          >
             Kelengkapan Profil Toko
           </h2>
           <ul class="grid grid-cols-2 gap-2 text-xs" id="store-readiness-list">
-            <li id="chk-store-name" class="flex items-center gap-1.5 text-slate-600">
-              <span class="w-2 h-2 rounded-full bg-slate-300 shrink-0" data-dot></span>
+            <li
+              id="chk-store-name"
+              class="flex items-center gap-1.5 text-slate-600"
+            >
+              <span
+                class="w-2 h-2 rounded-full bg-slate-300 shrink-0"
+                data-dot
+              ></span>
               <span>Nama Toko</span>
             </li>
-            <li id="chk-store-phone" class="flex items-center gap-1.5 text-slate-600">
-              <span class="w-2 h-2 rounded-full bg-slate-300 shrink-0" data-dot></span>
+            <li
+              id="chk-store-phone"
+              class="flex items-center gap-1.5 text-slate-600"
+            >
+              <span
+                class="w-2 h-2 rounded-full bg-slate-300 shrink-0"
+                data-dot
+              ></span>
               <span>WhatsApp</span>
             </li>
-            <li id="chk-store-zone" class="flex items-center gap-1.5 text-slate-600">
-              <span class="w-2 h-2 rounded-full bg-slate-300 shrink-0" data-dot></span>
+            <li
+              id="chk-store-zone"
+              class="flex items-center gap-1.5 text-slate-600"
+            >
+              <span
+                class="w-2 h-2 rounded-full bg-slate-300 shrink-0"
+                data-dot
+              ></span>
               <span>Wilayah MWC</span>
             </li>
-            <li id="chk-store-address" class="flex items-center gap-1.5 text-slate-600">
-              <span class="w-2 h-2 rounded-full bg-slate-300 shrink-0" data-dot></span>
+            <li
+              id="chk-store-address"
+              class="flex items-center gap-1.5 text-slate-600"
+            >
+              <span
+                class="w-2 h-2 rounded-full bg-slate-300 shrink-0"
+                data-dot
+              ></span>
               <span>Alamat Usaha</span>
             </li>
-            <li id="chk-store-logo" class="flex items-center gap-1.5 text-slate-600">
-              <span class="w-2 h-2 rounded-full bg-slate-300 shrink-0" data-dot></span>
+            <li
+              id="chk-store-logo"
+              class="flex items-center gap-1.5 text-slate-600"
+            >
+              <span
+                class="w-2 h-2 rounded-full bg-slate-300 shrink-0"
+                data-dot
+              ></span>
               <span>Foto / Logo</span>
             </li>
-            <li id="chk-store-catering" class="flex items-center gap-1.5 text-slate-600">
-              <span class="w-2 h-2 rounded-full bg-slate-300 shrink-0" data-dot></span>
+            <li
+              id="chk-store-catering"
+              class="flex items-center gap-1.5 text-slate-600"
+            >
+              <span
+                class="w-2 h-2 rounded-full bg-slate-300 shrink-0"
+                data-dot
+              ></span>
               <span>Katering Acara</span>
             </li>
-            <li id="chk-store-legality" class="flex items-center gap-1.5 text-slate-600">
-              <span class="w-2 h-2 rounded-full bg-slate-300 shrink-0" data-dot></span>
+            <li
+              id="chk-store-legality"
+              class="flex items-center gap-1.5 text-slate-600"
+            >
+              <span
+                class="w-2 h-2 rounded-full bg-slate-300 shrink-0"
+                data-dot
+              ></span>
               <span>Legalitas Izin</span>
             </li>
           </ul>
         </section>
 
         {/* Tips Toko (Collapsible on Mobile, Auto-Open on Desktop) */}
-        <details id="tips-store-details" class="pt-5 border-t border-slate-200 group">
+        <details
+          id="tips-store-details"
+          class="pt-5 border-t border-slate-200 group"
+        >
           <summary class="min-h-[44px] flex items-center justify-between cursor-pointer list-none select-none text-xs font-black uppercase tracking-wider text-slate-800">
             <span class="flex items-center gap-1.5">
               <AppIcon name="info" size="xs" class="text-emerald-700" />
               <span>Tips Pengisian Profil Toko</span>
             </span>
-            <AppIcon name="chevron-down" size="xs" class="text-slate-500 transition-transform group-open:rotate-180 lg:hidden" />
+            <AppIcon
+              name="chevron-down"
+              size="xs"
+              class="text-slate-500 transition-transform group-open:rotate-180 lg:hidden"
+            />
           </summary>
           <ul class="mt-2 divide-y divide-slate-100 text-xs text-slate-700">
             <li class="py-2 first:pt-0 space-y-0.5">
               <strong class="text-slate-900 block">Nama Toko Jelas</strong>
-              <span>Gunakan nama yang mudah dikenali oleh jamaah dan pembeli sekitar.</span>
+              <span>
+                Gunakan nama yang mudah dikenali oleh jamaah dan pembeli
+                sekitar.
+              </span>
             </li>
             <li class="py-2 space-y-0.5">
               <strong class="text-slate-900 block">WhatsApp Aktif</strong>
-              <span>Nomor ini yang akan langsung dihubungi pembeli dari tombol katalog produk/layanan jasa.</span>
+              <span>
+                Nomor ini yang akan langsung dihubungi pembeli dari tombol
+                Produk/Layanan Jasa.
+              </span>
             </li>
             <li class="py-2 space-y-0.5">
-              <strong class="text-slate-900 block">Pilih Kecamatan Sesuai</strong>
-              <span>Mempermudah filter pencarian produk/layanan jasa warga di tingkat kecamatan.</span>
+              <strong class="text-slate-900 block">
+                Pilih Kecamatan Sesuai
+              </strong>
+              <span>
+                Mempermudah filter pencarian produk/layanan jasa warga di
+                tingkat kecamatan.
+              </span>
             </li>
             <li class="py-2 last:pb-0 space-y-0.5">
-              <strong class="text-slate-900 block">Langsung Pasang Iklan</strong>
-              <span>Setelah profil toko dibuka, Anda langsung bisa menerbitkan produk/layanan jasa gratis.</span>
+              <strong class="text-slate-900 block">
+                Langsung Pasang Iklan
+              </strong>
+              <span>
+                Setelah profil toko dibuka, Anda langsung bisa menerbitkan
+                produk/layanan jasa gratis.
+              </span>
             </li>
           </ul>
         </details>
@@ -635,73 +837,77 @@ const {
 
 {/* Live Preview Script */}
 <script is:inline>
-  (function() {
+  (function () {
     // Drawer Management for Mobile
-    var sidebarDrawer = document.getElementById('sidebar-drawer');
-    var drawerBackdrop = document.getElementById('sidebar-drawer-backdrop');
-    var closeDrawerBtn = document.getElementById('close-sidebar-drawer');
-    var openDrawerBtns = document.querySelectorAll('.open-sidebar-drawer-btn');
+    var sidebarDrawer = document.getElementById("sidebar-drawer");
+    var drawerBackdrop = document.getElementById("sidebar-drawer-backdrop");
+    var closeDrawerBtn = document.getElementById("close-sidebar-drawer");
+    var openDrawerBtns = document.querySelectorAll(".open-sidebar-drawer-btn");
 
     function openSidebarDrawer() {
       if (!sidebarDrawer || !drawerBackdrop) return;
-      drawerBackdrop.classList.remove('hidden');
-      sidebarDrawer.classList.remove('translate-x-full');
-      document.body.classList.add('overflow-hidden', 'lg:overflow-auto');
+      drawerBackdrop.classList.remove("hidden");
+      sidebarDrawer.classList.remove("translate-x-full");
+      document.body.classList.add("overflow-hidden", "lg:overflow-auto");
     }
 
     function closeSidebarDrawer() {
       if (!sidebarDrawer || !drawerBackdrop) return;
-      sidebarDrawer.classList.add('translate-x-full');
-      drawerBackdrop.classList.add('hidden');
-      document.body.classList.remove('overflow-hidden', 'lg:overflow-auto');
+      sidebarDrawer.classList.add("translate-x-full");
+      drawerBackdrop.classList.add("hidden");
+      document.body.classList.remove("overflow-hidden", "lg:overflow-auto");
     }
 
-    openDrawerBtns.forEach(function(btn) {
-      btn.addEventListener('click', openSidebarDrawer);
+    openDrawerBtns.forEach(function (btn) {
+      btn.addEventListener("click", openSidebarDrawer);
     });
-    if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeSidebarDrawer);
-    if (drawerBackdrop) drawerBackdrop.addEventListener('click', closeSidebarDrawer);
+    if (closeDrawerBtn)
+      closeDrawerBtn.addEventListener("click", closeSidebarDrawer);
+    if (drawerBackdrop)
+      drawerBackdrop.addEventListener("click", closeSidebarDrawer);
 
-    window.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') closeSidebarDrawer();
+    window.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeSidebarDrawer();
     });
 
-    window.addEventListener('resize', function() {
+    window.addEventListener("resize", function () {
       if (window.innerWidth >= 1024) closeSidebarDrawer();
     });
 
-    var tipsDetails = document.getElementById('tips-store-details');
-    if (tipsDetails && window.matchMedia('(min-width: 1024px)').matches) {
+    var tipsDetails = document.getElementById("tips-store-details");
+    if (tipsDetails && window.matchMedia("(min-width: 1024px)").matches) {
       tipsDetails.open = true;
     }
-    var nameInput = document.getElementById('storeName');
-    var phoneInput = document.getElementById('storePhone');
-    var zoneSelect = document.getElementById('storeZoneId');
-    var rantingInput = document.getElementById('storeRanting');
-    var addressInput = document.getElementById('storeAddress');
+    var nameInput = document.getElementById("storeName");
+    var phoneInput = document.getElementById("storePhone");
+    var zoneSelect = document.getElementById("storeZoneId");
+    var rantingInput = document.getElementById("storeRanting");
+    var addressInput = document.getElementById("storeAddress");
 
-    var cbBulk = document.getElementById('cb-setup-bulk-catering');
-    var hiddenOrderModes = document.getElementById('setupStoreOrderModes');
-    var maxBulkInput = document.getElementById('setupMaxBulkOrder');
+    var cbBulk = document.getElementById("cb-setup-bulk-catering");
+    var hiddenOrderModes = document.getElementById("setupStoreOrderModes");
+    var maxBulkInput = document.getElementById("setupMaxBulkOrder");
 
-    var nibInput = document.getElementById('setupStoreNib');
-    var halalInput = document.getElementById('setupStoreHalal');
-    var pirtInput = document.getElementById('setupStorePirt');
-    var bpomInput = document.getElementById('setupStoreBpom');
+    var nibInput = document.getElementById("setupStoreNib");
+    var halalInput = document.getElementById("setupStoreHalal");
+    var pirtInput = document.getElementById("setupStorePirt");
+    var bpomInput = document.getElementById("setupStoreBpom");
 
-    var logoInput = document.getElementById('setupStoreLogo');
-    var logoPreviewImg = document.getElementById('setup-logo-preview');
-    var setupLogoFallback = document.getElementById('setup-logo-fallback');
-    var btnRemoveLogo = document.getElementById('btn-remove-setup-logo');
-    var btnSelectLogoText = document.getElementById('btn-select-logo-text');
+    var logoInput = document.getElementById("setupStoreLogo");
+    var logoPreviewImg = document.getElementById("setup-logo-preview");
+    var setupLogoFallback = document.getElementById("setup-logo-fallback");
+    var btnRemoveLogo = document.getElementById("btn-remove-setup-logo");
+    var btnSelectLogoText = document.getElementById("btn-select-logo-text");
 
-    var pAvatarImg = document.getElementById('preview-store-avatar-img');
-    var pAvatarInitials = document.getElementById('preview-store-avatar-initials');
-    var chkLogo = document.getElementById('chk-store-logo');
+    var pAvatarImg = document.getElementById("preview-store-avatar-img");
+    var pAvatarInitials = document.getElementById(
+      "preview-store-avatar-initials",
+    );
+    var chkLogo = document.getElementById("chk-store-logo");
     var currentLogoObjectUrl = null;
 
     if (logoInput) {
-      logoInput.addEventListener('change', function() {
+      logoInput.addEventListener("change", function () {
         var file = logoInput.files && logoInput.files[0];
         if (!file) return;
 
@@ -710,75 +916,81 @@ const {
 
         if (logoPreviewImg && setupLogoFallback) {
           logoPreviewImg.src = currentLogoObjectUrl;
-          logoPreviewImg.classList.remove('hidden');
-          setupLogoFallback.classList.add('hidden');
+          logoPreviewImg.classList.remove("hidden");
+          setupLogoFallback.classList.add("hidden");
         }
-        if (btnRemoveLogo) btnRemoveLogo.classList.remove('hidden');
-        if (btnSelectLogoText) btnSelectLogoText.textContent = 'Ganti Foto';
+        if (btnRemoveLogo) btnRemoveLogo.classList.remove("hidden");
+        if (btnSelectLogoText) btnSelectLogoText.textContent = "Ganti Foto";
 
         if (pAvatarImg && pAvatarInitials) {
           pAvatarImg.src = currentLogoObjectUrl;
-          pAvatarImg.classList.remove('hidden');
-          pAvatarInitials.classList.add('hidden');
+          pAvatarImg.classList.remove("hidden");
+          pAvatarInitials.classList.add("hidden");
         }
         if (chkLogo) updateDot(chkLogo, true);
       });
     }
 
     if (btnRemoveLogo && logoInput) {
-      btnRemoveLogo.addEventListener('click', function() {
-        logoInput.value = '';
+      btnRemoveLogo.addEventListener("click", function () {
+        logoInput.value = "";
         if (currentLogoObjectUrl) {
           URL.revokeObjectURL(currentLogoObjectUrl);
           currentLogoObjectUrl = null;
         }
         if (logoPreviewImg && setupLogoFallback) {
-          logoPreviewImg.removeAttribute('src');
-          logoPreviewImg.classList.add('hidden');
-          setupLogoFallback.classList.remove('hidden');
+          logoPreviewImg.removeAttribute("src");
+          logoPreviewImg.classList.add("hidden");
+          setupLogoFallback.classList.remove("hidden");
         }
-        btnRemoveLogo.classList.add('hidden');
-        if (btnSelectLogoText) btnSelectLogoText.textContent = 'Pilih Foto / Logo';
+        btnRemoveLogo.classList.add("hidden");
+        if (btnSelectLogoText)
+          btnSelectLogoText.textContent = "Pilih Foto / Logo";
 
         if (pAvatarImg && pAvatarInitials) {
-          pAvatarImg.removeAttribute('src');
-          pAvatarImg.classList.add('hidden');
-          pAvatarInitials.classList.remove('hidden');
+          pAvatarImg.removeAttribute("src");
+          pAvatarImg.classList.add("hidden");
+          pAvatarInitials.classList.remove("hidden");
         }
         if (chkLogo) updateDot(chkLogo, false);
       });
     }
 
-    var pName = document.getElementById('preview-store-name');
-    var pZone = document.getElementById('preview-store-zone');
-    var pAddress = document.getElementById('preview-store-address');
+    var pName = document.getElementById("preview-store-name");
+    var pZone = document.getElementById("preview-store-zone");
+    var pAddress = document.getElementById("preview-store-address");
 
-    var chkName = document.getElementById('chk-store-name');
-    var chkPhone = document.getElementById('chk-store-phone');
-    var chkZone = document.getElementById('chk-store-zone');
-    var chkAddress = document.getElementById('chk-store-address');
-    var chkCatering = document.getElementById('chk-store-catering');
-    var chkLegality = document.getElementById('chk-store-legality');
+    var chkName = document.getElementById("chk-store-name");
+    var chkPhone = document.getElementById("chk-store-phone");
+    var chkZone = document.getElementById("chk-store-zone");
+    var chkAddress = document.getElementById("chk-store-address");
+    var chkCatering = document.getElementById("chk-store-catering");
+    var chkLegality = document.getElementById("chk-store-legality");
 
     function updateDot(el, isDone) {
       if (!el) return;
-      var dot = el.querySelector('[data-dot]');
+      var dot = el.querySelector("[data-dot]");
       if (!dot) return;
       if (isDone) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-600 shrink-0';
-        el.className = 'flex items-center gap-1.5 text-slate-900 font-semibold';
+        dot.className = "w-2 h-2 rounded-full bg-emerald-600 shrink-0";
+        el.className = "flex items-center gap-1.5 text-slate-900 font-semibold";
       } else {
-        dot.className = 'w-2 h-2 rounded-full bg-slate-300 shrink-0';
-        el.className = 'flex items-center gap-1.5 text-slate-500';
+        dot.className = "w-2 h-2 rounded-full bg-slate-300 shrink-0";
+        el.className = "flex items-center gap-1.5 text-slate-500";
       }
     }
 
     function syncStorePreview() {
       if (nameInput && pName) {
         var val = nameInput.value.trim();
-        pName.textContent = val || 'UD Barokah Jaya';
-        var words = (val || 'UD Barokah Jaya').split(/\s+/).filter(Boolean);
-        var initials = words.length >= 2 ? (words[0][0] + words[1][0]).toUpperCase() : val ? val.slice(0, 2).toUpperCase() : 'UB';
+        pName.textContent = val || "UD Barokah Jaya";
+        var words = (val || "UD Barokah Jaya").split(/\s+/).filter(Boolean);
+        var initials =
+          words.length >= 2
+            ? (words[0][0] + words[1][0]).toUpperCase()
+            : val
+              ? val.slice(0, 2).toUpperCase()
+              : "UB";
         if (pAvatarInitials) pAvatarInitials.textContent = initials;
         if (setupLogoFallback) setupLogoFallback.textContent = initials;
         updateDot(chkName, Boolean(val));
@@ -789,21 +1001,23 @@ const {
       }
       if (zoneSelect && pZone) {
         var opt = zoneSelect.options[zoneSelect.selectedIndex];
-        var zVal = opt && opt.value ? opt.textContent : 'Gapura';
-        if (zVal && !zVal.startsWith('MWC')) zVal = 'MWC ' + zVal;
+        var zVal = opt && opt.value ? opt.textContent : "Gapura";
+        if (zVal && !zVal.startsWith("MWC")) zVal = "MWC " + zVal;
         pZone.textContent = zVal;
         updateDot(chkZone, Boolean(opt && opt.value));
       }
       if (pAddress) {
-        var aVal = addressInput ? addressInput.value.trim() : '';
-        var rVal = rantingInput ? rantingInput.value.trim() : '';
+        var aVal = addressInput ? addressInput.value.trim() : "";
+        var rVal = rantingInput ? rantingInput.value.trim() : "";
         var parts = [aVal, rVal].filter(Boolean);
-        pAddress.textContent = parts.length > 0 ? parts.join(', ') : 'Dusun Karang Anyar, Gapura';
+        pAddress.textContent =
+          parts.length > 0 ? parts.join(", ") : "Dusun Karang Anyar, Gapura";
         if (chkAddress) updateDot(chkAddress, Boolean(aVal));
       }
       if (cbBulk && hiddenOrderModes) {
-        hiddenOrderModes.value = cbBulk.checked ? 'bulk_catering' : '';
-        var hasBulk = cbBulk.checked || Boolean(maxBulkInput && maxBulkInput.value.trim());
+        hiddenOrderModes.value = cbBulk.checked ? "bulk_catering" : "";
+        var hasBulk =
+          cbBulk.checked || Boolean(maxBulkInput && maxBulkInput.value.trim());
         if (chkCatering) updateDot(chkCatering, hasBulk);
       }
       if (chkLegality) {
@@ -811,43 +1025,43 @@ const {
           (nibInput && nibInput.value.trim()) ||
           (halalInput && halalInput.value.trim()) ||
           (pirtInput && pirtInput.value.trim()) ||
-          (bpomInput && bpomInput.value.trim())
+          (bpomInput && bpomInput.value.trim()),
         );
         updateDot(chkLegality, hasLeg);
       }
     }
 
-    if (nameInput) nameInput.addEventListener('input', syncStorePreview);
-    if (phoneInput) phoneInput.addEventListener('input', syncStorePreview);
-    if (zoneSelect) zoneSelect.addEventListener('change', syncStorePreview);
-    if (rantingInput) rantingInput.addEventListener('input', syncStorePreview);
-    if (addressInput) addressInput.addEventListener('input', syncStorePreview);
-    if (cbBulk) cbBulk.addEventListener('change', syncStorePreview);
-    if (maxBulkInput) maxBulkInput.addEventListener('input', syncStorePreview);
-    if (nibInput) nibInput.addEventListener('input', syncStorePreview);
-    if (halalInput) halalInput.addEventListener('input', syncStorePreview);
-    if (pirtInput) pirtInput.addEventListener('input', syncStorePreview);
-    if (bpomInput) bpomInput.addEventListener('input', syncStorePreview);
+    if (nameInput) nameInput.addEventListener("input", syncStorePreview);
+    if (phoneInput) phoneInput.addEventListener("input", syncStorePreview);
+    if (zoneSelect) zoneSelect.addEventListener("change", syncStorePreview);
+    if (rantingInput) rantingInput.addEventListener("input", syncStorePreview);
+    if (addressInput) addressInput.addEventListener("input", syncStorePreview);
+    if (cbBulk) cbBulk.addEventListener("change", syncStorePreview);
+    if (maxBulkInput) maxBulkInput.addEventListener("input", syncStorePreview);
+    if (nibInput) nibInput.addEventListener("input", syncStorePreview);
+    if (halalInput) halalInput.addEventListener("input", syncStorePreview);
+    if (pirtInput) pirtInput.addEventListener("input", syncStorePreview);
+    if (bpomInput) bpomInput.addEventListener("input", syncStorePreview);
 
     // Initial sync
     syncStorePreview();
 
     // Claim Offer buttons
-    var btnClaim = document.getElementById('btn-claim-store');
-    var btnSkip = document.getElementById('btn-skip-claim');
-    var form = document.getElementById('store-setup-form');
-    var skipInput = document.getElementById('skipClaimInput');
-    var claimOffer = document.getElementById('claim-offer');
+    var btnClaim = document.getElementById("btn-claim-store");
+    var btnSkip = document.getElementById("btn-skip-claim");
+    var form = document.getElementById("store-setup-form");
+    var skipInput = document.getElementById("skipClaimInput");
+    var claimOffer = document.getElementById("claim-offer");
 
     if (btnClaim && form) {
-      btnClaim.addEventListener('click', function() {
+      btnClaim.addEventListener("click", function () {
         form.requestSubmit();
       });
     }
     if (btnSkip && form && skipInput) {
-      btnSkip.addEventListener('click', function() {
-        skipInput.value = '1';
-        if (claimOffer) claimOffer.classList.add('hidden');
+      btnSkip.addEventListener("click", function () {
+        skipInput.value = "1";
+        if (claimOffer) claimOffer.classList.add("hidden");
         form.requestSubmit();
       });
     }

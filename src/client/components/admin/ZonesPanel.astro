@@ -1,12 +1,12 @@
 ---
-import AppIcon from '../common/AppIcon.astro';
-import { safeJsonLd } from '../../../lib/security';
+import AppIcon from "../common/AppIcon.astro";
+import { safeJsonLd } from "../../../lib/security";
 
 interface Zone {
   id: number;
   name: string;
   slug: string;
-  type?: 'daratan' | 'kepulauan' | string;
+  type?: "daratan" | "kepulauan" | string;
   count?: number;
 }
 
@@ -26,32 +26,152 @@ const { zones, allStores = [] } = Astro.props;
 
 const SUMENEP_ZONE_GEO: Record<
   string,
-  { lat: number; lng: number; type: 'daratan' | 'kepulauan'; highlight: string }
+  { lat: number; lng: number; type: "daratan" | "kepulauan"; highlight: string }
 > = {
-  'mwc-kota-sumenep': { lat: -6.9950, lng: 113.8650, type: 'daratan', highlight: 'Pusat Kota, Keraton Sumenep, & Sentra Kuliner Madura' },
-  'mwc-batuan': { lat: -7.0180, lng: 113.8420, type: 'daratan', highlight: 'Sentra Olahan Makanan, Keripik, & Pertanian' },
-  'mwc-kalianget': { lat: -7.0420, lng: 113.9160, type: 'daratan', highlight: 'Pelabuhan Kalianget, Garam Rakyat, & Perikanan' },
-  'mwc-manding': { lat: -6.9380, lng: 113.8450, type: 'daratan', highlight: 'Sentra Anyaman Tikar Pandan & Palawija' },
-  'mwc-gapura': { lat: -6.9850, lng: 113.9520, type: 'daratan', highlight: 'Sentra Rengginang Lorjuk, Kerupuk Ikan, & Terasi' },
-  'mwc-bluto': { lat: -7.0850, lng: 113.8050, type: 'daratan', highlight: 'Kampung Pembuat Keris Tradisional & Pandai Besi' },
-  'mwc-saronggi': { lat: -7.0720, lng: 113.8450, type: 'daratan', highlight: 'Budidaya Rumput Laut & Perikanan Tambak' },
-  'mwc-lenteng': { lat: -7.0350, lng: 113.7850, type: 'daratan', highlight: 'Industri Genteng Tradisional & Makanan Ringan' },
-  'mwc-guluk-guluk': { lat: -7.0250, lng: 113.6350, type: 'daratan', highlight: 'Pesantren Bersejarah Annuqayah & Perkebunan Tembakau' },
-  'mwc-ganding': { lat: -7.0280, lng: 113.7050, type: 'daratan', highlight: 'Sentra Seni Ukir Kayu, Mebel, & Hasil Bumi' },
-  'mwc-pragaan': { lat: -7.1250, lng: 113.6750, type: 'daratan', highlight: 'Pesisir Selatan Madura, Garam, & Kerupuk Ikan' },
-  'mwc-ambunten': { lat: -6.8920, lng: 113.7250, type: 'daratan', highlight: 'Sentra Teri Nasi (Crispy), Rengginang, & Hasil Nelayan' },
-  'mwc-pasongsongan': { lat: -6.8950, lng: 113.6250, type: 'daratan', highlight: 'Pendaratan Perahu Nelayan Laut Jawa & Ikan Asin' },
-  'mwc-rubaru': { lat: -6.9450, lng: 113.7750, type: 'daratan', highlight: 'Sentra Komoditas Unggulan Bawang Merah Rubaru' },
-  'mwc-dasuk': { lat: -6.8980, lng: 113.8150, type: 'daratan', highlight: 'Sentra Gula Merah Aren, Kelapa, & Buah Siwalan' },
-  'mwc-dungkek': { lat: -6.9550, lng: 114.0450, type: 'daratan', highlight: 'Ujung Timur Madura, Oksigen Gili Iyang, & Ikan Tangkap' },
-  'mwc-batang-batang': { lat: -6.9250, lng: 113.9950, type: 'daratan', highlight: 'Kawasan Wisata Pantai Lombang & Anyaman Daun Lontar' },
-  'mwc-batuputih': { lat: -6.8850, lng: 113.8950, type: 'daratan', highlight: 'Perkebunan Mete, Asam Jawa, & Peternakan Sapi' },
-  'mwc-talango': { lat: -7.0650, lng: 113.9750, type: 'kepulauan', highlight: 'Pulau Poteran, Wisata Religi Asta Sayyid Yusuf' },
-  'mwc-giligenting': { lat: -7.1950, lng: 113.9250, type: 'kepulauan', highlight: 'Pulau Giligenting & Gili Labak, Perikanan Bahari' },
-  'mwc-nonggunong': { lat: -7.0850, lng: 114.3550, type: 'kepulauan', highlight: 'Pulau Sapudi Bagian Utara, Budidaya Rumput Laut' },
-  'mwc-raas': { lat: -7.1450, lng: 114.5650, type: 'kepulauan', highlight: 'Pulau Raas, Pengrajin Perahu & Kucing Busok Raas' },
-  'mwc-arjasa': { lat: -6.8550, lng: 115.3050, type: 'kepulauan', highlight: 'Pulau Kangean, Sentra Niaga & Komoditas Kepulauan' },
-  'mwc-sapeken': { lat: -7.0050, lng: 115.7050, type: 'kepulauan', highlight: 'Gugusan Terumbu Karang, Budidaya Kerapu & Lobster' },
+  "mwc-kota-sumenep": {
+    lat: -6.995,
+    lng: 113.865,
+    type: "daratan",
+    highlight: "Pusat Kota, Keraton Sumenep, & Sentra Kuliner Madura",
+  },
+  "mwc-batuan": {
+    lat: -7.018,
+    lng: 113.842,
+    type: "daratan",
+    highlight: "Sentra Olahan Makanan, Keripik, & Pertanian",
+  },
+  "mwc-kalianget": {
+    lat: -7.042,
+    lng: 113.916,
+    type: "daratan",
+    highlight: "Pelabuhan Kalianget, Garam Rakyat, & Perikanan",
+  },
+  "mwc-manding": {
+    lat: -6.938,
+    lng: 113.845,
+    type: "daratan",
+    highlight: "Sentra Anyaman Tikar Pandan & Palawija",
+  },
+  "mwc-gapura": {
+    lat: -6.985,
+    lng: 113.952,
+    type: "daratan",
+    highlight: "Sentra Rengginang Lorjuk, Kerupuk Ikan, & Terasi",
+  },
+  "mwc-bluto": {
+    lat: -7.085,
+    lng: 113.805,
+    type: "daratan",
+    highlight: "Kampung Pembuat Keris Tradisional & Pandai Besi",
+  },
+  "mwc-saronggi": {
+    lat: -7.072,
+    lng: 113.845,
+    type: "daratan",
+    highlight: "Budidaya Rumput Laut & Perikanan Tambak",
+  },
+  "mwc-lenteng": {
+    lat: -7.035,
+    lng: 113.785,
+    type: "daratan",
+    highlight: "Industri Genteng Tradisional & Makanan Ringan",
+  },
+  "mwc-guluk-guluk": {
+    lat: -7.025,
+    lng: 113.635,
+    type: "daratan",
+    highlight: "Pesantren Bersejarah Annuqayah & Perkebunan Tembakau",
+  },
+  "mwc-ganding": {
+    lat: -7.028,
+    lng: 113.705,
+    type: "daratan",
+    highlight: "Sentra Seni Ukir Kayu, Mebel, & Hasil Bumi",
+  },
+  "mwc-pragaan": {
+    lat: -7.125,
+    lng: 113.675,
+    type: "daratan",
+    highlight: "Pesisir Selatan Madura, Garam, & Kerupuk Ikan",
+  },
+  "mwc-ambunten": {
+    lat: -6.892,
+    lng: 113.725,
+    type: "daratan",
+    highlight: "Sentra Teri Nasi (Crispy), Rengginang, & Hasil Nelayan",
+  },
+  "mwc-pasongsongan": {
+    lat: -6.895,
+    lng: 113.625,
+    type: "daratan",
+    highlight: "Pendaratan Perahu Nelayan Laut Jawa & Ikan Asin",
+  },
+  "mwc-rubaru": {
+    lat: -6.945,
+    lng: 113.775,
+    type: "daratan",
+    highlight: "Sentra Komoditas Unggulan Bawang Merah Rubaru",
+  },
+  "mwc-dasuk": {
+    lat: -6.898,
+    lng: 113.815,
+    type: "daratan",
+    highlight: "Sentra Gula Merah Aren, Kelapa, & Buah Siwalan",
+  },
+  "mwc-dungkek": {
+    lat: -6.955,
+    lng: 114.045,
+    type: "daratan",
+    highlight: "Ujung Timur Madura, Oksigen Gili Iyang, & Ikan Tangkap",
+  },
+  "mwc-batang-batang": {
+    lat: -6.925,
+    lng: 113.995,
+    type: "daratan",
+    highlight: "Kawasan Wisata Pantai Lombang & Anyaman Daun Lontar",
+  },
+  "mwc-batuputih": {
+    lat: -6.885,
+    lng: 113.895,
+    type: "daratan",
+    highlight: "Perkebunan Mete, Asam Jawa, & Peternakan Sapi",
+  },
+  "mwc-talango": {
+    lat: -7.065,
+    lng: 113.975,
+    type: "kepulauan",
+    highlight: "Pulau Poteran, Wisata Religi Asta Sayyid Yusuf",
+  },
+  "mwc-giligenting": {
+    lat: -7.195,
+    lng: 113.925,
+    type: "kepulauan",
+    highlight: "Pulau Giligenting & Gili Labak, Perikanan Bahari",
+  },
+  "mwc-nonggunong": {
+    lat: -7.085,
+    lng: 114.355,
+    type: "kepulauan",
+    highlight: "Pulau Sapudi Bagian Utara, Budidaya Rumput Laut",
+  },
+  "mwc-raas": {
+    lat: -7.145,
+    lng: 114.565,
+    type: "kepulauan",
+    highlight: "Pulau Raas, Pengrajin Perahu & Kucing Busok Raas",
+  },
+  "mwc-arjasa": {
+    lat: -6.855,
+    lng: 115.305,
+    type: "kepulauan",
+    highlight: "Pulau Kangean, Sentra Niaga & Komoditas Kepulauan",
+  },
+  "mwc-sapeken": {
+    lat: -7.005,
+    lng: 115.705,
+    type: "kepulauan",
+    highlight: "Gugusan Terumbu Karang, Budidaya Kerapu & Lobster",
+  },
 };
 
 const storeCountByZone = new Map<number, number>();
@@ -59,19 +179,22 @@ const productCountByZone = new Map<number, number>();
 
 allStores.forEach((s) => {
   storeCountByZone.set(s.zone_id, (storeCountByZone.get(s.zone_id) || 0) + 1);
-  productCountByZone.set(s.zone_id, (productCountByZone.get(s.zone_id) || 0) + (s.product_count || 0));
+  productCountByZone.set(
+    s.zone_id,
+    (productCountByZone.get(s.zone_id) || 0) + (s.product_count || 0),
+  );
 });
 
 const enrichedZones = zones.map((z) => {
   const geo = SUMENEP_ZONE_GEO[z.slug] || {
     lat: -7.0167,
     lng: 113.8667,
-    type: 'daratan',
-    highlight: 'Kawasan MWC NU Kabupaten Sumenep',
+    type: "daratan",
+    highlight: "Kawasan MWC NU Kabupaten Sumenep",
   };
 
   const storeCount = storeCountByZone.get(z.id) || 0;
-  const productCount = productCountByZone.get(z.id) || (z.count || 0);
+  const productCount = productCountByZone.get(z.id) || z.count || 0;
 
   return {
     ...z,
@@ -84,24 +207,45 @@ const enrichedZones = zones.map((z) => {
   };
 });
 
-const daratan = enrichedZones.filter((z) => z.type === 'daratan');
-const kepulauan = enrichedZones.filter((z) => z.type === 'kepulauan');
+const daratan = enrichedZones.filter((z) => z.type === "daratan");
+const kepulauan = enrichedZones.filter((z) => z.type === "kepulauan");
 
 const totalStores = enrichedZones.reduce((acc, z) => acc + z.storeCount, 0);
 const totalProducts = enrichedZones.reduce((acc, z) => acc + z.productCount, 0);
 const zonesWithStores = enrichedZones.filter((z) => z.storeCount > 0).length;
 
 const zoneFilters = [
-  { id: 'btn-filter-all', filter: 'all', label: 'Semua', count: enrichedZones.length, defaultActive: true },
-  { id: 'btn-filter-daratan', filter: 'daratan', label: 'Daratan', count: daratan.length, defaultActive: false },
-  { id: 'btn-filter-kepulauan', filter: 'kepulauan', label: 'Kepulauan', count: kepulauan.length, defaultActive: false },
+  {
+    id: "btn-filter-all",
+    filter: "all",
+    label: "Semua",
+    count: enrichedZones.length,
+    defaultActive: true,
+  },
+  {
+    id: "btn-filter-daratan",
+    filter: "daratan",
+    label: "Daratan",
+    count: daratan.length,
+    defaultActive: false,
+  },
+  {
+    id: "btn-filter-kepulauan",
+    filter: "kepulauan",
+    label: "Kepulauan",
+    count: kepulauan.length,
+    defaultActive: false,
+  },
 ];
 
 const filterBtnClass =
-  'zone-filter-btn flex-auto sm:flex-none inline-flex items-center justify-center min-h-[44px] sm:min-h-[30px] px-2.5 sm:px-3 py-1 rounded-md border border-transparent text-slate-600 hover:text-slate-900 aria-[pressed=true]:bg-white aria-[pressed=true]:text-slate-900 aria-[pressed=true]:border-slate-300 aria-[pressed=true]:shadow-xs active:bg-slate-200/70 motion-safe:transition-colors cursor-pointer whitespace-nowrap tabular-nums';
+  "zone-filter-btn flex-auto sm:flex-none inline-flex items-center justify-center min-h-[44px] sm:min-h-[30px] px-2.5 sm:px-3 py-1 rounded-md border border-transparent text-slate-600 hover:text-slate-900 aria-[pressed=true]:bg-white aria-[pressed=true]:text-slate-900 aria-[pressed=true]:border-slate-300 aria-[pressed=true]:shadow-xs active:bg-slate-200/70 motion-safe:transition-colors cursor-pointer whitespace-nowrap tabular-nums";
 ---
 
-<section id="panel-zones" class="admin-tab-panel w-full min-w-0 max-w-full overflow-x-clip hidden">
+<section
+  id="panel-zones"
+  class="admin-tab-panel w-full min-w-0 max-w-full overflow-x-clip hidden"
+>
   {/* Hairline Operational Metric Strip: Horizontal Scroll on Mobile, 4-Col Grid on Desktop */}
   <div
     tabindex="0"
@@ -110,28 +254,48 @@ const filterBtnClass =
     class="flex lg:grid lg:grid-cols-4 w-full max-w-full overflow-x-auto no-scrollbar snap-x snap-mandatory divide-x divide-slate-200 border-b border-slate-200 bg-white"
   >
     <div class="shrink-0 min-w-[160px] sm:min-w-[190px] lg:min-w-0 snap-start px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
-      <span class="text-xs font-medium text-slate-600 block whitespace-nowrap">Wilayah MWC</span>
+      <span class="text-xs font-medium text-slate-600 block whitespace-nowrap">
+        Wilayah MWC
+      </span>
       <div class="mt-0.5 flex items-baseline gap-1.5 whitespace-nowrap">
-        <span class="text-xl font-bold text-slate-900 font-mono tabular-nums">{enrichedZones.length}</span>
-        <span class="text-[11px] text-emerald-700 font-semibold font-mono tabular-nums">{daratan.length}D / {kepulauan.length}P</span>
+        <span class="text-xl font-bold text-slate-900 font-mono tabular-nums">
+          {enrichedZones.length}
+        </span>
+        <span class="text-[11px] text-emerald-700 font-semibold font-mono tabular-nums">
+          {daratan.length}D / {kepulauan.length}P
+        </span>
       </div>
     </div>
 
     <div class="shrink-0 min-w-[160px] sm:min-w-[190px] lg:min-w-0 snap-start px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
-      <span class="text-xs font-medium text-slate-600 block whitespace-nowrap">Toko Terdata</span>
-      <span class="mt-0.5 text-xl font-bold text-emerald-700 font-mono tabular-nums block">{totalStores}</span>
+      <span class="text-xs font-medium text-slate-600 block whitespace-nowrap">
+        Toko Terdata
+      </span>
+      <span class="mt-0.5 text-xl font-bold text-emerald-700 font-mono tabular-nums block">
+        {totalStores}
+      </span>
     </div>
 
     <div class="shrink-0 min-w-[160px] sm:min-w-[190px] lg:min-w-0 snap-start px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
-      <span class="text-xs font-medium text-slate-600 block whitespace-nowrap">Produk/Layanan Jasa Aktif</span>
-      <span class="mt-0.5 text-xl font-bold text-slate-900 font-mono tabular-nums block">{totalProducts}</span>
+      <span class="text-xs font-medium text-slate-600 block whitespace-nowrap">
+        Produk/Layanan Jasa Aktif
+      </span>
+      <span class="mt-0.5 text-xl font-bold text-slate-900 font-mono tabular-nums block">
+        {totalProducts}
+      </span>
     </div>
 
     <div class="shrink-0 min-w-[160px] sm:min-w-[190px] lg:min-w-0 snap-start px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
-      <span class="text-xs font-medium text-slate-600 block whitespace-nowrap">MWC Terisi</span>
+      <span class="text-xs font-medium text-slate-600 block whitespace-nowrap">
+        MWC Terisi
+      </span>
       <div class="mt-0.5 flex items-baseline gap-1 whitespace-nowrap">
-        <span class="text-xl font-bold text-emerald-800 font-mono tabular-nums">{zonesWithStores}</span>
-        <span class="text-xs text-slate-600 font-mono tabular-nums">/ {enrichedZones.length}</span>
+        <span class="text-xl font-bold text-emerald-800 font-mono tabular-nums">
+          {zonesWithStores}
+        </span>
+        <span class="text-xs text-slate-600 font-mono tabular-nums">
+          / {enrichedZones.length}
+        </span>
       </div>
     </div>
   </div>
@@ -140,7 +304,7 @@ const filterBtnClass =
   <div
     id="zones-map-toolbar"
     role="toolbar"
-    {...({ focusgroup: 'toolbar wrap' } as Record<string, string>)}
+    {...({ focusgroup: "toolbar wrap" } as Record<string, string>)}
     aria-label="Filter dan kontrol peta wilayah"
     aria-controls="zones-leaflet-map"
     class="px-4 sm:px-6 lg:px-8 py-3 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 bg-slate-50/40"
@@ -154,7 +318,7 @@ const filterBtnClass =
         <button
           type="button"
           id={item.id}
-          aria-pressed={item.defaultActive ? 'true' : 'false'}
+          aria-pressed={item.defaultActive ? "true" : "false"}
           class={filterBtnClass}
           data-filter={item.filter}
         >
@@ -207,7 +371,10 @@ const filterBtnClass =
         <span class="w-3 h-3 rounded-full bg-teal-700 border border-teal-900"></span>
         <span class="text-slate-700">MWC Kepulauan ({kepulauan.length})</span>
       </div>
-      <p id="map-tile-fallback" class="hidden text-xs text-amber-800 font-semibold pt-1 border-t border-slate-200">
+      <p
+        id="map-tile-fallback"
+        class="hidden text-xs text-amber-800 font-semibold pt-1 border-t border-slate-200"
+      >
         Ubin peta eksternal tidak termuat. Gunakan daftar wilayah MWC di bawah.
       </p>
     </div>
@@ -220,7 +387,8 @@ const filterBtnClass =
       <div class="px-4 sm:px-6 lg:px-8 py-3 border-b border-slate-200 bg-white flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">
-            Wilayah Daratan (<span class="font-mono tabular-nums">{daratan.length}</span> MWC)
+            Wilayah Daratan (
+            <span class="font-mono tabular-nums">{daratan.length}</span> MWC)
           </h2>
           <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
             Daratan Madura
@@ -239,7 +407,10 @@ const filterBtnClass =
                 <h3 class="font-bold text-sm text-slate-900 group-hover:text-emerald-700 transition truncate">
                   {z.name}
                 </h3>
-                <p class="text-xs text-slate-600 mt-0.5 line-clamp-1" title={z.highlight}>
+                <p
+                  class="text-xs text-slate-600 mt-0.5 line-clamp-1"
+                  title={z.highlight}
+                >
                   {z.highlight}
                 </p>
               </div>
@@ -250,9 +421,14 @@ const filterBtnClass =
 
             <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs gap-2">
               <div class="flex items-center gap-2 text-slate-600 font-medium font-mono tabular-nums">
-                <span><strong class="text-slate-900">{z.storeCount}</strong> Toko</span>
+                <span>
+                  <strong class="text-slate-900">{z.storeCount}</strong> Toko
+                </span>
                 <span aria-hidden="true">/</span>
-                <span><strong class="text-slate-900">{z.productCount}</strong> Produk/Layanan Jasa</span>
+                <span>
+                  <strong class="text-slate-900">{z.productCount}</strong>{" "}
+                  Produk/Layanan Jasa
+                </span>
               </div>
 
               <div class="flex items-center gap-1.5 shrink-0">
@@ -272,7 +448,7 @@ const filterBtnClass =
                   href={`/?zona=${z.slug}`}
                   target="_blank"
                   class="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[36px] text-slate-700 hover:text-emerald-800 font-semibold px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 transition"
-                  title="Buka katalog produk/layanan jasa MWC ini"
+                  title="Buka Produk/Layanan Jasa MWC ini"
                 >
                   <span>Katalog</span>
                   <AppIcon name="external-link" size="xs" />
@@ -289,7 +465,8 @@ const filterBtnClass =
       <div class="px-4 sm:px-6 lg:px-8 py-3 border-b border-slate-200 bg-white flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">
-            Wilayah Kepulauan (<span class="font-mono tabular-nums">{kepulauan.length}</span> MWC)
+            Wilayah Kepulauan (
+            <span class="font-mono tabular-nums">{kepulauan.length}</span> MWC)
           </h2>
           <span class="text-xs font-semibold px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">
             Gugusan Pulau
@@ -308,7 +485,10 @@ const filterBtnClass =
                 <h3 class="font-bold text-sm text-slate-900 group-hover:text-teal-700 transition truncate">
                   {z.name}
                 </h3>
-                <p class="text-xs text-slate-600 mt-0.5 line-clamp-1" title={z.highlight}>
+                <p
+                  class="text-xs text-slate-600 mt-0.5 line-clamp-1"
+                  title={z.highlight}
+                >
                   {z.highlight}
                 </p>
               </div>
@@ -319,9 +499,14 @@ const filterBtnClass =
 
             <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs gap-2">
               <div class="flex items-center gap-2 text-slate-600 font-medium font-mono tabular-nums">
-                <span><strong class="text-slate-900">{z.storeCount}</strong> Toko</span>
+                <span>
+                  <strong class="text-slate-900">{z.storeCount}</strong> Toko
+                </span>
                 <span aria-hidden="true">/</span>
-                <span><strong class="text-slate-900">{z.productCount}</strong> Produk/Layanan Jasa</span>
+                <span>
+                  <strong class="text-slate-900">{z.productCount}</strong>{" "}
+                  Produk/Layanan Jasa
+                </span>
               </div>
 
               <div class="flex items-center gap-1.5 shrink-0">
@@ -341,7 +526,7 @@ const filterBtnClass =
                   href={`/?zona=${z.slug}`}
                   target="_blank"
                   class="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[36px] text-slate-700 hover:text-emerald-800 font-semibold px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 transition"
-                  title="Buka katalog produk/layanan jasa MWC ini"
+                  title="Buka Produk/Layanan Jasa MWC ini"
                 >
                   <span>Katalog</span>
                   <AppIcon name="external-link" size="xs" />
@@ -355,7 +540,11 @@ const filterBtnClass =
   </div>
 
   {/* Raw Zones Geo Data for Client Script */}
-  <script id="zones-geo-data-json" type="application/json" set:html={safeJsonLd(enrichedZones)} />
+  <script
+    id="zones-geo-data-json"
+    type="application/json"
+    set:html={safeJsonLd(enrichedZones)}
+  />
 </section>
 
 <style is:global>
@@ -400,7 +589,7 @@ const filterBtnClass =
 </style>
 
 <script>
-  import type * as LeafletType from 'leaflet';
+  import type * as LeafletType from "leaflet";
 
   const sumenepCenter: [number, number] = [-7.0167, 113.8667];
   let mapInstance: LeafletType.Map | null = null;
@@ -411,8 +600,8 @@ const filterBtnClass =
   async function loadLeaflet(): Promise<typeof LeafletType> {
     if (!leafletPromise) {
       leafletPromise = (async () => {
-        const mod = await import('leaflet');
-        await import('leaflet/dist/leaflet.css');
+        const mod = await import("leaflet");
+        await import("leaflet/dist/leaflet.css");
         return (mod.default || mod) as typeof LeafletType;
       })();
     }
@@ -420,17 +609,17 @@ const filterBtnClass =
   }
 
   function escapePopupHtml(value: unknown): string {
-    return String(value ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   async function initZonesMap() {
-    const mapContainer = document.getElementById('zones-leaflet-map');
-    const jsonEl = document.getElementById('zones-geo-data-json');
+    const mapContainer = document.getElementById("zones-leaflet-map");
+    const jsonEl = document.getElementById("zones-geo-data-json");
     if (!mapContainer || !jsonEl) return;
 
     if (mapInstance) {
@@ -451,33 +640,37 @@ const filterBtnClass =
       productCount: number;
     }> = [];
     try {
-      zonesData = JSON.parse(jsonEl.textContent || '[]');
+      zonesData = JSON.parse(jsonEl.textContent || "[]");
     } catch {
       zonesData = [];
     }
 
-    mapInstance = L.map('zones-leaflet-map', {
+    mapInstance = L.map("zones-leaflet-map", {
       center: sumenepCenter,
       zoom: 10,
       zoomControl: true,
       scrollWheelZoom: true,
     });
 
-    const tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 18,
-      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
-    }).addTo(mapInstance);
+    const tileLayer = L.tileLayer(
+      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {
+        maxZoom: 18,
+        attribution:
+          '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
+      },
+    ).addTo(mapInstance);
 
-    tileLayer.on('tileerror', () => {
-      document.getElementById('map-tile-fallback')?.classList.remove('hidden');
+    tileLayer.on("tileerror", () => {
+      document.getElementById("map-tile-fallback")?.classList.remove("hidden");
     });
 
     zonesData.forEach((z) => {
-      const isKepulauan = z.type === 'kepulauan';
+      const isKepulauan = z.type === "kepulauan";
       const marker = L.circleMarker([z.lat, z.lng], {
         radius: Math.min(14, 7 + Math.min(z.storeCount, 7)),
-        fillColor: isKepulauan ? '#0f766e' : '#047857',
-        color: '#ffffff',
+        fillColor: isKepulauan ? "#0f766e" : "#047857",
+        color: "#ffffff",
         weight: 2,
         opacity: 1,
         fillOpacity: 0.9,
@@ -488,10 +681,12 @@ const filterBtnClass =
           <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-1.5">
             <h4 class="font-bold text-xs text-slate-900">${escapePopupHtml(z.name)}</h4>
             <span class="text-xs font-semibold px-1.5 py-0.5 rounded ${
-              isKepulauan ? 'bg-teal-50 text-teal-800 border border-teal-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-            }">${isKepulauan ? 'Kepulauan' : 'Daratan'}</span>
+              isKepulauan
+                ? "bg-teal-50 text-teal-800 border border-teal-200"
+                : "bg-emerald-50 text-emerald-800 border border-emerald-200"
+            }">${isKepulauan ? "Kepulauan" : "Daratan"}</span>
           </div>
-          <p class="text-xs text-slate-600 leading-snug">${escapePopupHtml(z.highlight || 'Wilayah MWC NU Sumenep')}</p>
+          <p class="text-xs text-slate-600 leading-snug">${escapePopupHtml(z.highlight || "Wilayah MWC NU Sumenep")}</p>
           <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600 font-semibold font-mono tabular-nums">
             <span>${Number(z.storeCount) || 0} Toko</span>
             <span>${Number(z.productCount) || 0} Produk/Layanan Jasa</span>
@@ -500,7 +695,7 @@ const filterBtnClass =
             <a href="/?zona=${encodeURIComponent(z.slug)}" target="_blank" rel="noopener noreferrer" class="flex-1 min-h-[34px] py-1 px-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-center font-semibold text-xs transition inline-flex items-center justify-center">
               <span>Katalog Wilayah</span>
             </a>
-            <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(z.name + ' Sumenep')}" target="_blank" rel="noopener noreferrer" class="min-h-[34px] py-1 px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-center font-semibold text-xs transition inline-flex items-center justify-center">
+            <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(z.name + " Sumenep")}" target="_blank" rel="noopener noreferrer" class="min-h-[34px] py-1 px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-center font-semibold text-xs transition inline-flex items-center justify-center">
               <span>Rute</span>
             </a>
           </div>
@@ -511,80 +706,89 @@ const filterBtnClass =
       markersMap.set(z.slug, marker);
     });
 
-    document.querySelectorAll<HTMLButtonElement>('.btn-fly-zone').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const lat = Number(btn.getAttribute('data-lat'));
-        const lng = Number(btn.getAttribute('data-lng'));
-        const slug = btn.getAttribute('data-slug');
+    document
+      .querySelectorAll<HTMLButtonElement>(".btn-fly-zone")
+      .forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lat = Number(btn.getAttribute("data-lat"));
+          const lng = Number(btn.getAttribute("data-lng"));
+          const slug = btn.getAttribute("data-slug");
 
-        if (mapInstance && !Number.isNaN(lat) && !Number.isNaN(lng)) {
-          mapContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          mapInstance.flyTo([lat, lng], 13, { duration: 1.2 });
+          if (mapInstance && !Number.isNaN(lat) && !Number.isNaN(lng)) {
+            mapContainer.scrollIntoView({
+              behavior: "smooth",
+              block: "center",
+            });
+            mapInstance.flyTo([lat, lng], 13, { duration: 1.2 });
 
-          setTimeout(() => {
-            const marker = markersMap.get(slug || '');
-            if (marker) marker.openPopup();
-          }, 1300);
-        }
+            setTimeout(() => {
+              const marker = markersMap.get(slug || "");
+              if (marker) marker.openPopup();
+            }, 1300);
+          }
+        });
       });
-    });
   }
 
   function initZonesToolbar() {
     if (toolbarInitialized) return;
-    const toolbar = document.getElementById('zones-map-toolbar');
+    const toolbar = document.getElementById("zones-map-toolbar");
     if (!toolbar) return;
     toolbarInitialized = true;
 
-    const btnRecenter = document.getElementById('btn-recenter-map');
-    btnRecenter?.addEventListener('click', () => {
+    const btnRecenter = document.getElementById("btn-recenter-map");
+    btnRecenter?.addEventListener("click", () => {
       if (mapInstance) {
         mapInstance.flyTo(sumenepCenter, 10, { duration: 1 });
       }
     });
 
-    const filterBtns = Array.from(toolbar.querySelectorAll<HTMLButtonElement>('.zone-filter-btn'));
-    const containerDaratan = document.getElementById('container-daratan');
-    const containerKepulauan = document.getElementById('container-kepulauan');
+    const filterBtns = Array.from(
+      toolbar.querySelectorAll<HTMLButtonElement>(".zone-filter-btn"),
+    );
+    const containerDaratan = document.getElementById("container-daratan");
+    const containerKepulauan = document.getElementById("container-kepulauan");
 
     filterBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const filterType = btn.getAttribute('data-filter');
+      btn.addEventListener("click", () => {
+        const filterType = btn.getAttribute("data-filter");
 
         filterBtns.forEach((b) => {
-          b.setAttribute('aria-pressed', String(b === btn));
+          b.setAttribute("aria-pressed", String(b === btn));
         });
 
-        if (filterType === 'all') {
-          containerDaratan?.classList.remove('hidden');
-          containerKepulauan?.classList.remove('hidden');
-        } else if (filterType === 'daratan') {
-          containerDaratan?.classList.remove('hidden');
-          containerKepulauan?.classList.add('hidden');
-        } else if (filterType === 'kepulauan') {
-          containerDaratan?.classList.add('hidden');
-          containerKepulauan?.classList.remove('hidden');
+        if (filterType === "all") {
+          containerDaratan?.classList.remove("hidden");
+          containerKepulauan?.classList.remove("hidden");
+        } else if (filterType === "daratan") {
+          containerDaratan?.classList.remove("hidden");
+          containerKepulauan?.classList.add("hidden");
+        } else if (filterType === "kepulauan") {
+          containerDaratan?.classList.add("hidden");
+          containerKepulauan?.classList.remove("hidden");
         }
 
         if (!mapInstance) return;
-        if (filterType === 'daratan') {
-          mapInstance.flyTo([-6.9950, 113.8650], 11, { duration: 1 });
-        } else if (filterType === 'kepulauan') {
-          mapInstance.flyTo([-6.9500, 115.0000], 9, { duration: 1 });
+        if (filterType === "daratan") {
+          mapInstance.flyTo([-6.995, 113.865], 11, { duration: 1 });
+        } else if (filterType === "kepulauan") {
+          mapInstance.flyTo([-6.95, 115.0], 9, { duration: 1 });
         } else {
           mapInstance.flyTo(sumenepCenter, 10, { duration: 1 });
         }
       });
     });
 
-    if (!('focusGroup' in HTMLElement.prototype)) {
-      const items = Array.from(toolbar.querySelectorAll<HTMLElement>('button, a[href]'));
+    if (!("focusGroup" in HTMLElement.prototype)) {
+      const items = Array.from(
+        toolbar.querySelectorAll<HTMLElement>("button, a[href]"),
+      );
       if (items.length > 0) {
         items.forEach((item, index) => {
           item.tabIndex = index === 0 ? 0 : -1;
         });
 
-        toolbar.addEventListener('focusin', (event) => {
+        toolbar.addEventListener("focusin", (event) => {
           const target = event.target as HTMLElement | null;
           if (target && items.includes(target)) {
             items.forEach((item) => {
@@ -593,18 +797,18 @@ const filterBtnClass =
           }
         });
 
-        toolbar.addEventListener('keydown', (event) => {
+        toolbar.addEventListener("keydown", (event) => {
           const current = document.activeElement as HTMLElement | null;
           const idx = current ? items.indexOf(current) : -1;
           if (idx === -1) return;
 
-          const rtl = getComputedStyle(toolbar).direction === 'rtl';
+          const rtl = getComputedStyle(toolbar).direction === "rtl";
           const delta =
-            event.key === 'ArrowRight'
+            event.key === "ArrowRight"
               ? rtl
                 ? -1
                 : 1
-              : event.key === 'ArrowLeft'
+              : event.key === "ArrowLeft"
                 ? rtl
                   ? 1
                   : -1
@@ -613,9 +817,9 @@ const filterBtnClass =
           let nextIdx: number | null = null;
           if (delta !== 0) {
             nextIdx = (idx + delta + items.length) % items.length;
-          } else if (event.key === 'Home') {
+          } else if (event.key === "Home") {
             nextIdx = 0;
-          } else if (event.key === 'End') {
+          } else if (event.key === "End") {
             nextIdx = items.length - 1;
           }
 
@@ -628,8 +832,8 @@ const filterBtnClass =
     }
   }
 
-  window.addEventListener('hashchange', () => {
-    if (window.location.hash === '#zones') {
+  window.addEventListener("hashchange", () => {
+    if (window.location.hash === "#zones") {
       initZonesToolbar();
       setTimeout(() => {
         if (!mapInstance) {
@@ -642,7 +846,7 @@ const filterBtnClass =
   });
 
   document.querySelectorAll('[data-admin-tab="zones"]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener("click", () => {
       initZonesToolbar();
       setTimeout(() => {
         if (!mapInstance) {
@@ -657,16 +861,16 @@ const filterBtnClass =
   function checkAndInitZones() {
     initZonesToolbar();
     const isZonesActive =
-      window.location.hash === '#zones' ||
-      document.getElementById('panel-zones')?.classList.contains('active') ||
-      !document.getElementById('panel-zones')?.classList.contains('hidden');
+      window.location.hash === "#zones" ||
+      document.getElementById("panel-zones")?.classList.contains("active") ||
+      !document.getElementById("panel-zones")?.classList.contains("hidden");
     if (isZonesActive) {
       setTimeout(initZonesMap, 250);
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', checkAndInitZones);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", checkAndInitZones);
   } else {
     checkAndInitZones();
   }

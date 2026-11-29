@@ -1,5 +1,5 @@
 ---
-import AppIcon from '../common/AppIcon.astro';
+import AppIcon from "../common/AppIcon.astro";
 
 interface Props {
   user: {
@@ -20,7 +20,7 @@ interface Props {
   avatarUrl?: string | null;
   isSuper?: boolean;
   isCadre?: boolean;
-  activeSection?: 'overview' | 'products' | 'cashbook' | 'profile' | 'services';
+  activeSection?: "overview" | "products" | "cashbook" | "profile" | "services";
   productCount?: number;
   cashbookCount?: number;
 }
@@ -31,17 +31,20 @@ const {
   avatarUrl,
   isSuper = false,
   isCadre = false,
-  activeSection = 'overview',
+  activeSection = "overview",
   productCount = 0,
   cashbookCount = 0,
 } = Astro.props;
 
-const activeMobileTitleMap: Record<NonNullable<Props['activeSection']>, string> = {
-  overview: 'Ringkasan Toko',
-  products: 'Katalog Produk/Layanan Jasa',
-  cashbook: 'Buku Kas Usaha',
-  profile: 'Profil & Data Toko',
-  services: 'Layanan Kemitraan',
+const activeMobileTitleMap: Record<
+  NonNullable<Props["activeSection"]>,
+  string
+> = {
+  overview: "Ringkasan Toko",
+  products: "Produk/Layanan Jasa",
+  cashbook: "Buku Kas Usaha",
+  profile: "Profil & Data Toko",
+  services: "Layanan Kemitraan",
 };
 const activeMobileTitle = activeMobileTitleMap[activeSection];
 ---
@@ -58,11 +61,13 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
       <AppIcon name="menu" size="lg" />
     </button>
 
-    <h2 class="text-sm font-bold text-slate-900 truncate">{activeMobileTitle}</h2>
+    <h2 class="text-sm font-bold text-slate-900 truncate">
+      {activeMobileTitle}
+    </h2>
   </div>
 
   <div class="flex items-center gap-1.5 shrink-0">
-    {activeSection === 'products' && (
+    {activeSection === "products" && (
       <>
         <button
           type="button"
@@ -83,7 +88,7 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
       </>
     )}
 
-    {activeSection === 'cashbook' && (
+    {activeSection === "cashbook" && (
       <>
         <button
           type="button"
@@ -106,7 +111,7 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
       </>
     )}
 
-    {activeSection === 'overview' && (
+    {activeSection === "overview" && (
       <a
         href="/pasang-iklan"
         class="min-h-[44px] py-2 px-3 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs rounded-lg shrink-0 transition inline-flex items-center gap-1"
@@ -116,7 +121,7 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
       </a>
     )}
 
-    {(activeSection === 'profile' || activeSection === 'services') && (
+    {(activeSection === "profile" || activeSection === "services") && (
       <a
         href={`/toko/${store.slug || store.id}`}
         target="_blank"
@@ -130,7 +135,10 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
 </div>
 
 <!-- SIDEBAR BACKDROP ON MOBILE -->
-<div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden md:hidden transition-opacity"></div>
+<div
+  id="sidebar-backdrop"
+  class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden md:hidden transition-opacity"
+></div>
 
 <!-- DESKTOP & MOBILE SIDEBAR -->
 <aside
@@ -150,19 +158,24 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
         >
           <img
             id="sidebar-store-logo-img"
-            src={store.logo_url || ''}
+            src={store.logo_url || ""}
             alt={`Logo ${store.name}`}
-            class={`w-9 h-9 rounded-lg object-cover border border-slate-200 bg-white ${store.logo_url ? '' : 'hidden'}`}
+            class={`w-9 h-9 rounded-lg object-cover border border-slate-200 bg-white ${store.logo_url ? "" : "hidden"}`}
           />
           <div
             id="sidebar-store-logo-fallback"
-            class={`w-9 h-9 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold text-sm ${store.logo_url ? 'hidden' : ''}`}
+            class={`w-9 h-9 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold text-sm ${store.logo_url ? "hidden" : ""}`}
           >
             {store.name.slice(0, 2).toUpperCase()}
           </div>
         </a>
         <div class="min-w-0">
-          <div class="text-xs font-bold text-slate-900 truncate" title={store.name}>{store.name}</div>
+          <div
+            class="text-xs font-bold text-slate-900 truncate"
+            title={store.name}
+          >
+            {store.name}
+          </div>
           <div class="flex items-center gap-1.5 pt-0.5">
             {Number(store.is_verified) === 2 ? (
               <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-800">
@@ -170,11 +183,13 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
               </span>
             ) : store.is_verified ? (
               <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Terverifikasi MWC
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>{" "}
+                Terverifikasi MWC
               </span>
             ) : (
               <span class="inline-flex items-center gap-1 text-xs text-slate-600">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Proses Kurasi
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>{" "}
+                Proses Kurasi
               </span>
             )}
           </div>
@@ -226,9 +241,9 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
       <div class="space-y-1">
         <a
           href="/dashboard"
-          aria-current={activeSection === 'overview' ? 'page' : undefined}
+          aria-current={activeSection === "overview" ? "page" : undefined}
           class={`nav-tab-btn w-full min-h-[42px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-left ${
-            activeSection === 'overview' ? 'active' : ''
+            activeSection === "overview" ? "active" : ""
           }`}
         >
           <AppIcon name="sliders" size="sm" />
@@ -237,14 +252,14 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
 
         <a
           href="/dashboard/produk"
-          aria-current={activeSection === 'products' ? 'page' : undefined}
+          aria-current={activeSection === "products" ? "page" : undefined}
           class={`nav-tab-btn w-full min-h-[42px] flex items-center justify-between px-3 py-2 rounded-lg text-left ${
-            activeSection === 'products' ? 'active' : ''
+            activeSection === "products" ? "active" : ""
           }`}
         >
           <div class="flex items-center gap-2.5">
             <AppIcon name="package" size="sm" />
-            <span>Katalog Produk/Layanan Jasa</span>
+            <span>Produk/Layanan Jasa</span>
           </div>
           <span class="nav-badge text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 tabular-nums">
             {productCount}
@@ -253,9 +268,9 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
 
         <a
           href="/dashboard/kas"
-          aria-current={activeSection === 'cashbook' ? 'page' : undefined}
+          aria-current={activeSection === "cashbook" ? "page" : undefined}
           class={`nav-tab-btn w-full min-h-[42px] flex items-center justify-between px-3 py-2 rounded-lg text-left ${
-            activeSection === 'cashbook' ? 'active' : ''
+            activeSection === "cashbook" ? "active" : ""
           }`}
         >
           <div class="flex items-center gap-2.5">
@@ -269,9 +284,9 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
 
         <a
           href="/dashboard/kemitraan"
-          aria-current={activeSection === 'services' ? 'page' : undefined}
+          aria-current={activeSection === "services" ? "page" : undefined}
           class={`nav-tab-btn w-full min-h-[42px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-left ${
-            activeSection === 'services' ? 'active' : ''
+            activeSection === "services" ? "active" : ""
           }`}
         >
           <AppIcon name="award" size="sm" />
@@ -304,12 +319,12 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
       <div class="pt-2 md:pt-0 border-t md:border-t-0 border-slate-200/70 flex items-center justify-between gap-1.5 text-xs">
         <a
           href="/dashboard/profil"
-          aria-current={activeSection === 'profile' ? 'page' : undefined}
+          aria-current={activeSection === "profile" ? "page" : undefined}
           title="Buka Profil Toko & Akun"
           class={`flex-1 min-w-0 flex items-center gap-2.5 p-1.5 rounded-lg transition group ${
-            activeSection === 'profile'
-              ? 'bg-emerald-50 ring-1 ring-emerald-200'
-              : 'hover:bg-slate-100'
+            activeSection === "profile"
+              ? "bg-emerald-50 ring-1 ring-emerald-200"
+              : "hover:bg-slate-100"
           }`}
         >
           {avatarUrl ? (
@@ -327,13 +342,17 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
             </span>
           )}
           <div class="min-w-0 flex-1">
-            <span class="font-semibold text-slate-900 group-hover:text-emerald-800 block truncate text-xs">{user.name}</span>
-            <span class="text-xs text-slate-600 block truncate">{user.email}</span>
+            <span class="font-semibold text-slate-900 group-hover:text-emerald-800 block truncate text-xs">
+              {user.name}
+            </span>
+            <span class="text-xs text-slate-600 block truncate">
+              {user.email}
+            </span>
           </div>
           <AppIcon
             name="chevron-right"
             size="xs"
-            class={`shrink-0 transition ${activeSection === 'profile' ? 'text-emerald-700' : 'text-slate-400 group-hover:text-slate-700'}`}
+            class={`shrink-0 transition ${activeSection === "profile" ? "text-emerald-700" : "text-slate-400 group-hover:text-slate-700"}`}
           />
         </a>
         <form
@@ -362,9 +381,11 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
 >
   <a
     href="/dashboard"
-    aria-current={activeSection === 'overview' ? 'page' : undefined}
+    aria-current={activeSection === "overview" ? "page" : undefined}
     class={`min-h-[44px] px-1 flex flex-col items-center justify-center gap-0.5 rounded-lg font-semibold transition ${
-      activeSection === 'overview' ? 'text-emerald-700 bg-emerald-50/70' : 'text-slate-600 hover:text-emerald-700'
+      activeSection === "overview"
+        ? "text-emerald-700 bg-emerald-50/70"
+        : "text-slate-600 hover:text-emerald-700"
     }`}
   >
     <AppIcon name="sliders" size="sm" />
@@ -373,25 +394,29 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
 
   <a
     href="/dashboard/produk"
-    aria-current={activeSection === 'products' ? 'page' : undefined}
+    aria-current={activeSection === "products" ? "page" : undefined}
     class={`relative min-h-[44px] px-1 flex flex-col items-center justify-center gap-0.5 rounded-lg font-semibold transition ${
-      activeSection === 'products' ? 'text-emerald-700 bg-emerald-50/70' : 'text-slate-600 hover:text-emerald-700'
+      activeSection === "products"
+        ? "text-emerald-700 bg-emerald-50/70"
+        : "text-slate-600 hover:text-emerald-700"
     }`}
   >
     <AppIcon name="package" size="sm" />
     <span class="truncate max-w-full">Produk/Layanan Jasa</span>
     {productCount > 0 && (
       <span class="absolute top-1 right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-slate-200 text-slate-800 text-[10px] font-mono font-bold flex items-center justify-center leading-none">
-        {productCount > 99 ? '99+' : productCount}
+        {productCount > 99 ? "99+" : productCount}
       </span>
     )}
   </a>
 
   <a
     href="/dashboard/kas"
-    aria-current={activeSection === 'cashbook' ? 'page' : undefined}
+    aria-current={activeSection === "cashbook" ? "page" : undefined}
     class={`min-h-[44px] px-1 flex flex-col items-center justify-center gap-0.5 rounded-lg font-semibold transition ${
-      activeSection === 'cashbook' ? 'text-emerald-700 bg-emerald-50/70' : 'text-slate-600 hover:text-emerald-700'
+      activeSection === "cashbook"
+        ? "text-emerald-700 bg-emerald-50/70"
+        : "text-slate-600 hover:text-emerald-700"
     }`}
   >
     <AppIcon name="book" size="sm" />
@@ -400,9 +425,11 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
 
   <a
     href="/dashboard/profil"
-    aria-current={activeSection === 'profile' ? 'page' : undefined}
+    aria-current={activeSection === "profile" ? "page" : undefined}
     class={`min-h-[44px] px-1 flex flex-col items-center justify-center gap-0.5 rounded-lg font-semibold transition ${
-      activeSection === 'profile' ? 'text-emerald-700 bg-emerald-50/70' : 'text-slate-600 hover:text-emerald-700'
+      activeSection === "profile"
+        ? "text-emerald-700 bg-emerald-50/70"
+        : "text-slate-600 hover:text-emerald-700"
     }`}
   >
     <AppIcon name="store" size="sm" />
@@ -411,9 +438,11 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
 
   <a
     href="/dashboard/kemitraan"
-    aria-current={activeSection === 'services' ? 'page' : undefined}
+    aria-current={activeSection === "services" ? "page" : undefined}
     class={`min-h-[44px] px-1 flex flex-col items-center justify-center gap-0.5 rounded-lg font-semibold transition ${
-      activeSection === 'services' ? 'text-emerald-700 bg-emerald-50/70' : 'text-slate-600 hover:text-emerald-700'
+      activeSection === "services"
+        ? "text-emerald-700 bg-emerald-50/70"
+        : "text-slate-600 hover:text-emerald-700"
     }`}
   >
     <AppIcon name="award" size="sm" />

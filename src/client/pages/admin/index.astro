@@ -12,6 +12,7 @@ import {
   getEventOrders,
   getAllPendingAdOrders,
   getArticles,
+  getBusinessDevelopmentRequests,
 } from '../../../lib/db';
 
 import AdminSidebar from '../../components/admin/AdminSidebar.astro';
@@ -21,6 +22,7 @@ import EntryPanel from '../../components/admin/EntryPanel.astro';
 import EventsPanel from '../../components/admin/EventsPanel.astro';
 import ZonesPanel from '../../components/admin/ZonesPanel.astro';
 import PromotionsPanel from '../../components/admin/PromotionsPanel.astro';
+import BusinessDevPanel from '../../components/admin/BusinessDevPanel.astro';
 import AppIcon from '../../components/common/AppIcon.astro';
 
 const user = await resolveUser(Astro.request);
@@ -60,11 +62,14 @@ const pendingStores = stores.filter((s) => !s.is_verified);
 const verifiedStores = stores.filter((s) => s.is_verified);
 const canReviewPromos = isSuper || (user.role === 'mwcnu' && Boolean(user.assigned_zone_id));
 
-const [events, pendingPromotions] = await Promise.all([
+const [events, pendingPromotions, businessDevRequests] = await Promise.all([
   isSuper ? getEvents() : getEvents({ zoneSlug: assignedZone?.slug }),
   isSuper
     ? getAllPendingAdOrders()
     : (canReviewPromos && user.assigned_zone_id ? getAllPendingAdOrders(user.assigned_zone_id) : Promise.resolve([])),
+  isSuper
+    ? getBusinessDevelopmentRequests()
+    : (canReviewPromos && user.assigned_zone_id ? getBusinessDevelopmentRequests(user.assigned_zone_id) : Promise.resolve([])),
 ]);
 
 const portalHeading = isSuper
@@ -92,6 +97,7 @@ const scopeBadgeText = isSuper ? 'PCNU Sumenep' : `MWC ${assignedZone?.name || '
       pendingStoresCount={pendingStores.length}
       zonesCount={zones.length}
       pendingPromotionsCount={pendingPromotions.length}
+      businessDevCount={businessDevRequests.length}
       articlesCount={articles.length}
     />
 
@@ -223,6 +229,9 @@ const scopeBadgeText = isSuper ? 'PCNU Sumenep' : `MWC ${assignedZone?.name || '
 
         <!-- Tab: Moderasi Iklan & Promosi Berbayar (PCNU & MWCNU) -->
         {canReviewPromos && <PromotionsPanel pendingPromotions={pendingPromotions} />}
+
+        <!-- Tab: Pengajuan Layanan Pengembangan Usaha (PCNU & MWCNU) -->
+        {canReviewPromos && <BusinessDevPanel requests={businessDevRequests} />}
 
         <!-- Tab: Sebaran Wilayah 24 MWC NU Sumenep (Peta Sebaran Maps) -->
         <ZonesPanel zones={zones} allStores={allStores} />

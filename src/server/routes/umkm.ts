@@ -1,4 +1,5 @@
 import { Elysia } from 'elysia';
+import { buildWhatsAppHelpUrl } from '../../lib/constants';
 import {
   can,
   createStoreByPetugas,
@@ -7,6 +8,7 @@ import {
   getUMKMScope,
   isPCNU,
   isPetugas,
+  recordAuditLog,
   setUMKMVerified,
   setupUMKMForUser,
   submitStoreVerification,
@@ -666,5 +668,93 @@ export const umkmRoutes = new Elysia({ name: 'routes:umkm', prefix: '/umkm' })
       return jsonResponse(result, result.success ? 200 : 400);
     } catch (err) {
       return jsonError(500, 'Terjadi kesalahan server saat melimpahkan toko.', err);
+    }
+  })
+  .post('/pengembangan-usaha', async ({ request, body }) => {
+    try {
+      const user = await resolveRequestUser(request);
+      if (!user) {
+        return jsonResponse(
+          { success: false, message: 'Silakan masuk ke akun Anda terlebih dahulu.' },
+          401
+        );
+      }
+      if (!user.umkm) {
+        return jsonResponse(
+          { success: false, message: 'Anda perlu memiliki toko UMKM terlebih dahulu.' },
+          403
+        );
+      }
+
+      const data = body as ParsedBody;
+      const reason = strField(data, 'reason').slice(0, 1500);
+      const otherObstacle = strField(data, 'otherObstacle').slice(0, 300);
+      const rawObstacles = Array.isArray(data?.obstacles)
+        ? data.obstacles.map((item) => String(item).trim())
+        : [];
+
+      const allowedObstacles = new Set([
+        'Legalitas',
+        'Pemasaran',
+        'Distribusi',
+        'Literasi Keuangan',
+        'Kualitas Produk',
+        'Branding',
+        'Lain-Lain',
+      ]);
+      const obstacles = Array.from(new Set(rawObstacles.filter((item) => allowedObstacles.has(item))));
+
+      if (!reason) {
+        return jsonResponse(
+          { success: false, message: 'Alasan ingin mengembangkan usaha wajib diisi.' },
+          400
+        );
+      }
+      if (obstacles.length === 0) {
+        return jsonResponse(
+          { success: false, message: 'Pilih minimal satu kendala yang sedang dihadapi.' },
+          400
+        );
+      }
+      if (obstacles.includes('Lain-Lain') && !otherObstacle) {
+        return jsonResponse(
+          { success: false, message: 'Sebutkan kendala lainnya pada kolom yang tersedia.' },
+          400
+        );
+      }
+
+      await recordAuditLog({
+        actorUserId: user.id,
+        action: 'business_development_request',
+        targetType: 'umkm',
+        targetId: user.umkm.id,
+        metadata: {
+          storeName: user.umkm.name,
+          zoneId: user.umkm.zone_id,
+          reason,
+          obstacles,
+          otherObstacle: obstacles.includes('Lain-Lain') ? otherObstacle : undefined,
+        },
+      });
+
+      const obstacleText = obstacles
+        .map((item) => (item === 'Lain-Lain' && otherObstacle ? `Lain-Lain (${otherObstacle})` : item))
+        .join(', ');
+      const waMessage = [
+        `Assalamu'alaikum LPNU PCNU Sumenep, saya pemilik UMKM *${user.umkm.name}* ingin mengajukan layanan Pengembangan Usaha.`,
+        `Alasan mengembangkan usaha: ${reason}`,
+        `Kendala utama: ${obstacleText}`,
+      ].join('\n');
+
+      return jsonResponse(
+        {
+          success: true,
+          message: 'Pengajuan layanan pengembangan usaha berhasil dikirim. Tim pendamping LPNU akan menindaklanjuti.',
+          whatsappUrl: buildWhatsAppHelpUrl(waMessage),
+        },
+        200
+      );
+    } catch (err) {
+      return jsonError(500, 'Terjadi kesalahan server saat mengirim pengajuan.', err);
     }
   });

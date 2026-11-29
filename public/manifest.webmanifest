@@ -9,7 +9,11 @@
   "background_color": "#ffffff",
   "theme_color": "#059669",
   "orientation": "portrait",
-  "categories": ["shopping", "business", "lifestyle"],
+  "categories": [
+    "shopping",
+    "business",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "/icon-192.png",
@@ -42,28 +46,48 @@
       "short_name": "Iklan",
       "description": "Pasang iklan produk/layanan jasa UMKM gratis",
       "url": "/pasang-iklan",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
-      "name": "Katalog Produk/Layanan Jasa",
+      "name": "Produk/Layanan Jasa",
       "short_name": "Katalog",
       "description": "Lihat direktori produk/layanan jasa UMKM Nahdliyin",
       "url": "/",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Toko & Pengrajin",
       "short_name": "Toko",
       "description": "Daftar toko dan sentra warga NU Sumenep",
       "url": "/toko",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Pusat Edukasi",
       "short_name": "Edukasi",
       "description": "Panduan usaha dan rubrik ekonomi pekarangan",
       "url": "/edukasi",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

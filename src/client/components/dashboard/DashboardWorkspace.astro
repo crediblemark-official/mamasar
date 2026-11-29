@@ -1,5 +1,5 @@
 ---
-import AppLayout from '../../layouts/AppLayout.astro';
+import AppLayout from "../../layouts/AppLayout.astro";
 import {
   getUMKMByUserId,
   getAllZones,
@@ -10,22 +10,23 @@ import {
   getNotificationsForUser,
   isSuperadmin,
   isPetugas,
-} from '../../../lib/db';
-import { resolveUser } from '../../../lib/neon-auth';
-import { resolveAvatarUrl } from '../../../lib/storage';
+} from "../../../lib/db";
+import { resolveUser } from "../../../lib/neon-auth";
+import { resolveAvatarUrl } from "../../../lib/storage";
 
-import StoreSetupCard from './StoreSetupCard.astro';
-import DashboardSidebar from './DashboardSidebar.astro';
-import OverviewPanel from './OverviewPanel.astro';
-import ProductsPanel from './ProductsPanel.astro';
-import CashbookPanel from './CashbookPanel.astro';
-import ProfilePanel from './ProfilePanel.astro';
-import ServicesPanel from './ServicesPanel.astro';
-import ProductModals from './ProductModals.astro';
-import AdPromotionModal from './AdPromotionModal.astro';
-import AppIcon from '../common/AppIcon.astro';
+import StoreSetupCard from "./StoreSetupCard.astro";
+import DashboardSidebar from "./DashboardSidebar.astro";
+import OverviewPanel from "./OverviewPanel.astro";
+import ProductsPanel from "./ProductsPanel.astro";
+import CashbookPanel from "./CashbookPanel.astro";
+import ProfilePanel from "./ProfilePanel.astro";
+import ServicesPanel from "./ServicesPanel.astro";
+import ProductModals from "./ProductModals.astro";
+import AdPromotionModal from "./AdPromotionModal.astro";
+import AppIcon from "../common/AppIcon.astro";
 
-export type DashboardSection = 'overview' | 'products' | 'cashbook' | 'profile' | 'services';
+export type DashboardSection =
+  "overview" | "products" | "cashbook" | "profile" | "services";
 
 interface Props {
   activeSection?: DashboardSection;
@@ -33,34 +34,53 @@ interface Props {
   store?: any;
 }
 
-const { activeSection = 'overview', user: propUser, store: propStore } = Astro.props;
+const {
+  activeSection = "overview",
+  user: propUser,
+  store: propStore,
+} = Astro.props;
 
 const user = propUser || (await resolveUser(Astro.request));
 
 if (!user) {
   const currentPath = Astro.url.pathname + Astro.url.search;
-  const redirectQuery = currentPath && currentPath !== '/dashboard' ? `?redirect=${encodeURIComponent(currentPath)}` : '';
+  const redirectQuery =
+    currentPath && currentPath !== "/dashboard"
+      ? `?redirect=${encodeURIComponent(currentPath)}`
+      : "";
   return Astro.redirect(`/login${redirectQuery}`);
 }
 
 const store = propStore || (await getUMKMByUserId(user.id));
 
-const [zones, avatarUrl, cashbookSummary, cashbookEntries, adOrders, bumpLedger, notifications] = await Promise.all([
+const [
+  zones,
+  avatarUrl,
+  cashbookSummary,
+  cashbookEntries,
+  adOrders,
+  bumpLedger,
+  notifications,
+] = await Promise.all([
   getAllZones(),
   resolveAvatarUrl(user.avatar_url),
   getCashbookSummary(user.id, store?.id),
   getCashbookEntries(user.id, 50, store?.id),
-  store && activeSection === 'products' ? getAdOrdersByUmkm(store.id) : Promise.resolve([]),
-  store && activeSection === 'products' ? getBumpLedgerByUmkm(store.id, 10) : Promise.resolve([]),
-  activeSection === 'overview' || activeSection === 'products'
+  store && activeSection === "products"
+    ? getAdOrdersByUmkm(store.id)
+    : Promise.resolve([]),
+  store && activeSection === "products"
+    ? getBumpLedgerByUmkm(store.id, 10)
+    : Promise.resolve([]),
+  activeSection === "overview" || activeSection === "products"
     ? getNotificationsForUser(user.id, 5)
     : Promise.resolve([]),
 ]);
 
-const authError = Astro.url.searchParams.get('error');
-const intent = Astro.url.searchParams.get('intent');
-if (intent === 'daftar-kader') {
-  return Astro.redirect('/daftar-kader');
+const authError = Astro.url.searchParams.get("error");
+const intent = Astro.url.searchParams.get("intent");
+if (intent === "daftar-kader") {
+  return Astro.redirect("/daftar-kader");
 }
 
 const isSuper = isSuperadmin(user);
@@ -68,11 +88,11 @@ const isCadre = isPetugas(user);
 const assignedZone = zones.find((z) => z.id === user.assigned_zone_id);
 
 const sectionTitleMap: Record<DashboardSection, string> = {
-  overview: 'Ringkasan Toko',
-  products: 'Katalog Produk/Layanan Jasa',
-  cashbook: 'Buku Kas Usaha',
-  profile: 'Profil & Data Toko',
-  services: 'Layanan Kemitraan & Kaderisasi',
+  overview: "Ringkasan Toko",
+  products: "Produk/Layanan Jasa",
+  cashbook: "Buku Kas Usaha",
+  profile: "Profil & Data Toko",
+  services: "Layanan Kemitraan & Kaderisasi",
 };
 
 const activeLabel = sectionTitleMap[activeSection];
@@ -86,13 +106,20 @@ const pageTitle = store
   description="Portal swalayan pemilik UMKM Nahdliyin, Kader Ranting, Pengurus MWC, dan Admin PCNU Sumenep."
 >
   <!-- Banner Akses Terbatas /admin -->
-  {authError === 'unauthorized_admin' && (
-    <div role="alert" class="bg-amber-50 border-b border-amber-300 px-4 py-3 text-xs text-amber-950">
+  {authError === "unauthorized_admin" && (
+    <div
+      role="alert"
+      class="bg-amber-50 border-b border-amber-300 px-4 py-3 text-xs text-amber-950"
+    >
       <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <p class="font-semibold">
-          Halaman Portal Admin &amp; Kader (<code>/admin</code>) khusus untuk Kader Ranting, Pengurus MWC, atau Admin PCNU yang sudah disetujui.
+          Halaman Portal Admin &amp; Kader (<code>/admin</code>) khusus untuk
+          Kader Ranting, Pengurus MWC, atau Admin PCNU yang sudah disetujui.
         </p>
-        <a href="/daftar-kader" class="shrink-0 font-bold text-emerald-800 underline hover:text-emerald-900 inline-flex items-center gap-1">
+        <a
+          href="/daftar-kader"
+          class="shrink-0 font-bold text-emerald-800 underline hover:text-emerald-900 inline-flex items-center gap-1"
+        >
           <span>Ajukan Peran Kader MWC</span>
           <AppIcon name="arrow-right" size="xs" />
         </a>
@@ -130,12 +157,14 @@ const pageTitle = store
       <div class="flex-1 min-w-0 w-full max-w-full flex flex-col">
         <header class="hidden md:flex sticky top-0 z-30 h-14 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-6 lg:px-8 items-center justify-between gap-4">
           <div class="flex items-center gap-2.5 min-w-0">
-            <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 truncate">{activeLabel}</h1>
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 truncate">
+              {activeLabel}
+            </h1>
             <span class="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-medium shrink-0">
               <AppIcon name="map-pin" size="xs" class="text-emerald-700" />
               <span>{store.zone_name}</span>
             </span>
-            {activeSection === 'profile' && (
+            {activeSection === "profile" && (
               <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-mono font-medium shrink-0">
                 ID #{store.id}
               </span>
@@ -159,9 +188,12 @@ const pageTitle = store
               <AppIcon name="external-link" size="xs" />
             </a>
 
-            {activeSection === 'overview' && (
+            {activeSection === "overview" && (
               <>
-                <span class="h-4 w-px bg-slate-200 mx-0.5" aria-hidden="true"></span>
+                <span
+                  class="h-4 w-px bg-slate-200 mx-0.5"
+                  aria-hidden="true"
+                ></span>
                 <a
                   href="/dashboard/produk"
                   class="min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold transition inline-flex items-center gap-1.5 active:scale-[0.98]"
@@ -179,9 +211,12 @@ const pageTitle = store
               </>
             )}
 
-            {activeSection === 'products' && (
+            {activeSection === "products" && (
               <>
-                <span class="h-4 w-px bg-slate-200 mx-0.5" aria-hidden="true"></span>
+                <span
+                  class="h-4 w-px bg-slate-200 mx-0.5"
+                  aria-hidden="true"
+                ></span>
                 <button
                   type="button"
                   data-trigger="open-promo"
@@ -200,9 +235,12 @@ const pageTitle = store
               </>
             )}
 
-            {activeSection === 'cashbook' && (
+            {activeSection === "cashbook" && (
               <>
-                <span class="h-4 w-px bg-slate-200 mx-0.5" aria-hidden="true"></span>
+                <span
+                  class="h-4 w-px bg-slate-200 mx-0.5"
+                  aria-hidden="true"
+                ></span>
                 <button
                   type="button"
                   data-trigger="export-csv"
@@ -225,11 +263,20 @@ const pageTitle = store
           </div>
         </header>
 
-        <main id="main" tabindex="-1" class="flex-1 min-w-0 w-full pb-24 md:pb-10">
+        <main
+          id="main"
+          tabindex="-1"
+          class="flex-1 min-w-0 w-full pb-24 md:pb-10"
+        >
           <!-- Status Notification Box -->
-          <div id="action-status" role="status" aria-live="polite" class="hidden mx-4 sm:mx-6 lg:mx-8 my-4 p-3 rounded-lg text-xs font-semibold"></div>
+          <div
+            id="action-status"
+            role="status"
+            aria-live="polite"
+            class="hidden mx-4 sm:mx-6 lg:mx-8 my-4 p-3 rounded-lg text-xs font-semibold"
+          ></div>
 
-          {activeSection === 'overview' && (
+          {activeSection === "overview" && (
             <OverviewPanel
               store={store}
               cashbookSummary={cashbookSummary}
@@ -238,7 +285,7 @@ const pageTitle = store
             />
           )}
 
-          {activeSection === 'products' && (
+          {activeSection === "products" && (
             <ProductsPanel
               store={store}
               adOrders={adOrders}
@@ -247,7 +294,7 @@ const pageTitle = store
             />
           )}
 
-          {activeSection === 'cashbook' && (
+          {activeSection === "cashbook" && (
             <CashbookPanel
               summary={cashbookSummary}
               entries={cashbookEntries}
@@ -255,11 +302,11 @@ const pageTitle = store
             />
           )}
 
-          {activeSection === 'profile' && (
+          {activeSection === "profile" && (
             <ProfilePanel store={store} zones={zones} />
           )}
 
-          {activeSection === 'services' && (
+          {activeSection === "services" && (
             <ServicesPanel
               user={user}
               zones={zones}
@@ -269,7 +316,7 @@ const pageTitle = store
         </main>
       </div>
 
-      {activeSection === 'products' && (
+      {activeSection === "products" && (
         <>
           <ProductModals />
           <AdPromotionModal store={store} />
@@ -282,7 +329,10 @@ const pageTitle = store
     .nav-tab-btn {
       color: #475569;
       border: 1px solid transparent;
-      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease,
+        border-color 0.15s ease;
     }
     .nav-tab-btn:hover {
       background-color: #f8fafc;

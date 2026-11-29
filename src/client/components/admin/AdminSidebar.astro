@@ -16,6 +16,7 @@ interface Props {
   pendingStoresCount: number;
   zonesCount: number;
   pendingPromotionsCount?: number;
+  businessDevCount?: number;
   articlesCount?: number;
   activeTab?: string;
 }
@@ -29,6 +30,7 @@ const {
   pendingStoresCount,
   zonesCount,
   pendingPromotionsCount = 0,
+  businessDevCount = 0,
   articlesCount = 0,
   activeTab = '',
 } = Astro.props;
@@ -55,6 +57,7 @@ const isStoresActive = activeTab === 'stores';
 const isEntryActive = isRootAdmin ? !isSuper && (!activeTab || activeTab === 'entry') : activeTab === 'entry';
 const isEventsActive = activeTab === 'events';
 const isPromosActive = activeTab === 'promotions';
+const isBusinessDevActive = activeTab === 'business-dev';
 const isZonesActive = activeTab === 'zones';
 const isArticlesActive = activeTab === 'articles';
 ---
@@ -281,6 +284,30 @@ const isArticlesActive = activeTab === 'articles';
               pendingPromotionsCount > 0 ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600'
             }`}>
               {pendingPromotionsCount}
+            </span>
+          </NavTag>
+        )}
+
+        {(isSuper || isMwcAdmin) && (
+          <NavTag
+            type={isRootAdmin ? 'button' : undefined}
+            href={isRootAdmin ? undefined : '/admin#business-dev'}
+            role="tab"
+            aria-selected={isBusinessDevActive ? 'true' : 'false'}
+            aria-controls="panel-business-dev"
+            data-admin-tab="business-dev"
+            data-admin-label="Pengembangan Usaha"
+            tabindex={isBusinessDevActive ? 0 : -1}
+            class={`admin-nav-tab w-full min-h-[42px] flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-left ${isBusinessDevActive ? 'active' : ''}`}
+          >
+            <div class="flex items-center gap-2.5 min-w-0">
+              <AppIcon name="sprout" size="sm" class="shrink-0 text-emerald-700" />
+              <span class="truncate">Pengembangan Usaha</span>
+            </div>
+            <span class={`admin-nav-badge text-xs font-mono tabular-nums font-semibold px-2 py-0.5 rounded-md ${
+              businessDevCount > 0 ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-100 text-slate-600'
+            }`}>
+              {businessDevCount}
             </span>
           </NavTag>
         )}
