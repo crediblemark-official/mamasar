@@ -296,13 +296,13 @@ const isArticlesActive = activeTab === 'articles';
             aria-selected={isBusinessDevActive ? 'true' : 'false'}
             aria-controls="panel-business-dev"
             data-admin-tab="business-dev"
-            data-admin-label="Pengembangan Usaha"
+            data-admin-label="Klinik UMKM"
             tabindex={isBusinessDevActive ? 0 : -1}
             class={`admin-nav-tab w-full min-h-[42px] flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-left ${isBusinessDevActive ? 'active' : ''}`}
           >
             <div class="flex items-center gap-2.5 min-w-0">
-              <AppIcon name="sprout" size="sm" class="shrink-0 text-emerald-700" />
-              <span class="truncate">Pengembangan Usaha</span>
+              <AppIcon name="kemitraan" size="sm" class="shrink-0 text-emerald-700" />
+              <span class="truncate">Klinik UMKM</span>
             </div>
             <span class={`admin-nav-badge text-xs font-mono tabular-nums font-semibold px-2 py-0.5 rounded-md ${
               businessDevCount > 0 ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-100 text-slate-600'
