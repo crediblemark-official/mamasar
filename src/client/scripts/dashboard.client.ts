@@ -333,6 +333,117 @@ export function initDashboardClient() {
     }
   });
 
+  // Store QRIS Upload & Remove Form
+  const storeQrisForm = document.getElementById('store-qris-form') as HTMLFormElement | null;
+  const storeQrisInput = document.getElementById('store-qris-input') as HTMLInputElement | null;
+  const storeQrisPreviewImg = document.getElementById('store-qris-preview-img') as HTMLImageElement | null;
+  const storeQrisPreviewFallback = document.getElementById('store-qris-preview-fallback');
+  const storeQrisSubmitBtn = document.getElementById('btn-submit-store-qris') as HTMLButtonElement | null;
+  const storeQrisRemoveBtn = document.getElementById('btn-remove-store-qris') as HTMLButtonElement | null;
+  const storeQrisFileInfo = document.getElementById('store-qris-file-info');
+  const defaultQrisInfoText =
+    'Unggah gambar QRIS resmi usaha Anda agar pembeli dapat melihat kode QR langsung dari halaman produk/layanan jasa dan toko.';
+  let storeQrisPreviewObjectUrl: string | null = null;
+  let hasServerStoreQris = Boolean(storeQrisPreviewImg && !storeQrisPreviewImg.classList.contains('hidden'));
+
+  const applyStoreQrisDom = (url: string | null) => {
+    const hasImg = Boolean(url);
+    if (storeQrisPreviewImg) {
+      storeQrisPreviewImg.src = url || '';
+      storeQrisPreviewImg.classList.toggle('hidden', !hasImg);
+    }
+    storeQrisPreviewFallback?.classList.toggle('hidden', hasImg);
+  };
+
+  storeQrisInput?.addEventListener('change', () => {
+    const file = storeQrisInput.files?.[0];
+    if (!file) {
+      if (storeQrisSubmitBtn) storeQrisSubmitBtn.disabled = true;
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      notify('Ukuran gambar QRIS maksimal 2 MB.', true);
+      storeQrisInput.value = '';
+      if (storeQrisSubmitBtn) storeQrisSubmitBtn.disabled = true;
+      return;
+    }
+
+    if (storeQrisPreviewObjectUrl) {
+      URL.revokeObjectURL(storeQrisPreviewObjectUrl);
+    }
+    storeQrisPreviewObjectUrl = URL.createObjectURL(file);
+
+    if (storeQrisPreviewImg) {
+      storeQrisPreviewImg.src = storeQrisPreviewObjectUrl;
+      storeQrisPreviewImg.classList.remove('hidden');
+    }
+    storeQrisPreviewFallback?.classList.add('hidden');
+
+    if (storeQrisFileInfo) {
+      const sizeKb = Math.max(1, Math.round(file.size / 1024));
+      storeQrisFileInfo.textContent = `File siap diunggah: ${file.name} (${sizeKb} KB). Klik "Unggah QRIS" untuk menyimpan.`;
+    }
+    if (storeQrisSubmitBtn) storeQrisSubmitBtn.disabled = false;
+  });
+
+  storeQrisForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const file = storeQrisInput?.files?.[0];
+    if (!file) {
+      notify('Pilih file gambar QRIS terlebih dahulu.', true);
+      return;
+    }
+
+    if (storeQrisSubmitBtn) storeQrisSubmitBtn.disabled = true;
+    try {
+      const formData = new FormData();
+      formData.append('imageFile', file);
+      const res = await fetch('/api/umkm/qris', { method: 'POST', body: formData });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        hasServerStoreQris = true;
+        applyStoreQrisDom(data.qrisUrl);
+        storeQrisRemoveBtn?.classList.remove('hidden');
+        if (storeQrisInput) storeQrisInput.value = '';
+        if (storeQrisFileInfo) storeQrisFileInfo.textContent = defaultQrisInfoText;
+        notify('QRIS toko berhasil diperbarui!');
+      } else {
+        if (storeQrisSubmitBtn) storeQrisSubmitBtn.disabled = false;
+        notify(data.message || 'Gagal mengunggah QRIS toko.', true);
+      }
+    } catch (err: any) {
+      if (storeQrisSubmitBtn) storeQrisSubmitBtn.disabled = false;
+      notify('Kendala koneksi: ' + err.message, true);
+    }
+  });
+
+  storeQrisRemoveBtn?.addEventListener('click', async () => {
+    storeQrisRemoveBtn.disabled = true;
+    try {
+      const res = await fetch('/api/umkm/qris', { method: 'DELETE' });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        hasServerStoreQris = false;
+        applyStoreQrisDom(null);
+        storeQrisRemoveBtn.classList.add('hidden');
+        if (storeQrisInput) storeQrisInput.value = '';
+        if (storeQrisSubmitBtn) storeQrisSubmitBtn.disabled = true;
+        if (storeQrisFileInfo) storeQrisFileInfo.textContent = defaultQrisInfoText;
+        notify('QRIS toko berhasil dihapus.');
+      } else {
+        notify(data.message || 'Gagal menghapus QRIS toko.', true);
+      }
+    } catch (err: any) {
+      notify('Kendala server: ' + err.message, true);
+    } finally {
+      storeQrisRemoveBtn.disabled = false;
+      if (!hasServerStoreQris && storeQrisInput && !storeQrisInput.files?.length && storeQrisSubmitBtn) {
+        storeQrisSubmitBtn.disabled = true;
+      }
+    }
+  });
+
   // Edit Store Profile Form
   const editStoreForm = document.getElementById('edit-store-form') as HTMLFormElement | null;
   const orderModesHidden = document.getElementById('editStoreOrderModes') as HTMLInputElement | null;
@@ -540,10 +651,10 @@ export function initDashboardClient() {
 
       if (res.ok && data.success) {
         closeModal('edit-product');
-        notify('✅ Produk berhasil diperbarui!');
+        notify('✅ Produk/layanan jasa berhasil diperbarui!');
         setTimeout(() => window.location.reload(), 800);
       } else {
-        notify(data.message || 'Gagal memperbarui produk.', true);
+        notify(data.message || 'Gagal memperbarui produk/layanan jasa.', true);
       }
     } catch (err: any) {
       notify('Kendala server: ' + err.message, true);
@@ -572,7 +683,7 @@ export function initDashboardClient() {
             (window as any).openPromoModal('bump');
           }
         } else {
-          notify(data.message || 'Gagal menyundul produk.', true);
+          notify(data.message || 'Gagal menyundul produk/layanan jasa.', true);
         }
       } catch (err: any) {
         notify('Kendala jaringan: ' + err.message, true);
@@ -601,9 +712,9 @@ export function initDashboardClient() {
       const id = btn.getAttribute('data-id');
       const name = btn.getAttribute('data-name');
       const confirmed = await confirmAction({
-        title: 'Hapus Produk',
-        message: `Hapus produk "${name}" dari katalog toko Anda?`,
-        confirmLabel: 'Ya, Hapus Produk',
+        title: 'Hapus Produk/Layanan Jasa',
+        message: `Hapus produk/layanan jasa "${name}" dari katalog toko Anda?`,
+        confirmLabel: 'Ya, Hapus Produk/Layanan Jasa',
         tone: 'danger',
       });
       if (!confirmed) return;
@@ -616,7 +727,7 @@ export function initDashboardClient() {
       if (res.ok && data.success) {
         window.location.reload();
       } else {
-        notify(data.message || 'Gagal menghapus produk.', true);
+        notify(data.message || 'Gagal menghapus produk/layanan jasa.', true);
       }
     });
   });
@@ -1259,9 +1370,40 @@ export function initDashboardClient() {
     });
   }
 
+  function initNotificationControls() {
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.btn-mark-all-read'));
+    if (buttons.length === 0) return;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try {
+          const res = await fetch('/api/user/notifications/read', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ all: true }),
+          });
+          if (res.ok) {
+            document.querySelectorAll('[data-notifications-panel] .notif-unread-dot').forEach((el) => el.remove());
+            document.querySelectorAll('[data-notifications-panel] [data-notification-id]').forEach((el) => {
+              el.classList.remove('bg-emerald-50/50', '-mx-2', 'px-2', 'rounded-md');
+            });
+            buttons.forEach((b) => b.remove());
+            notify('Semua pemberitahuan ditandai sudah dibaca.');
+          } else {
+            btn.disabled = false;
+          }
+        } catch {
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
   // Initialize features
   initAdPromotionModal();
   initPrivacyAccountControls();
+  initNotificationControls();
   initTabs();
 }
 

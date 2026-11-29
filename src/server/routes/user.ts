@@ -5,6 +5,8 @@ import {
   deleteUserAccount,
   exportUserAccountData,
   getAllCashbookEntries,
+  markAllNotificationsRead,
+  markNotificationRead,
   updateUserProfile,
 } from '../../lib/db';
 import { isHttpsRequest } from '../../lib/security';
@@ -197,7 +199,7 @@ export const userRoutes = new Elysia({ name: 'routes:user', prefix: '/user' })
         JSON.stringify({
           success: true,
           message:
-            'Akun beserta data toko, produk, favorit, dan buku kas Anda telah dihapus secara permanen.',
+            'Akun beserta data toko, produk/layanan jasa, favorit, dan buku kas Anda telah dihapus secara permanen.',
         }),
         { status: 200, headers }
       );
@@ -206,5 +208,33 @@ export const userRoutes = new Elysia({ name: 'routes:user', prefix: '/user' })
         return jsonError(403, err.message);
       }
       return jsonError(500, 'Gagal menghapus akun. Silakan hubungi Admin PCNU.', err);
+    }
+  })
+  .post('/notifications/read', async ({ request, body }) => {
+    try {
+      const user = await resolveRequestUser(request);
+      if (!user) {
+        return jsonError(401, 'Silakan login terlebih dahulu.');
+      }
+
+      const data = (body || {}) as Record<string, unknown>;
+      if (data.all === true || data.all === 'true' || data.all === '1') {
+        await markAllNotificationsRead(user.id);
+        return jsonResponse({ success: true, markedAll: true }, 200);
+      }
+
+      const notificationId = Number(data.id);
+      if (!Number.isInteger(notificationId) || notificationId <= 0) {
+        return jsonError(400, 'ID notifikasi tidak valid.');
+      }
+
+      const ok = await markNotificationRead(notificationId, user.id);
+      if (!ok) {
+        return jsonError(404, 'Notifikasi tidak ditemukan.');
+      }
+
+      return jsonResponse({ success: true, id: notificationId }, 200);
+    } catch (err) {
+      return jsonError(500, 'Gagal memperbarui status notifikasi.', err);
     }
   });

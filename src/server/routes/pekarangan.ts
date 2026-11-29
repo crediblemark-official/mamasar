@@ -1,16 +1,22 @@
+import crypto from 'node:crypto';
 import { Elysia } from 'elysia';
-import { eq, ilike, or } from 'drizzle-orm';
-import { getDb } from '../../lib/db';
+import { and, eq, ilike, or } from 'drizzle-orm';
+import { getDb, isPetugas } from '../../lib/db';
 import * as schema from '../../lib/schema';
 import { generateStoreSlug } from '../../lib/modules/stores';
 import { invalidateCache } from '../../lib/cache';
-import { formatPhoneForWhatsApp, slugify } from '../../lib/utils';
-import { jsonResponse, type ParsedBody } from '../context';
+import { DEFAULT_PRODUCT_IMAGE } from '../../lib/constants';
+import { getEnv } from '../../lib/neon';
+import { isSafeMediaUrl } from '../../lib/security';
+import { formatPhoneForWhatsApp, isValidIndonesianPhone, slugify } from '../../lib/utils';
+import { jsonError, jsonResponse, resolveRequestUser } from '../context';
 
 export interface PekaranganAssetPayload {
   pilar_kategori: string;
   nama_komoditas: string;
   jumlah_estimasi: number;
+  estimasi_harga?: number;
+  foto_url?: string;
   media_tanam?: string;
   catatan_produksi?: string;
   publish_to_mamasar?: boolean;
@@ -27,17 +33,51 @@ export interface PekaranganSyncPayload {
   assets?: PekaranganAssetPayload[];
 }
 
+function escapeIlikePattern(value: string): string {
+  return value.replace(/[%_\\]/g, '\\$&');
+}
+
+async function isPekaranganSyncAuthorized(request: Request): Promise<boolean> {
+  const syncSecret = getEnv('PEKARANGAN_SYNC_SECRET');
+  const authHeader = request.headers.get('authorization') || '';
+  if (syncSecret && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice(7).trim();
+    const expected = Buffer.from(syncSecret);
+    const actual = Buffer.from(token);
+    if (expected.length === actual.length && crypto.timingSafeEqual(expected, actual)) {
+      return true;
+    }
+  }
+
+  const user = await resolveRequestUser(request);
+  return Boolean(user && isPetugas(user));
+}
+
 export const pekaranganRoutes = new Elysia({ name: 'routes:pekarangan', prefix: '/pekarangan' })
   /**
    * Endpoint sinkronisasi data dari aplikasi Pekarangan (Fase 3: Jembatan Data Hulu-Hilir)
    * Menyerap produk olahan surplus Pilar 4 (Rumah Produksi Pekarangan / RPP) menjadi etalase UMKM Mamasar
    */
-  .post('/sync', async ({ body }) => {
+  .post('/sync', async ({ request, body }) => {
     try {
-      const data = body as PekaranganSyncPayload;
+      if (!(await isPekaranganSyncAuthorized(request))) {
+        return jsonResponse(
+          { success: false, message: 'Akses ditolak. Diperlukan token sinkronisasi atau akun petugas.' },
+          401
+        );
+      }
+
+      const data = (body || {}) as PekaranganSyncPayload;
       if (!data.nama_lengkap || !data.nomor_wa) {
         return jsonResponse(
           { success: false, message: 'Nama lengkap dan nomor WhatsApp warga wajib disertakan.' },
+          400
+        );
+      }
+
+      if (!isValidIndonesianPhone(data.nomor_wa)) {
+        return jsonResponse(
+          { success: false, message: 'Nomor WhatsApp tidak valid. Gunakan format nomor HP Indonesia yang aktif.' },
           400
         );
       }
@@ -48,13 +88,15 @@ export const pekaranganRoutes = new Elysia({ name: 'routes:pekarangan', prefix: 
       // 1. Tentukan Zona MWC
       let zoneId = 1; // Default MWC Kota Sumenep
       if (data.mwc_zone) {
+        const cleanZone = escapeIlikePattern(data.mwc_zone.replace(/^MWC\s*/i, '').trim());
+        const zoneSlugPattern = escapeIlikePattern(slugify(data.mwc_zone));
         const zoneMatch = await db
           .select({ id: schema.zones.id })
           .from(schema.zones)
           .where(
             or(
-              ilike(schema.zones.name, `%${data.mwc_zone.replace(/^MWC\s*/i, '')}%`),
-              ilike(schema.zones.slug, `%${slugify(data.mwc_zone)}%`)
+              ilike(schema.zones.name, `%${cleanZone}%`),
+              ilike(schema.zones.slug, `%${zoneSlugPattern}%`)
             )
           )
           .limit(1);
@@ -100,7 +142,7 @@ export const pekaranganRoutes = new Elysia({ name: 'routes:pekarangan', prefix: 
         targetUmkmName = existingStores[0].name;
       } else {
         isNewStore = true;
-        targetUmkmName = `Dapur RPP ${data.nama_lengkap}`;
+        targetUmkmName = `Dapur RPP ${data.nama_lengkap.trim()}`;
         const storeSlug = generateStoreSlug(targetUmkmName);
         const fullAddress = `${data.alamat_catatan ? data.alamat_catatan + ', ' : ''}RT ${data.rt_rw || '-'}`;
 
@@ -121,26 +163,42 @@ export const pekaranganRoutes = new Elysia({ name: 'routes:pekarangan', prefix: 
         targetUmkmId = createdStore.id;
       }
 
-      // 4. Masukkan produk olahan surplus RPP
+      // 4. Masukkan produk olahan surplus RPP (cegah duplikasi berdasarkan nama komoditas di toko yang sama)
       const createdProducts = [];
+      let skippedDuplicates = 0;
+
       for (const asset of rppAssets) {
-        // Cek apakah produk dengan nama serupa sudah ada di toko ini
-        const existingProd = await db
+        const prodName = (asset.nama_komoditas || '').trim();
+        if (!prodName) continue;
+
+        const [existingProd] = await db
           .select({ id: schema.products.id })
           .from(schema.products)
           .where(
-            eq(schema.products.umkm_id, targetUmkmId)
-          );
+            and(
+              eq(schema.products.umkm_id, targetUmkmId),
+              ilike(schema.products.name, escapeIlikePattern(prodName))
+            )
+          )
+          .limit(1);
 
-        const prodName = asset.nama_komoditas.trim();
+        if (existingProd) {
+          skippedDuplicates++;
+          continue;
+        }
+
         const uniqueSlug = `${slugify(prodName)}-${Date.now().toString(36)}-${Math.floor(Math.random() * 900 + 100)}`;
 
-        // Tentukan kategori produk olahan
         let category = 'Makanan & Minuman';
         const lowerName = prodName.toLowerCase();
         if (lowerName.includes('jamu') || lowerName.includes('toga') || lowerName.includes('herbal')) {
-          category = 'Herbal & Kesehatan';
+          category = 'Herbal & Jamu';
         }
+
+        const rawPrice = Number(asset.estimasi_harga);
+        const price = Number.isFinite(rawPrice) && rawPrice > 0 ? Math.round(rawPrice) : 15000;
+        const imageUrl =
+          asset.foto_url && isSafeMediaUrl(asset.foto_url) ? asset.foto_url : DEFAULT_PRODUCT_IMAGE;
 
         const [createdProd] = await db
           .insert(schema.products)
@@ -148,10 +206,10 @@ export const pekaranganRoutes = new Elysia({ name: 'routes:pekarangan', prefix: 
             umkm_id: targetUmkmId,
             name: prodName,
             slug: uniqueSlug,
-            price: 15000, // Harga patokan awal draf, dapat diubah oleh pemilik di Mamasar
-            category: category,
+            price,
+            category,
             description: `Produk olahan surplus Rumah Produksi Pekarangan (RPP) keluarga Warga NU. Bahan alami higienis hasil pekarangan lestari. ${asset.catatan_produksi || ''}`.trim(),
-            image_url: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80',
+            image_url: imageUrl,
             stock_status: 'ready',
             production_capacity: asset.catatan_produksi || `${asset.jumlah_estimasi} batch panen berkala`,
           })
@@ -160,27 +218,28 @@ export const pekaranganRoutes = new Elysia({ name: 'routes:pekarangan', prefix: 
         createdProducts.push(createdProd);
       }
 
-      invalidateCache('products:');
-      invalidateCache('stores:');
+      if (createdProducts.length > 0 || isNewStore) {
+        invalidateCache('products:');
+        invalidateCache('stores:');
+      }
 
       return jsonResponse({
         success: true,
         message: isNewStore
           ? `Toko binaan RPP dan ${createdProducts.length} produk olahan berhasil didaftarkan di Mamasar!`
-          : `${createdProducts.length} produk olahan baru berhasil ditambahkan ke toko Anda di Mamasar!`,
+          : createdProducts.length > 0
+            ? `${createdProducts.length} produk olahan baru berhasil ditambahkan ke toko Anda di Mamasar!`
+            : 'Semua komoditas RPP tersebut sudah terdaftar di toko Anda.',
         data: {
           storeId: targetUmkmId,
           storeName: targetUmkmName,
           isNewStore,
           productsCount: createdProducts.length,
-          claimUrl: `/dashboard?phone=${cleanPhone}`,
+          skippedDuplicates,
+          claimUrl: '/buka-toko',
         },
       });
-    } catch (err: any) {
-      console.error('[Pekarangan Integration Error]', err);
-      return jsonResponse(
-        { success: false, message: 'Gagal menghubungkan data pekarangan ke Mamasar: ' + err.message },
-        500
-      );
+    } catch (err) {
+      return jsonError(500, 'Gagal menghubungkan data pekarangan ke Mamasar.', err);
     }
   });

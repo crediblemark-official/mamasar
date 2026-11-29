@@ -181,11 +181,13 @@ export async function getUMKMById(idOrSlug: number | string): Promise<(UMKM & {
     .orderBy(desc(schema.products.id));
 
   const resolvedLogo = (await resolveAvatarUrl(store.logo_url)) ?? undefined;
+  const resolvedQris = (await resolveAvatarUrl(store.qris_image_url)) ?? undefined;
   const resolvedProducts = await resolveProductStoreLogos(productRows.map(toProduct));
 
   return {
     ...toUMKM(store),
     logo_url: resolvedLogo,
+    qris_image_url: resolvedQris,
     product_count: store.product_count,
     products: resolvedProducts,
   };
@@ -213,11 +215,13 @@ export async function getUMKMByUserId(
     .orderBy(...lastBumpedFirst);
 
   const resolvedLogo = (await resolveAvatarUrl(store.logo_url)) ?? undefined;
+  const resolvedQris = (await resolveAvatarUrl(store.qris_image_url)) ?? undefined;
   const resolvedProducts = await resolveProductStoreLogos(productRows.map(toProduct));
 
   return {
     ...toUMKM(store),
     logo_url: resolvedLogo,
+    qris_image_url: resolvedQris,
     products: resolvedProducts,
   };
 }
@@ -562,7 +566,7 @@ export async function submitStoreVerification(
   if (count < 2) {
     return {
       success: false,
-      message: 'Syarat verifikasi belum terpenuhi: Toko wajib memiliki minimal 2 produk aktif di etalase.',
+      message: 'Syarat verifikasi belum terpenuhi: Toko wajib memiliki minimal 2 produk/layanan jasa aktif di etalase.',
     };
   }
 
@@ -641,6 +645,7 @@ export async function updateUMKMProfile(
     deliveryCoverage?: string;
     maxBulkOrder?: number;
     shelfLifeNotes?: string;
+    mapsUrl?: string;
   }
 ): Promise<boolean> {
   const [existing] = await getDb()
@@ -671,6 +676,7 @@ export async function updateUMKMProfile(
   if (data.deliveryCoverage !== undefined) updateFields.delivery_coverage = data.deliveryCoverage || 'local_village';
   if (data.maxBulkOrder !== undefined) updateFields.max_bulk_order = data.maxBulkOrder;
   if (data.shelfLifeNotes !== undefined) updateFields.shelf_life_notes = data.shelfLifeNotes || null;
+  if (data.mapsUrl !== undefined) updateFields.maps_url = data.mapsUrl || null;
 
   await getDb()
     .update(schema.umkm)
@@ -696,6 +702,27 @@ export async function updateUMKMLogo(
   await getDb()
     .update(schema.umkm)
     .set({ logo_url: logoUrl })
+    .where(eq(schema.umkm.id, umkmId));
+
+  invalidateCatalogCaches();
+  return true;
+}
+
+export async function updateUMKMQris(
+  umkmId: number,
+  userId: number,
+  qrisUrl: string | null
+): Promise<boolean> {
+  const [existing] = await getDb()
+    .select({ id: schema.umkm.id })
+    .from(schema.umkm)
+    .where(and(eq(schema.umkm.id, umkmId), eq(schema.umkm.user_id, userId)));
+
+  if (!existing) return false;
+
+  await getDb()
+    .update(schema.umkm)
+    .set({ qris_image_url: qrisUrl })
     .where(eq(schema.umkm.id, umkmId));
 
   invalidateCatalogCaches();

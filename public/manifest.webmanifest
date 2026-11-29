@@ -2,7 +2,7 @@
   "id": "/?source=pwa",
   "name": "Mamasar - Direktori UMKM Sumenep",
   "short_name": "Mamasar",
-  "description": "Direktori & Marketplace Produk UMKM Warga Nahdliyin se-Kabupaten Sumenep, Madura",
+  "description": "Direktori & Marketplace Produk/Layanan Jasa UMKM Warga Nahdliyin se-Kabupaten Sumenep, Madura",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
@@ -40,14 +40,14 @@
     {
       "name": "Pasang Iklan",
       "short_name": "Iklan",
-      "description": "Pasang iklan produk UMKM gratis",
+      "description": "Pasang iklan produk/layanan jasa UMKM gratis",
       "url": "/pasang-iklan",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Katalog Produk",
+      "name": "Katalog Produk/Layanan Jasa",
       "short_name": "Katalog",
-      "description": "Lihat direktori produk UMKM Nahdliyin",
+      "description": "Lihat direktori produk/layanan jasa UMKM Nahdliyin",
       "url": "/",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },

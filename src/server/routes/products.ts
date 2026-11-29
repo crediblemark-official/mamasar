@@ -5,6 +5,7 @@ import {
   can,
   createUMKMAndProduct,
   deleteProduct,
+  getAllZones,
   getUMKMByUserId,
   getUMKMScope,
   toggleProductStock,
@@ -86,7 +87,7 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
           return jsonResponse(
             {
               success: false,
-              message: 'Anda tidak memiliki izin menambahkan produk ke toko ini.',
+              message: 'Anda tidak memiliki izin menambahkan produk/layanan jasa ke toko ini.',
             },
             403
           );
@@ -101,7 +102,7 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
 
       if (!productName || !Number.isFinite(price) || price <= 0) {
         return jsonResponse(
-          { success: false, message: 'Nama produk dan harga valid wajib diisi.' },
+          { success: false, message: 'Nama produk/layanan jasa dan harga valid wajib diisi.' },
           400
         );
       }
@@ -132,6 +133,11 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
             },
             400
           );
+        }
+
+        const validZones = await getAllZones();
+        if (!validZones.some((z) => z.id === zoneId)) {
+          return jsonResponse({ success: false, message: 'Wilayah MWC tidak valid.' }, 400);
         }
       }
 
@@ -178,7 +184,7 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
             success: true,
             slug: result.slug,
             productId: result.productId,
-            message: 'Produk berhasil diterbitkan!',
+            message: 'Produk/layanan jasa berhasil diterbitkan!',
           },
           201
         );
@@ -212,7 +218,7 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
           success: true,
           slug: result.slug,
           productId: result.productId,
-          message: 'Toko dan produk berhasil dibuat!',
+          message: 'Toko dan produk/layanan jasa berhasil dibuat!',
         },
         201
       );
@@ -257,9 +263,9 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
       const originalPrice = rawOrigPrice ? Number(rawOrigPrice) : undefined;
       const galleryImages = await resolveGalleryImages(data?.galleryImages, true);
 
-      if (!productId || !name || !price) {
+      if (!Number.isInteger(productId) || productId <= 0 || !name || !Number.isFinite(price) || price <= 0) {
         return jsonResponse(
-          { success: false, message: 'ID produk, nama, dan harga wajib diisi.' },
+          { success: false, message: 'ID produk/layanan jasa, nama, dan harga valid wajib diisi.' },
           400
         );
       }
@@ -292,20 +298,20 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
 
       if (!success) {
         return jsonResponse(
-          { success: false, message: 'Produk tidak ditemukan atau bukan milik toko Anda.' },
+          { success: false, message: 'Produk/layanan jasa tidak ditemukan atau bukan milik toko Anda.' },
           404
         );
       }
 
       return jsonResponse(
-        { success: true, message: 'Alhamdulillah! Perubahan produk berhasil disimpan.' },
+        { success: true, message: 'Alhamdulillah! Perubahan produk/layanan jasa berhasil disimpan.' },
         200
       );
     } catch (err: any) {
       if (err instanceof InvalidUploadError) {
         return jsonError(400, err.message);
       }
-      return jsonError(500, 'Terjadi kesalahan server saat menyimpan perubahan produk.', err);
+      return jsonError(500, 'Terjadi kesalahan server saat menyimpan perubahan produk/layanan jasa.', err);
     }
   })
   .post('/delete', async ({ request, body }) => {
@@ -313,24 +319,24 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
       const data = body as ParsedBody;
       const productId = Number(strField(data, 'productId'));
       if (!productId) {
-        return jsonResponse({ success: false, message: 'ID Produk diperlukan.' }, 400);
+        return jsonResponse({ success: false, message: 'ID Produk/Layanan Jasa diperlukan.' }, 400);
       }
 
       const user = await resolveRequestUser(request);
       if (!user?.umkm) {
         return jsonResponse(
-          { success: false, message: 'Tidak memiliki izin untuk menghapus produk ini.' },
+          { success: false, message: 'Tidak memiliki izin untuk menghapus produk/layanan jasa ini.' },
           403
         );
       }
 
       const success = await deleteProduct(productId, user.umkm.id);
       if (!success) {
-        return jsonResponse({ success: false, message: 'Produk tidak ditemukan.' }, 404);
+        return jsonResponse({ success: false, message: 'Produk/layanan jasa tidak ditemukan.' }, 404);
       }
 
       return jsonResponse(
-        { success: true, message: 'Produk berhasil dihapus dari katalog.' },
+        { success: true, message: 'Produk/layanan jasa berhasil dihapus dari katalog.' },
         200
       );
     } catch (err) {
@@ -353,10 +359,17 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
       const data = body as ParsedBody;
       const productId = Number(strField(data, 'productId'));
       if (!productId) {
-        return jsonResponse({ success: false, message: 'ID Produk diperlukan.' }, 400);
+        return jsonResponse({ success: false, message: 'ID Produk/Layanan Jasa diperlukan.' }, 400);
       }
 
       const result = await bumpProduct(productId, user.umkm.id);
+      const status = result.success
+        ? 200
+        : result.reason === 'insufficient_credits'
+          ? 402
+          : result.reason === 'not_found'
+            ? 404
+            : 400;
       return jsonResponse(
         {
           success: result.success,
@@ -364,7 +377,7 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
           remainingCredits: result.remainingCredits,
           message: result.message,
         },
-        result.success ? 200 : result.reason === 'insufficient_credits' ? 402 : 400
+        status
       );
     } catch (err) {
       return jsonError(500, 'Terjadi kesalahan server.', err);
@@ -375,7 +388,7 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
       const data = body as ParsedBody;
       const productId = Number(strField(data, 'productId'));
       if (!productId) {
-        return jsonResponse({ success: false, message: 'ID Produk diperlukan.' }, 400);
+        return jsonResponse({ success: false, message: 'ID Produk/Layanan Jasa diperlukan.' }, 400);
       }
 
       const user = await resolveRequestUser(request);
@@ -383,7 +396,7 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
         return jsonResponse(
           {
             success: false,
-            message: 'Tidak memiliki izin untuk mengubah status produk ini.',
+            message: 'Tidak memiliki izin untuk mengubah status produk/layanan jasa ini.',
           },
           403
         );
@@ -391,7 +404,7 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
 
       const result = await toggleProductStock(productId, user.umkm.id);
       if (!result.success) {
-        return jsonResponse({ success: false, message: 'Produk tidak ditemukan.' }, 404);
+        return jsonResponse({ success: false, message: 'Produk/layanan jasa tidak ditemukan.' }, 404);
       }
 
       const statusLabel = result.is_sold_out === 1 ? 'Habis Terjual' : 'Tersedia';
@@ -399,7 +412,7 @@ export const productsRoutes = new Elysia({ name: 'routes:products', prefix: '/pr
         {
           success: true,
           is_sold_out: result.is_sold_out,
-          message: `Status produk berhasil diubah menjadi: ${statusLabel}`,
+          message: `Status produk/layanan jasa berhasil diubah menjadi: ${statusLabel}`,
         },
         200
       );

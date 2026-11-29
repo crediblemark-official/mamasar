@@ -4,7 +4,7 @@ import AppIcon from '../components/common/AppIcon.astro';
 import KaderRegisterForm from '../components/dashboard/KaderRegisterForm.astro';
 import { resolveUser } from '../../lib/neon-auth';
 import { getAllZones } from '../../lib/db';
-import { SITE_CONFIG } from '../../lib/constants';
+import { buildWhatsAppHelpUrl } from '../../lib/constants';
 
 const user = await resolveUser(Astro.request);
 const zones = await getAllZones();
@@ -156,9 +156,9 @@ const notice = Astro.url.searchParams.get('notice');
             <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-[11px]">
               <span class="text-slate-500">Khidmah sukarela &amp; bebas biaya</span>
               <a
-                href={`https://wa.me/${SITE_CONFIG.whatsappHelp}?text=${encodeURIComponent('Assalamu\'alaikum Admin LPNU PCNU Sumenep, saya ingin konfirmasi pendaftaran peran Kader Mamasar.')}`}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={buildWhatsAppHelpUrl("Assalamu'alaikum Admin LPNU PCNU Sumenep, saya ingin konfirmasi pendaftaran peran Kader Mamasar.") || '/kontak'}
+                target={buildWhatsAppHelpUrl('x') ? '_blank' : undefined}
+                rel={buildWhatsAppHelpUrl('x') ? 'noopener noreferrer' : undefined}
                 class="font-semibold text-emerald-700 hover:text-emerald-800 hover:underline inline-flex items-center gap-1"
               >
                 <span>Bantuan PCNU</span>

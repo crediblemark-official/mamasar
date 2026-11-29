@@ -51,7 +51,7 @@ export const favoritesRoutes = new Elysia({ name: 'routes:favorites', prefix: '/
       const productId = Number(data?.productId);
 
       if (!productId) {
-        return jsonResponse({ success: false, message: 'ID Produk diperlukan.' }, 400);
+        return jsonResponse({ success: false, message: 'ID Produk/Layanan Jasa diperlukan.' }, 400);
       }
 
       if (user) {
@@ -79,14 +79,22 @@ export const favoritesRoutes = new Elysia({ name: 'routes:favorites', prefix: '/
       }
 
       const data = body as ParsedBody;
-      const guestIds = Array.isArray(data?.productIds) ? data.productIds : [];
+      const rawIds = Array.isArray(data?.productIds)
+        ? data.productIds
+        : Array.isArray(data?.guestProductIds)
+          ? data.guestProductIds
+          : [];
+      const guestIds = rawIds.map((id) => Number(id)).filter((id) => Number.isInteger(id) && id > 0);
 
       if (guestIds.length > 0) {
         await syncGuestFavorites(user.id, guestIds);
       }
 
       const currentFavorites = await getUserFavoriteIds(user.id);
-      return jsonResponse({ success: true, favorites: currentFavorites }, 200);
+      return jsonResponse(
+        { success: true, syncedCount: guestIds.length, favorites: currentFavorites },
+        200
+      );
     } catch (err) {
       return jsonError(500, 'Gagal menyinkronkan favorit.', err);
     }

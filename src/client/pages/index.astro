@@ -169,7 +169,7 @@ function buildFilterUrl(updates: Record<string, string | null>) {
             id="hero-q"
             name="q"
             value={searchQuery}
-            aria-label="Kata kunci produk"
+            aria-label="Kata kunci produk/layanan jasa"
             placeholder="Cari rengginang, batik, petis..."
             class="w-full min-h-[44px] py-2 sm:py-2.5 px-2.5 sm:px-3 text-xs sm:text-sm text-slate-900 placeholder-slate-500 bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/20 rounded-lg"
           />
@@ -397,7 +397,7 @@ function buildFilterUrl(updates: Record<string, string | null>) {
       <section class="max-w-site mx-auto px-3 sm:px-6 lg:px-8 space-y-3 sm:space-y-4">
         <div class="flex items-center justify-between gap-3">
           <h2 class="text-base sm:text-xl font-black text-slate-900 tracking-tight">
-            Produk Paling Diminati
+            Produk/Layanan Jasa Paling Diminati
           </h2>
           <a
             id="home-favorites-count-link"
@@ -497,7 +497,7 @@ function buildFilterUrl(updates: Record<string, string | null>) {
                       {seller.name}
                     </h3>
                     <p class="text-xs text-slate-200 mt-0.5 truncate">
-                      {seller.product_count} produk • {seller.zone_name}
+                      {seller.product_count} produk/layanan jasa • {seller.zone_name}
                     </p>
                   </div>
                 </a>
@@ -522,7 +522,7 @@ function buildFilterUrl(updates: Record<string, string | null>) {
               class="text-emerald-700 shrink-0"
             />
             <h2 class="text-base sm:text-xl font-black text-slate-900 tracking-tight truncate">
-              {isFiltered ? "Hasil Pencarian" : "Produk Terbaru"}
+              {isFiltered ? "Hasil Pencarian" : "Produk/Layanan Jasa Terbaru"}
             </h2>
             <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 tabular-nums shrink-0">
               {totalProducts}
@@ -531,7 +531,7 @@ function buildFilterUrl(updates: Record<string, string | null>) {
           {isFiltered && (
             <p class="hidden sm:block text-xs text-slate-600 mt-0.5">
               Menampilkan <strong>{products.length}</strong> dari{" "}
-              <strong>{totalProducts}</strong> produk aktif (Halaman {safePage} /{" "}
+              <strong>{totalProducts}</strong> produk/layanan jasa aktif (Halaman {safePage} /{" "}
               {totalPages})
             </p>
           )}
@@ -563,7 +563,7 @@ function buildFilterUrl(updates: Record<string, string | null>) {
               <select
                 id="sort-select"
                 name="sort"
-                aria-label="Urutkan produk"
+                aria-label="Urutkan produk/layanan jasa"
                 onchange="this.form.submit()"
                 class="appearance-none min-h-[38px] pl-3.5 pr-8 py-1.5 bg-white border border-slate-300 hover:border-slate-400 text-slate-800 rounded-full text-xs font-semibold cursor-pointer shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
@@ -770,7 +770,7 @@ function buildFilterUrl(updates: Record<string, string | null>) {
                 ></span>
               </a>
               <p id="load-more-info" class="text-2xs sm:text-xs text-slate-500 mt-2">
-                Menampilkan <span id="loaded-count">{products.length}</span> dari {totalProducts} produk
+                Menampilkan <span id="loaded-count">{products.length}</span> dari {totalProducts} produk/layanan jasa
               </p>
             </div>
           )}
@@ -778,10 +778,10 @@ function buildFilterUrl(updates: Record<string, string | null>) {
       ) : (
         <EmptyState
           icon="search"
-          title="Tidak Ada Produk yang Cocok"
+          title="Tidak Ada Produk/Layanan Jasa yang Cocok"
           description="Coba pilih wilayah MWC lainnya atau ubah kata kunci pencarian Anda."
           actionHref="/"
-          actionLabel="Lihat Semua Produk"
+          actionLabel="Lihat Semua Produk/Layanan Jasa"
         />
       )}
     </section>
@@ -873,7 +873,7 @@ function buildFilterUrl(updates: Record<string, string | null>) {
         try {
           const nextUrl = btnLoadMore.href;
           const res = await fetch(nextUrl);
-          if (!res.ok) throw new Error("Gagal memuat produk");
+          if (!res.ok) throw new Error("Gagal memuat produk/layanan jasa");
           const html = await res.text();
           const doc = new DOMParser().parseFromString(html, "text/html");
           const incomingGrid = doc.getElementById("main-products-grid");
@@ -1043,7 +1043,7 @@ function buildFilterUrl(updates: Record<string, string | null>) {
 
           const img = document.createElement("img");
           img.src = safeImageSrc(p.image_url);
-          img.alt = p.name || "Produk";
+          img.alt = p.name || "Produk/Layanan Jasa";
           img.loading = "lazy";
           img.decoding = "async";
           img.onerror = () => {

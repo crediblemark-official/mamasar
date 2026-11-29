@@ -123,7 +123,7 @@ const filterBtnClass =
     </div>
 
     <div class="shrink-0 min-w-[160px] sm:min-w-[190px] lg:min-w-0 snap-start px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
-      <span class="text-xs font-medium text-slate-600 block whitespace-nowrap">Produk Aktif</span>
+      <span class="text-xs font-medium text-slate-600 block whitespace-nowrap">Produk/Layanan Jasa Aktif</span>
       <span class="mt-0.5 text-xl font-bold text-slate-900 font-mono tabular-nums block">{totalProducts}</span>
     </div>
 
@@ -252,7 +252,7 @@ const filterBtnClass =
               <div class="flex items-center gap-2 text-slate-600 font-medium font-mono tabular-nums">
                 <span><strong class="text-slate-900">{z.storeCount}</strong> Toko</span>
                 <span aria-hidden="true">/</span>
-                <span><strong class="text-slate-900">{z.productCount}</strong> Produk</span>
+                <span><strong class="text-slate-900">{z.productCount}</strong> Produk/Layanan Jasa</span>
               </div>
 
               <div class="flex items-center gap-1.5 shrink-0">
@@ -272,7 +272,7 @@ const filterBtnClass =
                   href={`/?zona=${z.slug}`}
                   target="_blank"
                   class="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[36px] text-slate-700 hover:text-emerald-800 font-semibold px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 transition"
-                  title="Buka katalog produk MWC ini"
+                  title="Buka katalog produk/layanan jasa MWC ini"
                 >
                   <span>Katalog</span>
                   <AppIcon name="external-link" size="xs" />
@@ -321,7 +321,7 @@ const filterBtnClass =
               <div class="flex items-center gap-2 text-slate-600 font-medium font-mono tabular-nums">
                 <span><strong class="text-slate-900">{z.storeCount}</strong> Toko</span>
                 <span aria-hidden="true">/</span>
-                <span><strong class="text-slate-900">{z.productCount}</strong> Produk</span>
+                <span><strong class="text-slate-900">{z.productCount}</strong> Produk/Layanan Jasa</span>
               </div>
 
               <div class="flex items-center gap-1.5 shrink-0">
@@ -341,7 +341,7 @@ const filterBtnClass =
                   href={`/?zona=${z.slug}`}
                   target="_blank"
                   class="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[36px] text-slate-700 hover:text-emerald-800 font-semibold px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 transition"
-                  title="Buka katalog produk MWC ini"
+                  title="Buka katalog produk/layanan jasa MWC ini"
                 >
                   <span>Katalog</span>
                   <AppIcon name="external-link" size="xs" />
@@ -494,7 +494,7 @@ const filterBtnClass =
           <p class="text-xs text-slate-600 leading-snug">${escapePopupHtml(z.highlight || 'Wilayah MWC NU Sumenep')}</p>
           <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600 font-semibold font-mono tabular-nums">
             <span>${Number(z.storeCount) || 0} Toko</span>
-            <span>${Number(z.productCount) || 0} Produk</span>
+            <span>${Number(z.productCount) || 0} Produk/Layanan Jasa</span>
           </div>
           <div class="pt-1 flex items-center gap-1.5">
             <a href="/?zona=${encodeURIComponent(z.slug)}" target="_blank" rel="noopener noreferrer" class="flex-1 min-h-[34px] py-1 px-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-center font-semibold text-xs transition inline-flex items-center justify-center">

@@ -127,5 +127,33 @@ describe('Elysia backend (/api)', () => {
     assert.equal(favClearRes.status, 200);
     const favClearBody = (await favClearRes.json()) as { success: boolean; cleared: boolean };
     assert.equal(favClearBody.success, true);
+
+    const pekaranganSyncRes = await app.handle(
+      new Request('http://localhost/api/pekarangan/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nama_lengkap: 'Warga', nomor_wa: '081234567890' }),
+      })
+    );
+    assert.equal(pekaranganSyncRes.status, 401);
+
+    const notifReadRes = await app.handle(
+      new Request('http://localhost/api/user/notifications/read', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ all: true }),
+      })
+    );
+    assert.equal(notifReadRes.status, 401);
+
+    const qrisPostRes = await app.handle(
+      new Request('http://localhost/api/umkm/qris', { method: 'POST', body: new FormData() })
+    );
+    assert.equal(qrisPostRes.status, 401);
+
+    const qrisDeleteRes = await app.handle(
+      new Request('http://localhost/api/umkm/qris', { method: 'DELETE' })
+    );
+    assert.equal(qrisDeleteRes.status, 401);
   });
 });

@@ -1,6 +1,7 @@
 ---
 import AppIcon from '../common/AppIcon.astro';
 import type { Article } from '../../../lib/db';
+import { safeJsonLd } from '../../../lib/security';
 
 interface Props {
   article?: Article;
@@ -323,7 +324,7 @@ const isEdit = mode === 'edit';
 </div>
 
 {/* Hidden Initial Content */}
-<script id="article-raw-initial" type="application/json" set:html={JSON.stringify(initialContent)}></script>
+<script id="article-raw-initial" type="application/json" set:html={safeJsonLd(initialContent)}></script>
 
 <style is:global>
   /* Notion-style placeholder for empty editable blocks */

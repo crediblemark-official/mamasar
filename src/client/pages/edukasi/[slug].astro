@@ -39,13 +39,16 @@ function inferProductCategoryFromArticle(category: string, title: string): strin
     return 'Batik & Kerajinan';
   }
   if (/(busana|fashion|pakaian|hijab|muslim)/.test(haystack)) {
-    return 'Fashion & Busana';
+    return 'Fashion Muslim';
   }
   if (/(herbal|jamu|madu|kesehatan)/.test(haystack)) {
     return 'Herbal & Jamu';
   }
-  if (/(jasa|cetak|digital|promosi|kemasan)/.test(haystack)) {
-    return 'Jasa & Karya';
+  if (/(karya|literasi|buku|kitab)/.test(haystack)) {
+    return 'Karya';
+  }
+  if (/(jasa|cetak|digital|promosi|kemasan|layanan)/.test(haystack)) {
+    return 'Jasa & Layanan';
   }
   return undefined;
 }
@@ -238,7 +241,7 @@ const renderedContent = article ? formatContent(article.content || article.summa
             </div>
             <h2 class="font-black text-sm sm:text-base">Punya Usaha di Sumenep?</h2>
             <p class="text-xs text-emerald-100 leading-relaxed">
-              Daftarkan produk Anda secara gratis melalui petugas lapangan MWC terdekat atau langsung lewat dasbor toko.
+              Daftarkan produk/layanan jasa Anda secara gratis melalui petugas lapangan MWC terdekat atau langsung lewat dasbor toko.
             </p>
             <a
               href="/pasang-iklan"
@@ -281,7 +284,7 @@ const renderedContent = article ? formatContent(article.content || article.summa
           <div class="flex items-center justify-between">
             <h2 class="text-base sm:text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
               <AppIcon name="bag" size="sm" class="text-emerald-700" />
-              <span>{matchedCategory ? `Produk ${matchedCategory} Warga NU` : 'Produk Warga Nahdliyin Sumenep'}</span>
+              <span>{matchedCategory ? `Produk/Layanan Jasa ${matchedCategory} Warga NU` : 'Produk/Layanan Jasa Warga Nahdliyin Sumenep'}</span>
             </h2>
             <a
               href={matchedCategory ? `/?kategori=${encodeURIComponent(matchedCategory)}` : '/'}

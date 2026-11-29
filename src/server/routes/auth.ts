@@ -43,6 +43,37 @@ function getSetCookies(res: Response): string[] {
   return single ? [single] : [];
 }
 
+const AUTH_REDIRECT_COOKIE = 'mamasar_auth_redirect';
+
+function sanitizeRedirectPath(raw: string | null | undefined): string {
+  if (!raw || typeof raw !== 'string') return '/dashboard';
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return trimmed;
+  }
+  return '/dashboard';
+}
+
+function buildRedirectCookieHeader(redirectPath: string, isHttps: boolean): string {
+  const secure = isHttps ? '; Secure' : '';
+  return `${AUTH_REDIRECT_COOKIE}=${encodeURIComponent(redirectPath)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=600${secure}`;
+}
+
+function clearRedirectCookieHeader(isHttps: boolean): string {
+  const secure = isHttps ? '; Secure' : '';
+  return `${AUTH_REDIRECT_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT${secure}`;
+}
+
+function resolvePostAuthRedirect(request: Request): string {
+  const url = new URL(request.url);
+  const queryRedirect = url.searchParams.get('redirect');
+  if (queryRedirect) {
+    return sanitizeRedirectPath(queryRedirect);
+  }
+  const cookies = parseCookieString(request.headers.get('cookie') || '');
+  return sanitizeRedirectPath(cookies[AUTH_REDIRECT_COOKIE]);
+}
+
 export const authRoutes = new Elysia({ name: 'routes:auth', prefix: '/auth' })
   .get('/login', async ({ request }) => {
     if (request.method === 'HEAD') {
@@ -78,8 +109,16 @@ export const authRoutes = new Elysia({ name: 'routes:auth', prefix: '/auth' })
 
       const data = await neonRes.json();
       if (neonRes.ok && data.url) {
+        const isHttps = isHttpsRequest(request);
         const headers = new Headers();
-        appendCleanedSetCookies(headers, getSetCookies(neonRes), isHttpsRequest(request));
+        appendCleanedSetCookies(headers, getSetCookies(neonRes), isHttps);
+        const requestedRedirect = url.searchParams.get('redirect');
+        if (requestedRedirect) {
+          headers.append(
+            'Set-Cookie',
+            buildRedirectCookieHeader(sanitizeRedirectPath(requestedRedirect), isHttps)
+          );
+        }
         return redirectResponse(data.url, 302, headers);
       }
 
@@ -323,9 +362,12 @@ export const authRoutes = new Elysia({ name: 'routes:auth', prefix: '/auth' })
       });
 
       const sessionId = await createSession(user.id);
+      const isHttps = isHttpsRequest(request);
+      const targetRedirect = resolvePostAuthRedirect(request);
       const headers = new Headers();
       headers.append('Set-Cookie', createSessionCookieHeader(sessionId, request));
-      return redirectResponse('/dashboard', 302, headers);
+      headers.append('Set-Cookie', clearRedirectCookieHeader(isHttps));
+      return redirectResponse(targetRedirect, 302, headers);
     } catch (err) {
       console.error('OAuth Callback Exception:', err);
       return redirectResponse('/login?error=server_error');
@@ -408,11 +450,14 @@ export const authRoutes = new Elysia({ name: 'routes:auth', prefix: '/auth' })
       });
 
       const sessionId = await createSession(appUser.id);
+      const isHttps = isHttpsRequest(request);
+      const targetRedirect = resolvePostAuthRedirect(request);
       const headers = new Headers();
-      appendCleanedSetCookies(headers, setCookies, isHttpsRequest(request));
+      appendCleanedSetCookies(headers, setCookies, isHttps);
       headers.append('Set-Cookie', createSessionCookieHeader(sessionId, request));
+      headers.append('Set-Cookie', clearRedirectCookieHeader(isHttps));
 
-      return redirectResponse('/dashboard', 302, headers);
+      return redirectResponse(targetRedirect, 302, headers);
     } catch (err) {
       console.error('Neon Auth Callback Exception:', err);
       return redirectResponse('/login?error=neon_server_error');

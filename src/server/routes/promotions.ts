@@ -54,7 +54,7 @@ export const promotionsRoutes = new Elysia({ name: 'routes:promotions', prefix: 
       if (pkg.category === 'featured') {
         if (!productId || !Number.isInteger(productId) || productId <= 0) {
           return jsonResponse(
-            { success: false, message: 'Pilih produk yang ingin dijadikan Iklan Unggulan.' },
+            { success: false, message: 'Pilih produk/layanan jasa yang ingin dijadikan Iklan Unggulan.' },
             400
           );
         }
@@ -64,7 +64,7 @@ export const promotionsRoutes = new Elysia({ name: 'routes:promotions', prefix: 
           return jsonResponse(
             {
               success: false,
-              message: 'Produk tidak ditemukan atau bukan milik toko Anda.',
+              message: 'Produk/layanan jasa tidak ditemukan atau bukan milik toko Anda.',
             },
             403
           );

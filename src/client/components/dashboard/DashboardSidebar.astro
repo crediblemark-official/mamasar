@@ -38,7 +38,7 @@ const {
 
 const activeMobileTitleMap: Record<NonNullable<Props['activeSection']>, string> = {
   overview: 'Ringkasan Toko',
-  products: 'Katalog Produk',
+  products: 'Katalog Produk/Layanan Jasa',
   cashbook: 'Buku Kas Usaha',
   profile: 'Profil & Data Toko',
   services: 'Layanan Kemitraan',
@@ -78,7 +78,7 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
           class="min-h-[44px] py-2 px-3 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs rounded-lg shrink-0 transition inline-flex items-center gap-1"
         >
           <AppIcon name="plus" size="xs" />
-          <span>Produk</span>
+          <span>Produk/Layanan Jasa</span>
         </a>
       </>
     )}
@@ -244,7 +244,7 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
         >
           <div class="flex items-center gap-2.5">
             <AppIcon name="package" size="sm" />
-            <span>Katalog Produk</span>
+            <span>Katalog Produk/Layanan Jasa</span>
           </div>
           <span class="nav-badge text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 tabular-nums">
             {productCount}
@@ -379,7 +379,7 @@ const activeMobileTitle = activeMobileTitleMap[activeSection];
     }`}
   >
     <AppIcon name="package" size="sm" />
-    <span class="truncate max-w-full">Produk</span>
+    <span class="truncate max-w-full">Produk/Layanan Jasa</span>
     {productCount > 0 && (
       <span class="absolute top-1 right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-slate-200 text-slate-800 text-[10px] font-mono font-bold flex items-center justify-center leading-none">
         {productCount > 99 ? '99+' : productCount}

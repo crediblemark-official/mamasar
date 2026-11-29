@@ -199,7 +199,7 @@ const formattedDate = evDate.toLocaleDateString('id-ID', {
             <div class="-mx-3 sm:mx-0 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               {foodVendors.map((p) => {
                 const orderWaLink = `https://wa.me/${p.umkm_phone}?text=${encodeURIComponent(
-                  `Assalamu'alaikum ${p.umkm_name}, kami dari panitia kegiatan *${event.title}* di ${event.zone_name} ingin bertanya mengenai pesanan konsumsi produk *${p.name}* untuk acara tanggal ${formattedDate}. Apakah melayani pesanan jumlah banyak?`
+                  `Assalamu'alaikum ${p.umkm_name}, kami dari panitia kegiatan *${event.title}* di ${event.zone_name} ingin bertanya mengenai pesanan konsumsi produk/layanan jasa *${p.name}* untuk acara tanggal ${formattedDate}. Apakah melayani pesanan jumlah banyak?`
                 )}`;
 
                 return (
@@ -307,7 +307,7 @@ const formattedDate = evDate.toLocaleDateString('id-ID', {
             </div>
 
             <div class="space-y-1">
-              <label for="evOrderDesc" class="block font-bold text-slate-700">Menu / Produk</label>
+              <label for="evOrderDesc" class="block font-bold text-slate-700">Menu / Produk / Layanan Jasa</label>
               <textarea
                 id="evOrderDesc"
                 name="itemDescription"

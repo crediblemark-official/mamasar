@@ -1,5 +1,6 @@
 ---
 import { AD_PACKAGES, type Product } from '../../../lib/db';
+import { buildWhatsAppHelpUrl, getPromoPaymentConfig } from '../../../lib/constants';
 import AppIcon from '../common/AppIcon.astro';
 
 interface Props {
@@ -15,6 +16,12 @@ const { store } = Astro.props;
 const products = store.products || [];
 const featuredPackages = AD_PACKAGES.filter((p) => p.category === 'featured');
 const bumpPackages = AD_PACKAGES.filter((p) => p.category === 'bump');
+const promoPayment = getPromoPaymentConfig();
+const hasBankInfo = Boolean(promoPayment.bankName && promoPayment.bankAccount);
+const hasQrisImage = Boolean(promoPayment.qrisImageUrl);
+const adminWaUrl = buildWhatsAppHelpUrl(
+  `Assalamu'alaikum Admin PCNU Mamasar, saya ingin menanyakan nomor rekening / QRIS resmi untuk pembayaran promosi toko "${store.name}".`
+);
 ---
 
 <dialog
@@ -37,7 +44,7 @@ const bumpPackages = AD_PACKAGES.filter((p) => p.category === 'bump');
             Promosi Iklan Mamasar
           </h3>
           <p class="text-xs text-slate-600 mt-0.5">
-            Perluas jangkauan produk ke jamaah Nahdliyin se-Sumenep
+            Perluas jangkauan produk/layanan jasa ke jamaah Nahdliyin se-Sumenep
           </p>
         </div>
       </div>
@@ -84,7 +91,7 @@ const bumpPackages = AD_PACKAGES.filter((p) => p.category === 'bump');
       <div id="section-featured-fields" class="space-y-3">
         <div class="space-y-1.5">
           <label for="promoProductId" class="block text-xs font-bold text-slate-700">
-            Pilih Produk yang Diiklankan <span class="text-rose-500">*</span>
+            Pilih Produk/Layanan Jasa yang Diiklankan <span class="text-rose-500">*</span>
           </label>
           <select
             id="promoProductId"
@@ -187,27 +194,53 @@ const bumpPackages = AD_PACKAGES.filter((p) => p.category === 'bump');
           </span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-          <div class="sm:col-span-4 flex flex-col items-center justify-center p-2 bg-white rounded-lg border border-slate-200">
-            <img
-              src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=MAMASAR-INFAQ-PCNU-SUMENEP"
-              alt="QRIS Mamasar PCNU"
-              class="w-28 h-28 object-contain"
-            />
-            <span class="text-xs font-bold text-slate-600 mt-1">QRIS Resmi PCNU</span>
-          </div>
+        {hasQrisImage || hasBankInfo ? (
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            {hasQrisImage && (
+              <div class="sm:col-span-4 flex flex-col items-center justify-center p-2 bg-white rounded-lg border border-slate-200">
+                <img
+                  src={promoPayment.qrisImageUrl}
+                  alt="QRIS Mamasar PCNU"
+                  class="w-28 h-28 object-contain"
+                />
+                <span class="text-xs font-bold text-slate-600 mt-1">QRIS Resmi PCNU</span>
+              </div>
+            )}
 
-          <div class="sm:col-span-8 text-xs text-slate-600 space-y-1.5 leading-relaxed">
-            <p class="font-bold text-slate-900">Salurkan via QRIS atau Transfer Bank:</p>
-            <p class="font-mono text-xs text-slate-800 bg-white p-2 rounded-md border border-slate-200">
-              <strong>BSI (Bank Syariah):</strong> 7123-4567-89<br />
-              <span class="text-slate-600">a.n. Lazisnu / LPNU Sumenep</span>
-            </p>
-            <p class="text-xs text-slate-600">
-              Unggah bukti transfer di bawah agar promosi segera diaktifkan admin.
-            </p>
+            <div class={`${hasQrisImage ? 'sm:col-span-8' : 'sm:col-span-12'} text-xs text-slate-600 space-y-1.5 leading-relaxed`}>
+              <p class="font-bold text-slate-900">Salurkan via {hasQrisImage && hasBankInfo ? 'QRIS atau Transfer Bank' : hasQrisImage ? 'QRIS Resmi' : 'Transfer Bank'}:</p>
+              {hasBankInfo && (
+                <p class="font-mono text-xs text-slate-800 bg-white p-2 rounded-md border border-slate-200">
+                  <strong>{promoPayment.bankName}:</strong> {promoPayment.bankAccount}<br />
+                  {promoPayment.bankHolder && <span class="text-slate-600">a.n. {promoPayment.bankHolder}</span>}
+                </p>
+              )}
+              <p class="text-xs text-slate-600">
+                Unggah bukti transfer di bawah agar promosi segera diaktifkan admin.
+              </p>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div class="p-3 bg-white rounded-md border border-amber-200 text-xs text-slate-700 space-y-2">
+            <p class="font-semibold text-slate-900">
+              Kanal transfer &amp; QRIS resmi sedang diperbarui oleh Bendahara PCNU Sumenep.
+            </p>
+            <p class="text-slate-600">
+              Silakan konfirmasi tujuan transfer ke Admin PCNU terlebih dahulu sebelum mengunggah bukti pembayaran.
+            </p>
+            {adminWaUrl && (
+              <a
+                href={adminWaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 font-bold text-emerald-700 hover:underline"
+              >
+                <AppIcon name="whatsapp" size="xs" />
+                <span>Tanya Rekening / QRIS ke Admin</span>
+              </a>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Upload Bukti Transfer */}

@@ -6,7 +6,7 @@ import { SITE_CONFIG } from '../../lib/constants';
 
 <Layout
   title="Pusat Bantuan & Tanya Jawab (FAQ) | Mamasar Sumenep"
-  description="Pertanyaan yang sering diajukan mengenai cara berbelanja di warung tetangga, pasang iklan produk UMKM, dan panduan transaksi aman di Mamasar."
+  description="Pertanyaan yang sering diajukan mengenai cara berbelanja di warung tetangga, pasang iklan produk/layanan jasa UMKM, dan panduan transaksi aman di Mamasar."
   canonicalUrl={`${Astro.url.origin}/bantuan`}
 >
   <div class="max-w-4xl mx-auto py-8 sm:py-12 px-4 sm:px-6 space-y-10">
@@ -20,7 +20,7 @@ import { SITE_CONFIG } from '../../lib/constants';
         Pusat Bantuan Mamasar
       </h1>
       <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl">
-        Jawaban lengkap untuk pertanyaan umum seputar pencarian barang, transaksi langsung via WhatsApp, hingga cara memasang iklan produk usaha Anda.
+        Jawaban lengkap untuk pertanyaan umum seputar pencarian barang, transaksi langsung via WhatsApp, hingga cara memasang iklan produk/layanan jasa usaha Anda.
       </p>
     </header>
 
@@ -35,11 +35,11 @@ import { SITE_CONFIG } from '../../lib/constants';
         <div class="space-y-3">
           <details class="group bg-white border border-slate-200 rounded-xl p-4 transition open:shadow-xs">
             <summary class="font-bold text-slate-900 cursor-pointer list-none flex items-center justify-between gap-2">
-              <span>Bagaimana cara memesan produk di Mamasar?</span>
+              <span>Bagaimana cara memesan produk/layanan jasa di Mamasar?</span>
               <AppIcon name="chevron-down" size="xs" class="text-slate-400 group-open:rotate-180 transition-transform" />
             </summary>
             <p class="pt-3 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 mt-3">
-              Cukup cari produk yang Anda inginkan pada katalog, klik kartu produk untuk melihat detail, lalu tekan tombol <strong>"Beli via WhatsApp"</strong>. Sistem akan langsung membuka aplikasi WhatsApp dan menyusun pesan otomatis yang terhubung ke nomor penjual resmi.
+              Cukup cari produk/layanan jasa yang Anda inginkan pada katalog, klik kartu produk/layanan jasa untuk melihat detail, lalu tekan tombol <strong>"Beli via WhatsApp"</strong>. Sistem akan langsung membuka aplikasi WhatsApp dan menyusun pesan otomatis yang terhubung ke nomor penjual resmi.
             </p>
           </details>
 
@@ -74,11 +74,11 @@ import { SITE_CONFIG } from '../../lib/constants';
         <div class="space-y-3">
           <details class="group bg-white border border-slate-200 rounded-xl p-4 transition open:shadow-xs">
             <summary class="font-bold text-slate-900 cursor-pointer list-none flex items-center justify-between gap-2">
-              <span>Bagaimana cara mendaftarkan produk saya secara gratis?</span>
+              <span>Bagaimana cara mendaftarkan produk/layanan jasa saya secara gratis?</span>
               <AppIcon name="chevron-down" size="xs" class="text-slate-400 group-open:rotate-180 transition-transform" />
             </summary>
             <p class="pt-3 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 mt-3">
-              Klik menu <strong>"+ Pasang Iklan"</strong> di bagian atas situs atau kunjungi tautan <a href="/pasang-iklan" class="text-emerald-700 underline font-semibold">pasang-iklan</a>. Isi formulir nama toko, nomor WhatsApp, foto produk, harga, dan pilih zonasi MWC NU Anda. Iklan Anda akan langsung tayang.
+              Klik menu <strong>"+ Pasang Iklan"</strong> di bagian atas situs atau kunjungi tautan <a href="/pasang-iklan" class="text-emerald-700 underline font-semibold">pasang-iklan</a>. Isi formulir nama toko, nomor WhatsApp, foto produk/layanan jasa, harga, dan pilih zonasi MWC NU Anda. Iklan Anda akan langsung tayang.
             </p>
           </details>
 
@@ -88,7 +88,7 @@ import { SITE_CONFIG } from '../../lib/constants';
               <AppIcon name="chevron-down" size="xs" class="text-slate-400 group-open:rotate-180 transition-transform" />
             </summary>
             <p class="pt-3 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 mt-3">
-              Ya, Anda dapat masuk ke <strong>Dashboard Toko</strong> kapan saja untuk menyunting data produk, mengganti harga, menandai stok habis, atau menyundul iklan agar naik kembali ke urutan teratas.
+              Ya, Anda dapat masuk ke <strong>Dashboard Toko</strong> kapan saja untuk menyunting data produk/layanan jasa, mengganti harga, menandai stok habis, atau menyundul iklan agar naik kembali ke urutan teratas.
             </p>
           </details>
         </div>
@@ -106,15 +106,24 @@ import { SITE_CONFIG } from '../../lib/constants';
           </p>
         </div>
         <div class="pt-2">
-          <a
-            href={`https://wa.me/${SITE_CONFIG.whatsappHelp}?text=${encodeURIComponent("Assalamu'alaikum Admin Mamasar, saya butuh panduan / bantuan mengenai...")}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="min-h-[44px] px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-xs active:scale-95 inline-flex items-center gap-2"
-          >
-            <AppIcon name="whatsapp" size="xs" />
-            <span>Chat WhatsApp Layanan Admin</span>
-          </a>
+          {SITE_CONFIG.whatsappHelp ? (
+            <a
+              href={`https://wa.me/${SITE_CONFIG.whatsappHelp}?text=${encodeURIComponent("Assalamu'alaikum Admin Mamasar, saya butuh panduan / bantuan mengenai...")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="min-h-[44px] px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-xs active:scale-95 inline-flex items-center gap-2"
+            >
+              <AppIcon name="whatsapp" size="xs" />
+              <span>Chat WhatsApp Layanan Admin</span>
+            </a>
+          ) : (
+            <a
+              href="/kontak"
+              class="min-h-[44px] px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-xs active:scale-95 inline-flex items-center gap-2"
+            >
+              <span>Lihat Kontak Sekretariat</span>
+            </a>
+          )}
         </div>
       </section>
     </div>

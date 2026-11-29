@@ -45,8 +45,8 @@ function formatRupiah(amount: number) {
 ---
 
 <Layout
-  title="Iklan Produk Favorit Tersimpan | Mamasar Sumenep"
-  description="Daftar produk UMKM Nahdliyin yang Anda simpan untuk dibeli atau dihubungi via WhatsApp."
+  title="Iklan Produk/Layanan Jasa Favorit Tersimpan | Mamasar Sumenep"
+  description="Daftar produk/layanan jasa UMKM Nahdliyin yang Anda simpan untuk dibeli atau dihubungi via WhatsApp."
   noindex={true}
 >
   <div class="pb-10">
@@ -71,7 +71,7 @@ function formatRupiah(amount: number) {
         <div class="space-y-1">
           <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
             <AppIcon name="star" size="lg" class="text-amber-500" />
-            <span>Produk Tersimpan</span>
+            <span>Produk/Layanan Jasa Tersimpan</span>
           </h1>
           <p class="text-xs sm:text-sm text-slate-600">
             {user ? (
@@ -101,7 +101,7 @@ function formatRupiah(amount: number) {
       {serverFavorites.map((p) => {
         const formattedPrice = formatRupiah(p.price);
         const waMsg = encodeURIComponent(
-          `Halo *${p.umkm_name}*, saya tertarik dengan produk Anda di Mamasar: *${p.name}* (${formattedPrice}). Apakah masih tersedia?`
+          `Halo *${p.umkm_name}*, saya tertarik dengan produk/layanan jasa Anda di Mamasar: *${p.name}* (${formattedPrice}). Apakah masih tersedia?`
         );
         return (
           <div
@@ -175,9 +175,9 @@ function formatRupiah(amount: number) {
       <div class="w-12 h-12 mx-auto rounded-lg bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center">
         <AppIcon name="star" size="lg" />
       </div>
-      <h3 class="font-extrabold text-slate-900 text-base">Belum Ada Produk Tersimpan</h3>
+      <h3 class="font-extrabold text-slate-900 text-base">Belum Ada Produk/Layanan Jasa Tersimpan</h3>
       <p class="text-xs sm:text-sm text-slate-600 max-w-sm mx-auto leading-relaxed">
-        Jelajahi katalog produk warga NU di beranda dan simpan produk yang Anda minati.
+        Jelajahi katalog produk/layanan jasa warga NU di beranda dan simpan produk/layanan jasa yang Anda minati.
       </p>
       <a
         href="/"
@@ -232,7 +232,7 @@ function formatRupiah(amount: number) {
     function createFavCard(p: { id: number; slug: string; name: string; price: number; image_url?: string; zone_name?: string; umkm_name?: string; umkm_phone?: string }) {
       const formattedPrice = formatPriceIDR(p.price);
       const waMsg = encodeURIComponent(
-        'Halo *' + (p.umkm_name || 'Penjual') + '*, saya tertarik dengan produk Anda di Mamasar: *' +
+        'Halo *' + (p.umkm_name || 'Penjual') + '*, saya tertarik dengan produk/layanan jasa Anda di Mamasar: *' +
           p.name +
           '* (' +
           formattedPrice +
@@ -335,7 +335,7 @@ function formatRupiah(amount: number) {
           const res = await fetch('/api/favorites/sync', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ guestProductIds: favIds }),
+            body: JSON.stringify({ productIds: favIds }),
           });
           const data = await res.json();
           if (res.ok && data.success) {
@@ -412,7 +412,7 @@ function formatRupiah(amount: number) {
     clearBtn?.addEventListener('click', async () => {
       const confirmed = await confirmAction({
         title: 'Kosongkan Daftar Favorit',
-        message: 'Hapus semua daftar produk favorit yang tersimpan?',
+        message: 'Hapus semua daftar produk/layanan jasa favorit yang tersimpan?',
         confirmLabel: 'Ya, Hapus Semua',
         tone: 'danger',
       });

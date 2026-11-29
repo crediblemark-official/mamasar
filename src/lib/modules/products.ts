@@ -372,9 +372,19 @@ export async function bumpProduct(
 ): Promise<{ success: boolean; reason?: string; remainingCredits: number; message: string }> {
   const db = getDb();
 
-  // If umkmId is provided, enforce atomic credit check and record bump ledger
+  // If umkmId is provided, verify product ownership first then atomically deduct credit
   if (umkmId) {
     const result = await db.transaction(async (tx) => {
+      const [ownedProduct] = await tx
+        .select({ id: schema.products.id })
+        .from(schema.products)
+        .where(and(eq(schema.products.id, productId), eq(schema.products.umkm_id, umkmId)))
+        .limit(1);
+
+      if (!ownedProduct) {
+        return 'not_found' as const;
+      }
+
       const [updatedStore] = await tx
         .update(schema.umkm)
         .set({ bump_credits: sql`COALESCE(${schema.umkm.bump_credits}, 0) - 1` })
@@ -385,15 +395,10 @@ export async function bumpProduct(
         return null;
       }
 
-      const [bumped] = await tx
+      await tx
         .update(schema.products)
         .set({ bumped_at: new Date() })
-        .where(and(eq(schema.products.id, productId), eq(schema.products.umkm_id, umkmId)))
-        .returning({ id: schema.products.id });
-
-      if (!bumped) {
-        throw new Error('Produk tidak ditemukan atau bukan milik toko ini.');
-      }
+        .where(and(eq(schema.products.id, productId), eq(schema.products.umkm_id, umkmId)));
 
       const balanceAfter = Math.max(0, updatedStore.bump_credits ?? 0);
       await tx.insert(schema.bumpLedger).values({
@@ -406,6 +411,15 @@ export async function bumpProduct(
 
       return balanceAfter;
     });
+
+    if (result === 'not_found') {
+      return {
+        success: false,
+        reason: 'not_found',
+        remainingCredits: 0,
+        message: 'Produk/layanan jasa tidak ditemukan atau bukan milik toko ini.',
+      };
+    }
 
     if (result === null) {
       return {

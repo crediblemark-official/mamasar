@@ -198,28 +198,32 @@ export async function saveAccountAvatar(options: {
 }
 
 /**
- * 3. Store Logos -> Neon Object Storage (S3) -> ImageKit -> Local disk fallback
+ * 3. Store Assets (Logos & QRIS) -> Neon Object Storage (S3) -> ImageKit -> Local disk fallback
  */
-export async function saveStoreLogo(options: {
-  imageFile?: File | null;
-  imageBase64?: string | null;
-  storeId: number | string;
-}): Promise<string> {
+async function saveStoreAsset(
+  options: {
+    imageFile?: File | null;
+    imageBase64?: string | null;
+    storeId: number | string;
+  },
+  kind: 'logos' | 'qris',
+  emptyMessage: string
+): Promise<string> {
   const { storeId } = options;
   const validated = await extractAndValidateImage(options);
 
   if (!validated) {
-    throw new InvalidUploadError('Pilih file gambar logo terlebih dahulu (JPEG, PNG, atau WebP).');
+    throw new InvalidUploadError(emptyMessage);
   }
 
-  const baseName = `store-${storeId}-${crypto.randomUUID()}${validated.ext}`;
-  const objectKey = `logos/${baseName}`;
+  const baseName = `${kind === 'qris' ? 'qris' : 'store'}-${storeId}-${crypto.randomUUID()}${validated.ext}`;
+  const objectKey = `${kind}/${baseName}`;
 
   if (getNeonS3Client()) {
     try {
       return await uploadToNeonStorage(validated.buffer, objectKey, validated.mime);
     } catch (err) {
-      console.warn('Neon S3 store logo upload failed, falling back:', err);
+      console.warn(`Neon S3 store ${kind} upload failed, falling back:`, err);
     }
   }
 
@@ -229,17 +233,34 @@ export async function saveStoreLogo(options: {
       const res = await imagekit.upload({
         file: validated.buffer,
         fileName: baseName,
-        folder: '/logos',
+        folder: `/${kind}`,
         useUniqueFileName: true,
       });
       return res.url;
     } catch (err) {
-      console.warn('ImageKit store logo upload failed, falling back to local storage:', err);
+      console.warn(`ImageKit store ${kind} upload failed, falling back to local storage:`, err);
     }
   }
 
-  await ensureUploadsDir();
-  const filePath = path.join(LOGOS_DIR, baseName);
+  const targetDir = path.join(UPLOADS_DIR, kind);
+  await fs.mkdir(targetDir, { recursive: true });
+  const filePath = path.join(targetDir, baseName);
   await fs.writeFile(filePath, validated.buffer);
-  return `/uploads/logos/${baseName}`;
+  return `/uploads/${kind}/${baseName}`;
+}
+
+export async function saveStoreLogo(options: {
+  imageFile?: File | null;
+  imageBase64?: string | null;
+  storeId: number | string;
+}): Promise<string> {
+  return saveStoreAsset(options, 'logos', 'Pilih file gambar logo terlebih dahulu (JPEG, PNG, atau WebP).');
+}
+
+export async function saveStoreQris(options: {
+  imageFile?: File | null;
+  imageBase64?: string | null;
+  storeId: number | string;
+}): Promise<string> {
+  return saveStoreAsset(options, 'qris', 'Pilih file gambar QRIS terlebih dahulu (JPEG, PNG, atau WebP).');
 }

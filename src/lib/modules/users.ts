@@ -121,15 +121,39 @@ export async function reviewPetugas(
   action: 'approve' | 'reject',
   targetRole?: 'ranting' | 'mwcnu'
 ): Promise<boolean> {
+  const db = getDb();
+  const [target] = await db
+    .select({
+      id: schema.users.id,
+      email: schema.users.email,
+      agent_status: schema.users.agent_status,
+    })
+    .from(schema.users)
+    .where(eq(schema.users.id, userId))
+    .limit(1);
+
+  if (!target) {
+    throw new Error('Akun pengguna tidak ditemukan.');
+  }
+
+  if (isEnvSuperadminEmail(target.email)) {
+    throw new Error('Peran Superadmin utama tidak dapat diubah lewat persetujuan kader.');
+  }
+
+  if (target.agent_status !== 'pending' && target.agent_status !== 'pending_mwcnu') {
+    throw new Error('Pengguna tidak sedang dalam antrean pengajuan kader/pengurus.');
+  }
+
   const newStatus: AgentStatus = action === 'approve' ? 'active' : 'rejected';
   const newRole: UserRole =
     action === 'approve' ? (targetRole === 'mwcnu' ? 'mwcnu' : 'ranting') : 'warga';
 
-  await getDb()
+  await db
     .update(schema.users)
     .set({
       agent_status: newStatus,
       role: newRole,
+      ...(action === 'reject' ? { assigned_zone_id: null } : {}),
     })
     .where(eq(schema.users.id, userId));
   return true;

@@ -97,7 +97,7 @@ function storeInitials(name: string): string {
     </div>
 
     <div class="shrink-0 min-w-[160px] sm:min-w-[190px] lg:min-w-0 snap-start px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
-      <span class="text-xs font-medium text-slate-600 block whitespace-nowrap">Total Produk Etalase</span>
+      <span class="text-xs font-medium text-slate-600 block whitespace-nowrap">Total Produk/Layanan Jasa Etalase</span>
       <span class="mt-0.5 text-xl font-bold text-slate-900 font-mono tabular-nums block">{totalProductsCount}</span>
     </div>
 
@@ -224,7 +224,7 @@ function storeInitials(name: string): string {
                         </span>
                       )}
                       <span class="text-xs font-mono tabular-nums text-slate-600">
-                        {store.product_count || 0} produk<span class="hidden sm:inline"> ({formatDate(store.created_at)})</span>
+                        {store.product_count || 0} produk/layanan jasa<span class="hidden sm:inline"> ({formatDate(store.created_at)})</span>
                       </span>
                     </div>
                     <p class="hidden sm:block text-xs text-slate-600 truncate mt-0.5">
@@ -379,7 +379,7 @@ function storeInitials(name: string): string {
                         </span>
                       )}
                       <span class="text-xs font-mono tabular-nums text-slate-600">
-                        {store.product_count || 0} produk
+                        {store.product_count || 0} produk/layanan jasa
                       </span>
                     </div>
                     <p class="hidden sm:block text-xs text-slate-600 truncate mt-0.5">
@@ -546,7 +546,7 @@ function storeInitials(name: string): string {
         </div>
 
         <div class="p-3 bg-emerald-50 rounded-lg border border-emerald-200 text-xs text-emerald-900 leading-relaxed">
-          <strong>Catatan Pelimpahan:</strong> Akun warga penerima akan langsung melihat toko ini di menu Dashboard mereka, dapat mengelola produk, foto botol, dan menerima pesanan WhatsApp tanpa perlu menginput ulang data.
+          <strong>Catatan Pelimpahan:</strong> Akun warga penerima akan langsung melihat toko ini di menu Dashboard mereka, dapat mengelola produk/layanan jasa, foto botol, dan menerima pesanan WhatsApp tanpa perlu menginput ulang data.
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
@@ -586,7 +586,7 @@ function storeInitials(name: string): string {
           </div>
           <div>
             <h3 id="modal-evaluate-title" class="font-bold text-sm text-slate-900">Evaluasi &amp; Verifikasi Toko</h3>
-            <p class="text-xs text-slate-500">Telaah fisik, kepatuhan produk, legalitas, dan kesiapan pemenuhan pesanan</p>
+            <p class="text-xs text-slate-500">Telaah fisik, kepatuhan produk/layanan jasa, legalitas, dan kesiapan pemenuhan pesanan</p>
           </div>
         </div>
         <button
@@ -670,7 +670,7 @@ function storeInitials(name: string): string {
               </div>
             </div>
             <p class="text-[11px] text-slate-500 pt-1.5 border-t border-slate-200">
-              * Rincian logistik per item (status stok, lead time pengerjaan, jangkauan pengiriman) dikelola langsung pada masing-masing produk.
+              * Rincian logistik per item (status stok, lead time pengerjaan, jangkauan pengiriman) dikelola langsung pada masing-masing produk/layanan jasa.
             </p>
           </div>
         </div>

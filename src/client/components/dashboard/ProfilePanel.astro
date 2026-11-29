@@ -7,6 +7,8 @@ interface Props {
     id: number;
     name: string;
     logo_url?: string | null;
+    qris_image_url?: string | null;
+    maps_url?: string | null;
     phone: string;
     zone_id: number;
     ranting?: string | null;
@@ -155,7 +157,7 @@ const isBulkCatering = activeOrderModes.includes('bulk_catering');
             <span class={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold ${hasProducts ? 'bg-emerald-700 text-white' : 'bg-slate-300 text-slate-700'}`}>
               {hasProducts ? '✓' : '3'}
             </span>
-            <span class="truncate">Min. 2 Produk ({productCount}/2)</span>
+            <span class="truncate">Min. 2 Produk/Layanan Jasa ({productCount}/2)</span>
           </div>
         </div>
         <p class="text-[11px] text-slate-500">
@@ -227,6 +229,74 @@ const isBulkCatering = activeOrderModes.includes('bulk_catering');
 
         <p id="store-logo-file-info" class="text-xs text-slate-600 leading-relaxed">
           Format JPG, PNG, atau WebP (maks. 2 MB). Disarankan gambar persegi (1:1).
+        </p>
+      </div>
+    </form>
+  </div>
+
+  <!-- FORM UPLOAD QRIS TOKO -->
+  <div id="store-qris-section" class="space-y-4 pb-6 border-b border-slate-200">
+    <div class="pb-1.5 border-b border-slate-200 flex items-center justify-between gap-2">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+        <AppIcon name="credit-card" size="xs" class="text-slate-600" />
+        <span>QRIS Pembayaran Toko</span>
+      </h3>
+      <span class="text-xs text-slate-600 shrink-0">Opsional</span>
+    </div>
+
+    <form id="store-qris-form" class="flex flex-col sm:flex-row sm:items-center gap-4">
+      <div class="w-20 h-20 rounded-xl border border-slate-200 bg-slate-50 overflow-hidden shrink-0 flex items-center justify-center">
+        <img
+          id="store-qris-preview-img"
+          src={store.qris_image_url || ''}
+          alt={`QRIS ${store.name}`}
+          class={`w-full h-full object-contain bg-white ${store.qris_image_url ? '' : 'hidden'}`}
+        />
+        <span
+          id="store-qris-preview-fallback"
+          class={`w-full h-full text-slate-400 flex items-center justify-center text-[11px] font-medium text-center px-1 ${store.qris_image_url ? 'hidden' : ''}`}
+        >
+          Belum ada QRIS
+        </span>
+      </div>
+
+      <div class="space-y-2.5 min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            type="file"
+            id="store-qris-input"
+            name="imageFile"
+            accept="image/jpeg,image/png,image/webp"
+            class="sr-only"
+          />
+          <label
+            for="store-qris-input"
+            class="min-h-[44px] sm:min-h-[40px] px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5 cursor-pointer transition"
+          >
+            <AppIcon name="upload" size="xs" class="text-slate-600" />
+            <span>Pilih Gambar QRIS</span>
+          </label>
+
+          <button
+            type="submit"
+            id="btn-submit-store-qris"
+            disabled
+            class="min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition active:scale-[0.98]"
+          >
+            <span>Unggah QRIS</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-remove-store-qris"
+            class={`min-h-[44px] sm:min-h-[40px] px-3 py-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition active:scale-[0.98] ${store.qris_image_url ? '' : 'hidden'}`}
+          >
+            <span>Hapus</span>
+          </button>
+        </div>
+
+        <p id="store-qris-file-info" class="text-xs text-slate-600 leading-relaxed">
+          Unggah gambar QRIS resmi usaha Anda agar pembeli dapat melihat kode QR langsung dari halaman produk/layanan jasa dan toko.
         </p>
       </div>
     </form>
@@ -320,6 +390,21 @@ const isBulkCatering = activeOrderModes.includes('bulk_catering');
           class="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm sm:text-xs text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/15"
         />
         <p class="text-[11px] text-slate-500">Wajib diisi jelas untuk keperluan peninjauan fisik oleh pengurus MWC.</p>
+      </div>
+
+      <div class="space-y-1">
+        <label for="editStoreMapsUrl" class="block text-xs font-medium text-slate-700">
+          Link Google Maps Toko (Opsional)
+        </label>
+        <input
+          type="url"
+          id="editStoreMapsUrl"
+          name="mapsUrl"
+          value={store.maps_url || ''}
+          placeholder="https://maps.app.goo.gl/... atau https://www.google.com/maps/..."
+          class="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm sm:text-xs text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/15"
+        />
+        <p class="text-[11px] text-slate-500">Memudahkan pembeli menemukan lokasi fisik toko langsung dari halaman produk/layanan jasa.</p>
       </div>
     </div>
 

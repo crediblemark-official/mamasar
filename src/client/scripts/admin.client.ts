@@ -574,7 +574,7 @@ export function initAdminClient() {
         if (rantingEl) rantingEl.textContent = store.ranting ? `Desa ${store.ranting}` : 'Desa belum diisi';
 
         const productsEl = document.getElementById('eval-store-products');
-        if (productsEl) productsEl.textContent = `${store.product_count || 0} produk aktif`;
+        if (productsEl) productsEl.textContent = `${store.product_count || 0} produk/layanan jasa aktif`;
 
         const ownerEl = document.getElementById('eval-owner');
         if (ownerEl) {
@@ -756,7 +756,7 @@ export function initAdminClient() {
 
       const confirmed = await confirmAction({
         title: 'Hapus Toko Warga',
-        message: `Hapus toko "${name}" beserta seluruh produknya? Tindakan ini tidak dapat dibatalkan.`,
+        message: `Hapus toko "${name}" beserta seluruh produk/layanan jasanya? Tindakan ini tidak dapat dibatalkan.`,
         confirmLabel: 'Ya, Hapus Toko',
         tone: 'danger',
       });
@@ -1211,7 +1211,7 @@ export function initAdminClient() {
       const storeZone = btn.getAttribute('data-zone') || '';
       const storeRanting = btn.getAttribute('data-ranting') || undefined;
 
-      showJemputAlert(`Toko "${storeName}" dipilih. Silakan masukkan produk untuk toko ini.`, false);
+      showJemputAlert(`Toko "${storeName}" dipilih. Silakan masukkan produk/layanan jasa untuk toko ini.`, false);
       goToStep2({
         id: storeId,
         name: storeName,
@@ -1292,7 +1292,7 @@ export function initAdminClient() {
       const data = await res.json();
 
       if (res.ok && data.success && data.store) {
-        showJemputAlert(data.message || 'Toko berhasil disimpan! Lanjut daftarkan produk untuk toko ini.', false);
+        showJemputAlert(data.message || 'Toko berhasil disimpan! Lanjut daftarkan produk/layanan jasa untuk toko ini.', false);
         goToStep2(data.store);
       } else {
         showJemputAlert(data.message || 'Gagal mendaftarkan toko.', true);
@@ -1409,7 +1409,7 @@ export function initAdminClient() {
     if (!files || files.length === 0) return;
     const remainingSlots = 4 - petugasPhotos.length;
     if (remainingSlots <= 0) {
-      showJemputAlert('Maksimal 4 foto per produk telah tercapai.', true);
+      showJemputAlert('Maksimal 4 foto per produk/layanan jasa telah tercapai.', true);
       return;
     }
 
@@ -1499,22 +1499,22 @@ export function initAdminClient() {
       if (res.ok && data.success) {
         sessionProductCount += 1;
         if (sessionProductCounter) {
-          sessionProductCounter.textContent = `${sessionProductCount} produk tersimpan sesi ini`;
+          sessionProductCounter.textContent = `${sessionProductCount} produk/layanan jasa tersimpan sesi ini`;
         }
 
         if (isAddMoreMode) {
-          showJemputAlert(`Alhamdulillah! Produk berhasil ditambahkan untuk ${currentStore.name}. Silakan isi produk berikutnya untuk toko ini.`, false);
+          showJemputAlert(`Alhamdulillah! Produk/layanan jasa berhasil ditambahkan untuk ${currentStore.name}. Silakan isi produk/layanan jasa berikutnya untuk toko ini.`, false);
           resetStep2ProductForm();
           const nameInput = document.getElementById('productName') as HTMLInputElement | null;
           nameInput?.focus();
         } else {
-          showJemputAlert(`Alhamdulillah! Produk berhasil diterbitkan ke katalog Mamasar.`, false);
+          showJemputAlert(`Alhamdulillah! Produk/layanan jasa berhasil diterbitkan ke katalog Mamasar.`, false);
           resetStep2ProductForm();
           setTimeout(async () => {
             const shouldView = await confirmAction({
-              title: 'Produk Berhasil Diterbitkan',
-              message: 'Ingin melihat halaman produk baru ini di tab baru?',
-              confirmLabel: 'Buka Halaman Produk',
+              title: 'Produk/Layanan Jasa Berhasil Diterbitkan',
+              message: 'Ingin melihat halaman produk/layanan jasa baru ini di tab baru?',
+              confirmLabel: 'Buka Halaman Produk/Layanan Jasa',
               cancelLabel: 'Tetap di Portal',
             });
             if (shouldView) {
@@ -1523,7 +1523,7 @@ export function initAdminClient() {
           }, 300);
         }
       } else {
-        showJemputAlert(data.message || 'Gagal menerbitkan produk.', true);
+        showJemputAlert(data.message || 'Gagal menerbitkan produk/layanan jasa.', true);
       }
     } catch (err: any) {
       showJemputAlert(err.message || 'Terjadi gangguan jaringan.', true);

@@ -3,6 +3,7 @@ import {
   can,
   createStoreByPetugas,
   deleteUMKM,
+  getAllZones,
   getUMKMScope,
   isPCNU,
   isPetugas,
@@ -12,8 +13,10 @@ import {
   transferUMKMOwnership,
   updateUMKMLogo,
   updateUMKMProfile,
+  updateUMKMQris,
 } from '../../lib/db';
-import { InvalidUploadError, resolveAvatarUrl, saveStoreLogo } from '../../lib/storage';
+import { isSafeOutboundUrl } from '../../lib/security';
+import { InvalidUploadError, resolveAvatarUrl, saveStoreLogo, saveStoreQris } from '../../lib/storage';
 import { isValidIndonesianPhone } from '../../lib/utils';
 import {
   fileField,
@@ -61,6 +64,11 @@ export const umkmRoutes = new Elysia({ name: 'routes:umkm', prefix: '/umkm' })
           { success: false, message: 'Nama Toko, Nomor WhatsApp, dan Wilayah MWC wajib diisi.' },
           400
         );
+      }
+
+      const validZones = await getAllZones();
+      if (!validZones.some((z) => z.id === zoneId)) {
+        return jsonResponse({ success: false, message: 'Wilayah MWC tidak valid.' }, 400);
       }
 
       if (!can(user, 'umkm:create_verified', { zoneId })) {
@@ -115,8 +123,8 @@ export const umkmRoutes = new Elysia({ name: 'routes:umkm', prefix: '/umkm' })
             address: result.address,
           },
           message: result.isExisting
-            ? `Toko "${result.storeName}" dengan nomor WhatsApp ini sudah terdaftar. Lanjut daftarkan produk untuk toko ini.`
-            : `Alhamdulillah! Toko "${result.storeName}" berhasil didaftarkan. Silakan lanjut ke Step 2 untuk mengisi produk.`,
+            ? `Toko "${result.storeName}" dengan nomor WhatsApp ini sudah terdaftar. Lanjut daftarkan produk/layanan jasa untuk toko ini.`
+            : `Alhamdulillah! Toko "${result.storeName}" berhasil didaftarkan. Silakan lanjut ke Step 2 untuk mengisi produk/layanan jasa.`,
         },
         201
       );
@@ -266,10 +274,25 @@ export const umkmRoutes = new Elysia({ name: 'routes:umkm', prefix: '/umkm' })
       const deliveryCoverage = strField(data, 'deliveryCoverage') || undefined;
       const maxBulkOrder = data && data.maxBulkOrder !== undefined && data.maxBulkOrder !== '' ? Number(strField(data, 'maxBulkOrder')) : undefined;
       const shelfLifeNotes = strField(data, 'shelfLifeNotes') || undefined;
+      const rawMapsUrl = strField(data, 'mapsUrl');
+      const mapsUrl = rawMapsUrl !== '' ? rawMapsUrl : data && 'mapsUrl' in data ? '' : undefined;
 
       if (!name || !phone || !zoneId) {
         return jsonResponse(
           { success: false, message: 'Nama Toko, No. WhatsApp, dan Wilayah MWC wajib diisi.' },
+          400
+        );
+      }
+
+      if (mapsUrl && !/^https:\/\//i.test(mapsUrl)) {
+        return jsonResponse(
+          { success: false, message: 'Link Google Maps harus menggunakan URL https:// yang valid.' },
+          400
+        );
+      }
+      if (mapsUrl && !(await isSafeOutboundUrl(mapsUrl))) {
+        return jsonResponse(
+          { success: false, message: 'Link Google Maps tidak valid atau mengarah ke alamat terlarang.' },
           400
         );
       }
@@ -301,6 +324,7 @@ export const umkmRoutes = new Elysia({ name: 'routes:umkm', prefix: '/umkm' })
         deliveryCoverage,
         maxBulkOrder,
         shelfLifeNotes,
+        mapsUrl,
       });
 
       if (!success) {
@@ -391,6 +415,81 @@ export const umkmRoutes = new Elysia({ name: 'routes:umkm', prefix: '/umkm' })
       );
     } catch (err) {
       return jsonError(500, 'Terjadi kesalahan server saat menghapus logo.', err);
+    }
+  })
+  .post('/qris', async ({ request, body }) => {
+    try {
+      const user = await resolveRequestUser(request);
+      if (!user || !user.umkm) {
+        return jsonResponse(
+          { success: false, message: 'Silakan masuk dengan akun pemilik toko.' },
+          401
+        );
+      }
+
+      const data = body as ParsedBody;
+      const imageFile = fileField(data, 'imageFile');
+      const imageBase64 = typeof data?.imageBase64 === 'string' ? data.imageBase64 : null;
+
+      if (!imageFile && !imageBase64) {
+        return jsonResponse(
+          { success: false, message: 'Pilih file gambar QRIS terlebih dahulu (JPEG, PNG, atau WebP).' },
+          400
+        );
+      }
+
+      const rawQrisUrl = await saveStoreQris({
+        imageFile,
+        imageBase64,
+        storeId: user.umkm.id,
+      });
+
+      const saved = await updateUMKMQris(user.umkm.id, user.id, rawQrisUrl);
+      if (!saved) {
+        return jsonResponse({ success: false, message: 'Gagal memperbarui QRIS toko.' }, 404);
+      }
+
+      const qrisUrl = (await resolveAvatarUrl(rawQrisUrl)) || rawQrisUrl;
+
+      return jsonResponse(
+        {
+          success: true,
+          qrisUrl,
+          message: 'Gambar QRIS toko berhasil diperbarui.',
+        },
+        200
+      );
+    } catch (err) {
+      if (err instanceof InvalidUploadError) {
+        return jsonResponse({ success: false, message: err.message }, 400);
+      }
+      return jsonError(500, 'Terjadi kesalahan server saat mengunggah QRIS.', err);
+    }
+  })
+  .delete('/qris', async ({ request }) => {
+    try {
+      const user = await resolveRequestUser(request);
+      if (!user || !user.umkm) {
+        return jsonResponse(
+          { success: false, message: 'Silakan masuk dengan akun pemilik toko.' },
+          401
+        );
+      }
+
+      const updated = await updateUMKMQris(user.umkm.id, user.id, null);
+      if (!updated) {
+        return jsonResponse({ success: false, message: 'Gagal menghapus QRIS toko.' }, 404);
+      }
+
+      return jsonResponse(
+        {
+          success: true,
+          message: 'QRIS toko berhasil dihapus.',
+        },
+        200
+      );
+    } catch (err) {
+      return jsonError(500, 'Terjadi kesalahan server saat menghapus QRIS.', err);
     }
   })
   .post('/apply-verification', async ({ request }) => {
@@ -511,7 +610,7 @@ export const umkmRoutes = new Elysia({ name: 'routes:umkm', prefix: '/umkm' })
       }
 
       return jsonResponse(
-        { success: true, message: 'Toko dan seluruh produknya telah dihapus.' },
+        { success: true, message: 'Toko dan seluruh produk/layanan jasanya telah dihapus.' },
         200
       );
     } catch (err) {

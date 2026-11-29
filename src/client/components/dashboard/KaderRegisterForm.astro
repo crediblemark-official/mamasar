@@ -1,5 +1,5 @@
 ---
-import { SITE_CONFIG } from '../../../lib/constants';
+import { buildWhatsAppHelpUrl } from '../../../lib/constants';
 import AppIcon from '../common/AppIcon.astro';
 
 interface Zone {
@@ -111,13 +111,13 @@ const banomPills = ['LPNU', 'GP Ansor', 'Fatayat', 'Muslimat', 'IPNU/IPPNU', 'IS
       </a>
 
       <a
-        href={`https://wa.me/${SITE_CONFIG.whatsappHelp}?text=${encodeURIComponent(`Assalamu'alaikum Admin PCNU, saya ${user?.name || ''} sudah mengajukan peran ${isPendingMwc ? 'Pengurus MWC' : 'Kader Ranting'} Mamasar wilayah MWC ${assignedZone?.name || 'Sumenep'}. Mohon bantuannya untuk verifikasi.`)}`}
-        target="_blank"
-        rel="noopener noreferrer"
+        href={buildWhatsAppHelpUrl(`Assalamu'alaikum Admin PCNU, saya ${user?.name || ''} sudah mengajukan peran ${isPendingMwc ? 'Pengurus MWC' : 'Kader Ranting'} Mamasar wilayah MWC ${assignedZone?.name || 'Sumenep'}. Mohon bantuannya untuk verifikasi.`) || '/kontak'}
+        target={buildWhatsAppHelpUrl('x') ? '_blank' : undefined}
+        rel={buildWhatsAppHelpUrl('x') ? 'noopener noreferrer' : undefined}
         class="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm rounded-lg transition inline-flex items-center justify-center gap-1.5"
       >
         <AppIcon name="phone" size="xs" />
-        <span>Konfirmasi via WhatsApp</span>
+        <span>{buildWhatsAppHelpUrl('x') ? 'Konfirmasi via WhatsApp' : 'Hubungi Sekretariat'}</span>
       </a>
     </div>
   </div>

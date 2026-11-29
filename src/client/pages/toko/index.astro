@@ -72,7 +72,7 @@ const activeZone = zones.find((z) => z.slug === currentZone);
                 name="q"
                 value={searchQuery}
                 aria-label="Cari nama toko atau wilayah"
-                placeholder="Cari nama toko, desa, atau produk..."
+                placeholder="Cari nama toko, desa, atau produk/layanan jasa..."
                 class="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-900 placeholder-slate-500 focus:border-emerald-700 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/20 focus-visible:border-emerald-700 transition"
               />
             </div>
@@ -171,7 +171,7 @@ const activeZone = zones.find((z) => z.slug === currentZone);
                 .slice(0, 2) || 'NU';
             const storeHref = `/toko/${store.slug || store.id}`;
             const waLink = `https://wa.me/${formatPhoneForWhatsApp(store.phone)}?text=${encodeURIComponent(
-              `Assalamu'alaikum ${store.name}, saya menemukan toko Anda di Mamasar Sumenep. Saya tertarik dengan produk Anda.`
+              `Assalamu'alaikum ${store.name}, saya menemukan toko Anda di Mamasar Sumenep. Saya tertarik dengan produk/layanan jasa Anda.`
             )}`;
             const samples = store.sample_images.slice(0, 3);
             const extraCount = Math.max(0, store.product_count - samples.length);
@@ -271,7 +271,7 @@ const activeZone = zones.find((z) => z.slug === currentZone);
                         <span class="truncate">{store.zone_name}</span>
                       </span>
                       <span class="text-xs font-bold text-white tabular-nums shrink-0">
-                        {store.product_count} produk
+                        {store.product_count} produk/layanan jasa
                       </span>
                     </div>
                   </a>

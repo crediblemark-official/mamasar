@@ -135,7 +135,11 @@ export const adminRoutes = new Elysia({ name: 'routes:admin' })
         },
         200
       );
-    } catch (err) {
+    } catch (err: any) {
+      const rawMsg = err?.message || '';
+      if (/tidak ditemukan|tidak sedang|tidak dapat diubah/i.test(rawMsg)) {
+        return jsonError(400, rawMsg, err);
+      }
       return jsonError(500, 'Terjadi kesalahan server saat memproses persetujuan kader.', err);
     }
   })

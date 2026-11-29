@@ -116,9 +116,24 @@ export const SITE_CONFIG = {
   name: 'Mamasar',
   tagline: 'Direktori Iklan Baris UMKM Nahdliyin Kabupaten Sumenep',
   description:
-    'Direktori Resmi Produk UMKM Nahdliyin Kabupaten Sumenep. Temukan produk lokal tetangga, transaksi langsung via WhatsApp tanpa perantara.',
+    'Direktori Resmi Produk/Layanan Jasa UMKM Nahdliyin Kabupaten Sumenep. Temukan produk/layanan jasa lokal tetangga, transaksi langsung via WhatsApp tanpa perantara.',
   defaultOgImage: '/og-image.jpg',
   organization: 'PCNU Kabupaten Sumenep',
-  whatsappHelp: getEnv('WHATSAPP_HELP') || '6282334455667',
+  whatsappHelp: (getEnv('WHATSAPP_HELP') || '').replace(/[^\d]/g, ''),
   address: 'Jl. Trunojoyo No. 45, Gedung PCNU Kabupaten Sumenep, Jawa Timur',
 };
+
+export function buildWhatsAppHelpUrl(message?: string): string | null {
+  if (!SITE_CONFIG.whatsappHelp) return null;
+  const query = message ? `?text=${encodeURIComponent(message)}` : '';
+  return `https://wa.me/${SITE_CONFIG.whatsappHelp}${query}`;
+}
+
+export function getPromoPaymentConfig() {
+  return {
+    bankName: getEnv('PROMO_BANK_NAME') || '',
+    bankAccount: getEnv('PROMO_BANK_ACCOUNT') || '',
+    bankHolder: getEnv('PROMO_BANK_HOLDER') || '',
+    qrisImageUrl: getEnv('PROMO_QRIS_IMAGE_URL') || '',
+  };
+}

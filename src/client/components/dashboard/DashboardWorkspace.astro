@@ -69,7 +69,7 @@ const assignedZone = zones.find((z) => z.id === user.assigned_zone_id);
 
 const sectionTitleMap: Record<DashboardSection, string> = {
   overview: 'Ringkasan Toko',
-  products: 'Katalog Produk',
+  products: 'Katalog Produk/Layanan Jasa',
   cashbook: 'Buku Kas Usaha',
   profile: 'Profil & Data Toko',
   services: 'Layanan Kemitraan & Kaderisasi',
@@ -167,7 +167,7 @@ const pageTitle = store
                   class="min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold transition inline-flex items-center gap-1.5 active:scale-[0.98]"
                 >
                   <AppIcon name="package" size="xs" />
-                  <span>Produk</span>
+                  <span>Produk/Layanan Jasa</span>
                 </a>
                 <a
                   href="/pasang-iklan"
