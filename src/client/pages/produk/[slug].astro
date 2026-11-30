@@ -18,6 +18,7 @@ import {
   getImageSrcSet,
   getMarketplaceInfo,
 } from "../../../lib/utils";
+import { generateCode128Bars } from "../../../lib/barcode";
 import {
   DEFAULT_PRODUCT_IMAGE,
   DELIVERY_COVERAGE_LABELS,
@@ -95,6 +96,9 @@ const primaryImage = allImages[0] || DEFAULT_PRODUCT_IMAGE;
 const qrCodeUrl = product
   ? `https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=8&data=${encodeURIComponent(currentUrl)}`
   : "";
+
+const barcodeCode = product ? `MMS-${String(product.id).padStart(5, "0")}` : "";
+const barcodeData = barcodeCode ? generateCode128Bars(barcodeCode) : null;
 
 const storeHref = product
   ? `/toko/${product.umkm_slug || product.umkm_id}`
@@ -979,34 +983,59 @@ const pageDescription = product
       <dialog
         id="label-modal"
         aria-labelledby="modal-label-title"
-        class="p-0 bg-transparent border-0 max-w-md w-full sm:w-[calc(100%-2rem)] overflow-visible"
+        class="p-0 bg-transparent border-0 max-w-md w-full sm:w-[calc(100%-2rem)] max-h-[92dvh] overflow-hidden"
       >
-        <div class="bg-white rounded-t-2xl sm:rounded-xl w-full shadow-lg border border-slate-200 overflow-hidden">
-          <div class="pt-2.5 sm:hidden">
+        <div class="bg-white rounded-t-2xl sm:rounded-xl w-full max-h-[92dvh] shadow-lg border border-slate-200 overflow-hidden flex flex-col">
+          <div class="pt-2.5 sm:hidden shrink-0">
             <div
               class="w-10 h-1 rounded-full bg-slate-300 mx-auto"
               aria-hidden="true"
             ></div>
           </div>
-          <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-            <h3
-              id="modal-label-title"
-              class="text-sm font-black text-slate-900"
-            >
-              Label QR Iklan UMKM
-            </h3>
+          <div class="p-3 sm:p-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50 shrink-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3
+                id="modal-label-title"
+                class="text-sm font-black text-slate-900"
+              >
+                Label Iklan UMKM
+              </h3>
+              <div
+                class="inline-flex rounded-lg bg-slate-200/80 p-0.5 border border-slate-200"
+                role="group"
+                aria-label="Pilih jenis kode label"
+              >
+                <button
+                  type="button"
+                  id="btn-mode-qr"
+                  class="px-2.5 py-1 text-[11px] font-bold rounded-md bg-white text-emerald-800 shadow-xs transition cursor-pointer"
+                >
+                  QR Code
+                </button>
+                <button
+                  type="button"
+                  id="btn-mode-barcode"
+                  class="px-2.5 py-1 text-[11px] font-bold rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer"
+                >
+                  Barcode Batang
+                </button>
+              </div>
+            </div>
             <button
               type="button"
               id="btn-close-label-modal"
               autofocus
-              class="min-w-[44px] min-h-[44px] rounded-lg hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer transition"
+              class="min-w-[44px] min-h-[44px] rounded-lg hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer transition shrink-0"
               aria-label="Tutup"
             >
               <AppIcon name="x" size="sm" />
             </button>
           </div>
 
-          <div class="p-4 sm:p-6 bg-slate-100/70 flex justify-center">
+          <div
+            id="label-modal-body"
+            class="p-4 sm:p-5 bg-slate-100/70 flex justify-center items-start overflow-y-auto flex-1 min-h-0"
+          >
             <div
               id="printable-label-card"
               class="w-full max-w-sm bg-white border-2 border-dashed border-slate-400 rounded-xl p-5 space-y-4 text-slate-900"
@@ -1059,13 +1088,16 @@ const pageDescription = product
                 </div>
               </div>
 
-              <div class="py-2 flex flex-col items-center justify-center space-y-2">
+              <div
+                id="label-qr-view"
+                class="py-2 flex flex-col items-center justify-center space-y-2"
+              >
                 <img
                   src={qrCodeUrl}
                   alt={`QR Code untuk ${product.name}`}
-                  width="176"
-                  height="176"
-                  class="w-44 h-44 object-contain"
+                  width="160"
+                  height="160"
+                  class="w-40 h-40 object-contain"
                   loading="lazy"
                   decoding="async"
                 />
@@ -1079,6 +1111,36 @@ const pageDescription = product
                   </p>
                 </div>
               </div>
+
+              {barcodeData && (
+                <div
+                  id="label-barcode-view"
+                  class="hidden py-3 flex-col items-center justify-center space-y-2"
+                >
+                  <svg
+                    viewBox={`0 0 ${barcodeData.totalWidth} 64`}
+                    class="w-full max-w-[260px] h-16 bg-white"
+                    role="img"
+                    aria-label={`Barcode ${barcodeCode}`}
+                  >
+                    {barcodeData.rects.map((bar) => (
+                      <rect
+                        x={bar.x}
+                        y="2"
+                        width={bar.width}
+                        height="60"
+                        fill="#0f172a"
+                      />
+                    ))}
+                  </svg>
+                  <p class="font-mono text-sm font-black tracking-widest text-slate-900">
+                    {barcodeCode}
+                  </p>
+                  <p class="text-[11px] text-slate-600 text-center">
+                    Kode Katalog Produk • Mamasar Sumenep
+                  </p>
+                </div>
+              )}
 
               <div class="pt-2 border-t border-slate-200 text-center space-y-0.5 text-xs">
                 <span class="text-[11px] text-slate-600 block">
@@ -1094,7 +1156,7 @@ const pageDescription = product
             </div>
           </div>
 
-          <div class="p-4 bg-white border-t border-slate-200 flex flex-col sm:flex-row items-center justify-end gap-2.5">
+          <div class="p-3 sm:p-4 bg-white border-t border-slate-200 flex flex-col sm:flex-row items-center justify-end gap-2.5 shrink-0">
             <button
               type="button"
               id="btn-close-label-modal-bottom"
@@ -1181,7 +1243,7 @@ const pageDescription = product
             max-width: 100% !important;
             margin: 0 !important;
           }
-          body.printing-label #label-modal > div > div:not(:nth-child(2)) {
+          body.printing-label #label-modal > div > div:not(#label-modal-body) {
             display: none !important;
           }
           body.printing-label #printable-label-card {
@@ -1238,6 +1300,31 @@ const pageDescription = product
           "btn-close-label-modal-bottom",
         );
         const btnDoPrintLabel = document.getElementById("btn-do-print-label");
+        const btnModeQr = document.getElementById("btn-mode-qr");
+        const btnModeBarcode = document.getElementById("btn-mode-barcode");
+        const labelQrView = document.getElementById("label-qr-view");
+        const labelBarcodeView = document.getElementById("label-barcode-view");
+
+        function setLabelMode(mode: "qr" | "barcode") {
+          const isBarcode = mode === "barcode";
+          labelQrView?.classList.toggle("hidden", isBarcode);
+          labelQrView?.classList.toggle("flex", !isBarcode);
+          labelBarcodeView?.classList.toggle("hidden", !isBarcode);
+          labelBarcodeView?.classList.toggle("flex", isBarcode);
+
+          btnModeQr?.classList.toggle("bg-white", !isBarcode);
+          btnModeQr?.classList.toggle("text-emerald-800", !isBarcode);
+          btnModeQr?.classList.toggle("shadow-xs", !isBarcode);
+          btnModeQr?.classList.toggle("text-slate-600", isBarcode);
+
+          btnModeBarcode?.classList.toggle("bg-white", isBarcode);
+          btnModeBarcode?.classList.toggle("text-emerald-800", isBarcode);
+          btnModeBarcode?.classList.toggle("shadow-xs", isBarcode);
+          btnModeBarcode?.classList.toggle("text-slate-600", !isBarcode);
+        }
+
+        btnModeQr?.addEventListener("click", () => setLabelMode("qr"));
+        btnModeBarcode?.addEventListener("click", () => setLabelMode("barcode"));
 
         function openLabelModal() {
           if (labelModal && !labelModal.open) {
