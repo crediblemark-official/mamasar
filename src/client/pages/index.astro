@@ -1086,7 +1086,7 @@ function buildFilterUrl(updates: Record<string, string | null>) {
             "bg-white border-0 sm:border border-slate-200 hover:border-emerald-400 rounded-none sm:rounded-lg overflow-hidden shadow-none sm:shadow-xs hover:shadow-md transition group block";
 
           const media = document.createElement("div");
-          media.className = "relative aspect-3/4 bg-slate-100 overflow-hidden";
+          media.className = "relative aspect-square bg-slate-100 overflow-hidden";
 
           const img = document.createElement("img");
           img.src = safeImageSrc(p.image_url);

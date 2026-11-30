@@ -106,13 +106,13 @@ const storeInitials =
   } ${isSoldOut ? 'opacity-80' : ''}`}
 >
   <div>
-    <div class="relative aspect-3/4 bg-slate-100 overflow-hidden">
+    <div class="relative aspect-square bg-slate-100 overflow-hidden">
       <a href={productHref} class="block w-full h-full" title={product.name}>
         <img
           src={optimizedImgSrc}
           srcset={imgSrcSet}
           sizes={isCompact ? '(max-width: 640px) 50vw, 20vw' : '(max-width: 640px) 100vw, 25vw'}
-          width="300"
+          width="400"
           height="400"
           alt={product.name}
           loading={imageLoading}
