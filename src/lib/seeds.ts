@@ -93,11 +93,11 @@ export const SEED_ZONES: SeedZone[] = [
 
   // 6 MWC Kepulauan
   { name: 'MWC Talango', slug: 'mwc-talango' },
+  { name: 'MWC Nonggunong', slug: 'mwc-nonggunong' },
+  { name: 'MWC Gili Raja', slug: 'mwc-gili-raja' },
   { name: 'MWC Giligenting', slug: 'mwc-giligenting' },
-  { name: 'MWC Nonggunong (Sapudi)', slug: 'mwc-nonggunong' },
+  { name: 'MWC Gayam', slug: 'mwc-gayam' },
   { name: 'MWC Raas', slug: 'mwc-raas' },
-  { name: 'MWC Arjasa (Kangean)', slug: 'mwc-arjasa' },
-  { name: 'MWC Sapeken', slug: 'mwc-sapeken' },
 ];
 
 export const SEED_UMKM: SeedUMKM[] = [
@@ -161,6 +161,15 @@ export const SEED_UMKM: SeedUMKM[] = [
     address: 'Dusun Paberasan, Desa Paberasan, Kec. Kota Sumenep, Kabupaten Sumenep, Jawa Timur 69417',
     nib: 'NIB / PT',
     maps_url: 'https://www.google.com/maps/search/Toko%20Kayla/@-6.99458187,113.89355141,17z?hl=id',
+  },
+  {
+    name: 'Griya Sehat LKNU PCNU Sumenep',
+    phone: '6287768222226',
+    zone_slug: 'mwc-batuan',
+    is_verified: 1,
+    ranting: 'Gedungan',
+    address: 'Rumah Kontrakan Restu Ibu (H. Saum), Jl. Trunojoyo, Gedungan, Batuan, Sumenep (Depan Kantor PCNU Sumenep)',
+    logo_url: 'https://ik.imagekit.io/mamasar/products/prod-e6a949b8-b691-4e76-aa15-c4c3949831cc_cAgulMxv1.jpg',
   },
 ];
 
@@ -438,6 +447,57 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     ]),
     description: 'Pupuk organik cair ramah lingkungan dengan kandungan power nutrisi hara nitrogen hayati tinggi untuk memacu fase vegetatif tanaman. Pengganti efektif pupuk kimia urea yang mempercepat pembentukan klorofil daun, tunas, dan perakaran kokoh.',
     production_capacity: '300 botol/minggu',
+    views: 0,
+    is_sold_out: 0,
+  },
+  {
+    umkm_name: 'Griya Sehat LKNU PCNU Sumenep',
+    name: 'Griya Sehat LKNU Sumenep – Layanan Bekam, Akupuntur, Ruqyah & Pengobatan Thibbun Nabawi',
+    slug: 'griya-sehat-lknu-sumenep-bekam-akupuntur-ruqyah',
+    price: 0,
+    category: 'Jasa & Layanan',
+    image_url: 'https://ik.imagekit.io/mamasar/products/prod-e6a949b8-b691-4e76-aa15-c4c3949831cc_cAgulMxv1.jpg',
+    gallery_images: JSON.stringify([
+      'https://ik.imagekit.io/mamasar/products/prod-d02dfd3e-652d-4714-beaf-68e6c9e4181b_nAIlcWMYs.jpg',
+      'https://ik.imagekit.io/mamasar/products/prod-537b5fbe-be6d-4e17-9ed3-bc6e738d094f_o2PzOgeU4.jpg',
+    ]),
+    description: `Pusat pelayanan pengobatan tradisional resmi dari Lembaga Kesehatan Nahdlatul Ulama (LKNU) PCNU Sumenep. Melayani umat sepenuh hati dengan perpaduan ikhtiar kesehatan Timur dan warisan pengobatan Islami — aman, syar'i, dan ditangani terapis berpengalaman.
+
+4 Pendekatan Pelayanan:
+• Kedokteran Timur (TCM) – Akupuntur & Elektropuntur (+ IR)
+• Pengobatan Timur Tengah (Hijamah) – Bekam Sunnah & Estetika
+• Ruqyah Aswaja – Ikhtiar spiritual bacaan Al-Qur'an & doa sesuai tuntunan Ahlussunnah wal Jamaah
+• Herbal – Pemanfaatan bahan alami untuk menjaga kesehatan & kebugaran
+
+Membantu Mengatasi:
+Nyeri otot & sendi (pegal linu, kesemutan, encok), sakit pinggang & saraf terjepit, migrain & pusing, tekanan darah (hipertensi/hipotensi), asam urat, kolesterol, gangguan tidur, maag, hingga kelelahan.
+
+Daftar Tarif Layanan:
+[Bekam & Akupuntur]
+• Bekam Full Body: Rp 100.000
+• Bekam Estetika (Paket): Rp 150.000
+• Bekam Titik Keluhan: Rp 5.000 / titik
+• Bekam Moksa: Rp 3.000 / titik
+• Bekam Api: Rp 3.000 / titik
+• Akupuntur (+ IR): Rp 3.000 / titik
+• Elektropuntur (+ Stimulator & IR): Rp 4.000 / titik
+
+[Terapi Khusus & Paket]
+• Ruqyah Aswaja: Rp 100.000
+• Totok Punggung: Rp 100.000
+• Gurah: Rp 100.000
+• Fashdu: Rp 50.000
+• Paket Stroke: Rp 150.000 / Rp 1.500.000
+• Paket Vitalitas: Rp 250.000
+
+[Cek Kesehatan (1x Tes)]
+• Cek Kadar Gula: Rp 15.000
+• Cek Asam Urat: Rp 15.000
+• Cek Kolesterol: Rp 30.000
+
+Lokasi: Rumah Kontrakan Restu Ibu (H. Saum), Jl. Trunojoyo, Gedungan, Batuan, Sumenep (Depan Kantor PCNU Sumenep)
+Jam Operasional: Setiap Hari (Senin – Ahad), 10.00 – 22.00 WIB (Tidak Libur)
+Reservasi & Info WA: 0877 6822 2226`,
     views: 0,
     is_sold_out: 0,
   },

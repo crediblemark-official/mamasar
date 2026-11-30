@@ -185,11 +185,13 @@ export const RANTING_BY_MWC_KEY: Record<string, string[]> = {
   ],
   giligenting: [
     'Aeng Anyar',
-    'Banbaru',
-    'Banmaleng',
     'Bringsang',
     'Galis',
     'Gedugan',
+  ],
+  giliraja: [
+    'Banbaru',
+    'Banmaleng',
     'Jate',
     'Lombang',
   ],
@@ -397,6 +399,7 @@ export function normalizeMwcKey(zoneNameOrSlug: string): string {
     .replace(/[^a-z0-9]/g, '');
 
   if (cleaned === 'giliginting') return 'giligenting';
+  if (cleaned === 'nunggunung') return 'nonggunong';
   return cleaned;
 }
 

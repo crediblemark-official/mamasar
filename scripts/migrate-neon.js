@@ -442,7 +442,14 @@ async function runMigration() {
 
     console.log('✅ Seeding data awal ke Neon PostgreSQL berhasil!');
   } else {
-    console.log(`ℹ️ Database Neon sudah memiliki ${count} zona MWC.`);
+    console.log(`ℹ️ Database Neon sudah memiliki ${count} zona MWC. Menyinkronkan daftar 24 MWC...`);
+    for (const z of SEED_ZONES) {
+      await sql`
+        INSERT INTO zones (name, slug)
+        VALUES (${z.name}, ${z.slug})
+        ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name;
+      `;
+    }
   }
 
   // Seeding case_studies jika masih kosong
@@ -462,7 +469,7 @@ async function runMigration() {
   // Hapus zona non-aktif jika tidak terpakai oleh UMKM, kegiatan, maupun pengguna
   await sql`
     DELETE FROM zones z
-    WHERE z.slug IN ('mwc-kangayan', 'mwc-gayam', 'mwc-masalembu')
+    WHERE z.slug IN ('mwc-kangayan', 'mwc-masalembu', 'mwc-arjasa', 'mwc-sapeken')
       AND NOT EXISTS (SELECT 1 FROM umkm u WHERE u.zone_id = z.id)
       AND NOT EXISTS (SELECT 1 FROM events e WHERE e.zone_id = z.id)
       AND NOT EXISTS (SELECT 1 FROM users usr WHERE usr.assigned_zone_id = z.id);
