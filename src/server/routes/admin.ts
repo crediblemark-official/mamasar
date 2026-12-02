@@ -158,9 +158,9 @@ export const adminRoutes = new Elysia({ name: 'routes:admin' })
       const role = strField(data, 'role') as UserRole;
       const rawZoneId = strField(data, 'zoneId');
       const zoneId = rawZoneId ? Number(rawZoneId) : null;
-      const ranting = typeof data?.ranting === 'string' ? data.ranting : null;
-      const org = typeof data?.org === 'string' ? data.org : null;
-      const phone = typeof data?.phone === 'string' ? data.phone : null;
+      const ranting = typeof data?.ranting === 'string' ? data.ranting : undefined;
+      const org = typeof data?.org === 'string' ? data.org : undefined;
+      const phone = typeof data?.phone === 'string' ? data.phone : undefined;
 
       if (!role || !['warga', 'ranting', 'mwcnu', 'pcnu'].includes(role)) {
         return jsonResponse({ success: false, message: 'Pilih peran akun yang valid.' }, 400);

@@ -1,4 +1,5 @@
 import { desc, eq, inArray, or, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import * as schema from '../schema';
 import { getDb } from '../client';
 import { getEnv } from '../neon';
@@ -163,6 +164,7 @@ export async function reviewPetugas(
  * Mengambil daftar seluruh pengguna terdaftar untuk konsol manajemen akun & peran Superadmin.
  */
 export async function getAllUsersForAdmin(): Promise<AdminUserRow[]> {
+  const umkmZones = alias(schema.zones, 'umkm_zones');
   const rows = await getDb()
     .select({
       id: schema.users.id,
@@ -178,11 +180,15 @@ export async function getAllUsersForAdmin(): Promise<AdminUserRow[]> {
       agent_phone: schema.users.agent_phone,
       umkm_id: schema.umkm.id,
       umkm_name: schema.umkm.name,
+      umkm_zone_id: schema.umkm.zone_id,
+      umkm_zone_name: umkmZones.name,
+      umkm_ranting: schema.umkm.ranting,
       created_at: schema.users.created_at,
     })
     .from(schema.users)
     .leftJoin(schema.zones, eq(schema.users.assigned_zone_id, schema.zones.id))
     .leftJoin(schema.umkm, eq(schema.umkm.user_id, schema.users.id))
+    .leftJoin(umkmZones, eq(schema.umkm.zone_id, umkmZones.id))
     .orderBy(desc(schema.users.created_at));
 
   const roleRank: Record<UserRole, number> = {
@@ -195,15 +201,16 @@ export async function getAllUsersForAdmin(): Promise<AdminUserRow[]> {
   const mapped: AdminUserRow[] = rows.map((r) => {
     const isEnvSuper = isEnvSuperadminEmail(r.email);
     const effectiveRole: UserRole = isEnvSuper ? 'pcnu' : ((r.role as UserRole) || 'warga');
+    const useStoreFallback = effectiveRole !== 'pcnu' && r.assigned_zone_id == null;
     return {
       id: r.id,
       name: r.name,
       email: r.email,
       role: effectiveRole,
       agent_status: (r.agent_status as AgentStatus) || 'none',
-      assigned_zone_id: r.assigned_zone_id ?? null,
-      zone_name: r.zone_name ?? null,
-      agent_ranting: r.agent_ranting ?? null,
+      assigned_zone_id: useStoreFallback ? (r.umkm_zone_id ?? null) : (r.assigned_zone_id ?? null),
+      zone_name: useStoreFallback ? (r.umkm_zone_name ?? null) : (r.zone_name ?? null),
+      agent_ranting: useStoreFallback ? (r.agent_ranting ?? r.umkm_ranting ?? null) : (r.agent_ranting ?? null),
       agent_org: r.agent_org ?? null,
       agent_phone: r.agent_phone ?? null,
       umkm_id: r.umkm_id ?? null,
@@ -250,8 +257,8 @@ function normalizeRolePayload(input: RoleUpdateInput): {
   return {
     role: input.role,
     agentStatus: input.role === 'warga' ? 'none' : 'active',
-    zoneId: input.role === 'warga' ? null : zoneId,
-    ranting: input.role === 'warga' ? null : ranting,
+    zoneId,
+    ranting,
     org: input.role === 'warga' ? null : org,
     phone: input.role === 'warga' ? null : phone,
   };
@@ -280,13 +287,14 @@ export async function updateUserRoleByAdmin(
   }
 
   const next = normalizeRolePayload(input);
+  const hasExplicitRanting = input.ranting !== undefined;
   await db
     .update(schema.users)
     .set({
       role: next.role,
       agent_status: next.agentStatus,
       assigned_zone_id: next.zoneId,
-      agent_ranting: next.ranting !== null ? next.ranting : next.role === 'warga' ? null : existing.agent_ranting,
+      agent_ranting: hasExplicitRanting ? next.ranting : existing.agent_ranting,
       agent_org: next.org !== null ? next.org : next.role === 'warga' ? null : existing.agent_org,
       agent_phone: next.phone !== null ? next.phone : next.role === 'warga' ? null : existing.agent_phone,
     })

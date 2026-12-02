@@ -51,6 +51,7 @@ describe('can() RBAC and zone isolation matrix', () => {
   const warga = { ...makeUser({ id: 4, role: 'warga' }), umkm: { id: 10 } };
 
   it('denies all privileged permissions to null or warga users while allowing own-store product creation', () => {
+    const wargaWithZone = { ...warga, assigned_zone_id: 5 };
     assert.equal(can(null, 'admin:access'), false);
     assert.equal(can(null, 'product:create'), false);
     assert.equal(can(warga, 'admin:access'), false);
@@ -58,6 +59,10 @@ describe('can() RBAC and zone isolation matrix', () => {
     assert.equal(can(warga, 'events:manage', { zoneId: 5 }), false);
     assert.equal(can(warga, 'zones:manage'), false);
     assert.equal(can(warga, 'users:manage'), false);
+    assert.equal(can(wargaWithZone, 'admin:access'), false);
+    assert.equal(can(wargaWithZone, 'umkm:create_verified', { zoneId: 5 }), false);
+    assert.equal(can(wargaWithZone, 'umkm:verify', { zoneId: 5 }), false);
+    assert.equal(can(wargaWithZone, 'events:manage', { zoneId: 5 }), false);
     assert.equal(can(warga, 'product:create', { umkmId: 10 }), true);
     assert.equal(can(warga, 'product:create', { umkmId: 99 }), false);
   });
