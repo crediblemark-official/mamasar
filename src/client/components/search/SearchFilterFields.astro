@@ -1,0 +1,229 @@
+---
+import { PRODUCT_CATEGORIES } from '../../../lib/constants';
+import AppIcon from '../common/AppIcon.astro';
+
+interface ZoneOption {
+  id: number;
+  name: string;
+  slug: string;
+}
+
+interface Props {
+  idPrefix: string;
+  zones: ZoneOption[];
+  currentZone: string;
+  currentCategory: string;
+  currentStock: string;
+  currentVerified: string;
+  minPriceRaw: string;
+  maxPriceRaw: string;
+  searchQuery: string;
+  currentSort: string;
+  autoSubmit?: boolean;
+}
+
+const {
+  idPrefix,
+  zones,
+  currentZone,
+  currentCategory,
+  currentStock,
+  currentVerified,
+  minPriceRaw,
+  maxPriceRaw,
+  searchQuery,
+  currentSort,
+  autoSubmit = false,
+} = Astro.props;
+---
+
+{searchQuery && <input type="hidden" name="q" value={searchQuery} />}
+<input type="hidden" name="sort" value={currentSort} />
+
+<!-- Wilayah MWC -->
+<div class="space-y-1.5">
+  <label for={`${idPrefix}-zona`} class="block text-xs font-extrabold text-slate-800">
+    Wilayah MWC NU
+  </label>
+  <div class="relative">
+    <select
+      id={`${idPrefix}-zona`}
+      name="zona"
+      data-auto-submit={autoSubmit ? 'true' : undefined}
+      class="w-full min-h-[44px] appearance-none bg-slate-50 hover:bg-white border border-slate-300 focus:border-emerald-700 rounded-lg pl-8 pr-8 py-2 text-xs font-semibold text-slate-800 cursor-pointer transition"
+    >
+      <option value="semua" selected={currentZone === 'semua'}>
+        Semua Wilayah MWC
+      </option>
+      {zones.map((z) => (
+        <option value={z.slug} selected={currentZone === z.slug}>
+          {z.name}
+        </option>
+      ))}
+    </select>
+    <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-emerald-700 pointer-events-none flex items-center">
+      <AppIcon name="map-pin" size="xs" />
+    </span>
+    <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none flex items-center">
+      <AppIcon name="chevron-down" size="xs" />
+    </span>
+  </div>
+</div>
+
+<!-- Kategori -->
+<fieldset class="space-y-1.5 pt-3 border-t border-slate-100">
+  <legend class="text-xs font-extrabold text-slate-800 pb-1">Kategori</legend>
+  <div class="space-y-0.5 max-h-60 overflow-y-auto pr-1">
+    <label
+      for={`${idPrefix}-cat-semua`}
+      class={`flex items-center gap-2 min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs cursor-pointer transition ${
+        currentCategory === 'semua'
+          ? 'bg-emerald-50 text-emerald-900 font-bold'
+          : 'text-slate-700 hover:bg-slate-50 font-medium'
+      }`}
+    >
+      <input
+        id={`${idPrefix}-cat-semua`}
+        type="radio"
+        name="kategori"
+        value="semua"
+        checked={currentCategory === 'semua'}
+        data-auto-submit={autoSubmit ? 'true' : undefined}
+        class="accent-emerald-700 w-3.5 h-3.5 shrink-0"
+      />
+      <span>Semua Kategori</span>
+    </label>
+    {PRODUCT_CATEGORIES.map((cat, idx) => {
+      const checked = currentCategory === cat;
+      const inputId = `${idPrefix}-cat-${idx}`;
+      return (
+        <label
+          for={inputId}
+          class={`flex items-center gap-2 min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs cursor-pointer transition ${
+            checked
+              ? 'bg-emerald-50 text-emerald-900 font-bold'
+              : 'text-slate-700 hover:bg-slate-50 font-medium'
+          }`}
+        >
+          <input
+            id={inputId}
+            type="radio"
+            name="kategori"
+            value={cat}
+            checked={checked}
+            data-auto-submit={autoSubmit ? 'true' : undefined}
+            class="accent-emerald-700 w-3.5 h-3.5 shrink-0"
+          />
+          <span class="truncate">{cat}</span>
+        </label>
+      );
+    })}
+  </div>
+</fieldset>
+
+<!-- Rentang Harga -->
+<fieldset class="space-y-2 pt-3 border-t border-slate-100">
+  <legend class="text-xs font-extrabold text-slate-800">Rentang Harga (Rp)</legend>
+  <div class="grid grid-cols-2 gap-2">
+    <div>
+      <label for={`${idPrefix}-min`} class="block text-[11px] font-semibold text-slate-600 mb-1">
+        Minimum
+      </label>
+      <input
+        id={`${idPrefix}-min`}
+        type="number"
+        name="min"
+        min="0"
+        step="1000"
+        inputmode="numeric"
+        value={minPriceRaw}
+        placeholder="0"
+        class="w-full min-h-[40px] px-2.5 py-1.5 bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-700 rounded-lg text-xs text-slate-900 tabular-nums"
+      />
+    </div>
+    <div>
+      <label for={`${idPrefix}-max`} class="block text-[11px] font-semibold text-slate-600 mb-1">
+        Maksimum
+      </label>
+      <input
+        id={`${idPrefix}-max`}
+        type="number"
+        name="max"
+        min="0"
+        step="1000"
+        inputmode="numeric"
+        value={maxPriceRaw}
+        placeholder="500000"
+        class="w-full min-h-[40px] px-2.5 py-1.5 bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-700 rounded-lg text-xs text-slate-900 tabular-nums"
+      />
+    </div>
+  </div>
+  {autoSubmit && (
+    <button
+      type="submit"
+      class="w-full min-h-[38px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs rounded-lg transition cursor-pointer"
+    >
+      Terapkan Harga
+    </button>
+  )}
+</fieldset>
+
+<!-- Ketersediaan Stok -->
+<fieldset class="space-y-1.5 pt-3 border-t border-slate-100">
+  <legend class="text-xs font-extrabold text-slate-800 pb-1">Ketersediaan Stok</legend>
+  <div class="space-y-0.5">
+    {[
+      { value: 'semua', label: 'Semua Stok' },
+      { value: 'ready', label: 'Ready Stock' },
+      { value: 'po', label: 'Pre-Order (PO)' },
+    ].map((opt) => {
+      const checked = currentStock === opt.value;
+      const inputId = `${idPrefix}-stok-${opt.value}`;
+      return (
+        <label
+          for={inputId}
+          class={`flex items-center gap-2 min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs cursor-pointer transition ${
+            checked
+              ? 'bg-emerald-50 text-emerald-900 font-bold'
+              : 'text-slate-700 hover:bg-slate-50 font-medium'
+          }`}
+        >
+          <input
+            id={inputId}
+            type="radio"
+            name="stok"
+            value={opt.value}
+            checked={checked}
+            data-auto-submit={autoSubmit ? 'true' : undefined}
+            class="accent-emerald-700 w-3.5 h-3.5 shrink-0"
+          />
+          <span>{opt.label}</span>
+        </label>
+      );
+    })}
+  </div>
+</fieldset>
+
+<!-- Keaslian Toko -->
+<div class="pt-3 border-t border-slate-100">
+  <label
+    for={`${idPrefix}-verif`}
+    class={`flex items-center gap-2.5 min-h-[40px] px-2.5 py-2 rounded-lg border text-xs cursor-pointer transition ${
+      currentVerified === '1'
+        ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-bold'
+        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-white font-semibold'
+    }`}
+  >
+    <input
+      id={`${idPrefix}-verif`}
+      type="checkbox"
+      name="terverifikasi"
+      value="1"
+      checked={currentVerified === '1'}
+      data-auto-submit={autoSubmit ? 'true' : undefined}
+      class="accent-emerald-700 w-4 h-4 rounded shrink-0"
+    />
+    <AppIcon name="verified" size="xs" class="text-emerald-700 shrink-0" />
+    <span>Toko Terverifikasi</span>
+  </label>
+</div>

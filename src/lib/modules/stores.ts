@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, getTableColumns, ilike, isNull, or, sql, type SQL } from 'drizzle-orm';
 import * as schema from '../schema';
 import { getDb } from '../client';
-import { formatPhoneForWhatsApp, slugify } from '../utils';
+import { escapeIlikePattern, formatPhoneForWhatsApp, slugify, tokenizeSearchQuery } from '../utils';
 import { getOrSetCache, invalidateCache } from '../cache';
 import type { ClaimCandidate, SetupUMKMResult, UMKM, UMKMVerificationRow, Product } from './types';
 import { productSelect, toProduct, lastBumpedFirst, resolveProductStoreLogos } from './products';
@@ -68,13 +68,20 @@ export async function getAllUMKM(options?: {
     conditions.push(eq(schema.zones.slug, options.zoneSlug));
   }
 
-  if (options?.search && options.search.trim() !== '') {
-    const pattern = `%${options.search.trim()}%`;
+  const searchTokens = tokenizeSearchQuery(options?.search);
+  for (const token of searchTokens) {
+    const pattern = `%${escapeIlikePattern(token)}%`;
     conditions.push(
       or(
         ilike(schema.umkm.name, pattern),
         ilike(schema.umkm.address, pattern),
-        ilike(schema.zones.name, pattern)
+        ilike(schema.umkm.ranting, pattern),
+        ilike(schema.zones.name, pattern),
+        sql`EXISTS (
+          SELECT 1 FROM ${schema.products}
+          WHERE ${schema.products.umkm_id} = ${schema.umkm.id}
+          AND (${ilike(schema.products.name, pattern)} OR ${ilike(schema.products.category, pattern)})
+        )`
       )!
     );
   }

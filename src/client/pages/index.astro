@@ -24,32 +24,30 @@ import {
 import { getOptimizedImageUrl } from "../../lib/utils";
 
 const url = new URL(Astro.request.url);
-const currentZone = url.searchParams.get("zona") || "semua";
-const currentCategory = url.searchParams.get("kategori") || "semua";
-const currentStock = url.searchParams.get("stok") || "semua";
-const currentVerified = url.searchParams.get("terverifikasi") || "0";
-const searchQuery = url.searchParams.get("q") || "";
-const currentSort = url.searchParams.get("sort") || "newest";
+const hasSearchRedirectParam =
+  url.searchParams.has("q") ||
+  (url.searchParams.has("zona") && url.searchParams.get("zona") !== "semua") ||
+  (url.searchParams.has("kategori") && url.searchParams.get("kategori") !== "semua") ||
+  (url.searchParams.has("stok") && url.searchParams.get("stok") !== "semua") ||
+  url.searchParams.get("terverifikasi") === "1" ||
+  url.searchParams.has("min") ||
+  url.searchParams.has("max");
+
+if (hasSearchRedirectParam) {
+  const redirectParams = new URLSearchParams(url.searchParams);
+  for (const [key, val] of Array.from(redirectParams.entries())) {
+    if (!val.trim() || val === "semua" || (key === "terverifikasi" && val === "0")) {
+      redirectParams.delete(key);
+    }
+  }
+  const qs = redirectParams.toString();
+  return Astro.redirect(qs ? `/cari?${qs}` : "/cari", 302);
+}
+
 const PAGE_SIZE = 15;
 const requestedPage = Number.parseInt(url.searchParams.get("page") || "1", 10);
 const currentPage =
   Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-
-const filterOptions = {
-  zoneSlug: currentZone,
-  category: currentCategory,
-  search: searchQuery,
-  stockStatus: currentStock,
-  sort: currentSort,
-  verifiedOnly: currentVerified === "1",
-};
-
-const isFiltered =
-  currentZone !== "semua" ||
-  currentCategory !== "semua" ||
-  searchQuery !== "" ||
-  currentStock !== "semua" ||
-  currentVerified === "1";
 
 const sessionUser =
   Astro.locals?.user !== undefined
@@ -71,7 +69,7 @@ let popularTags: Awaited<ReturnType<typeof getPopularTags>>;
 
 if (currentPage === 1) {
   safePage = 1;
-  showDiscoverySections = !isFiltered;
+  showDiscoverySections = true;
   [
     zones,
     totalProducts,
@@ -84,16 +82,15 @@ if (currentPage === 1) {
     popularTags,
   ] = await Promise.all([
     getAllZones(),
-    getProductsCount(filterOptions),
+    getProductsCount(),
     getProducts({
-      ...filterOptions,
       limit: PAGE_SIZE,
       offset: 0,
     }),
-    showDiscoverySections ? getMostFavoritedProducts(4) : Promise.resolve([]),
-    showDiscoverySections ? getFeaturedStores(4) : Promise.resolve([]),
-    showDiscoverySections ? getStoresCount() : Promise.resolve(0),
-    showDiscoverySections ? getRecentArticles(3) : Promise.resolve([]),
+    getMostFavoritedProducts(4),
+    getFeaturedStores(4),
+    getStoresCount(),
+    getRecentArticles(3),
     sessionUser ? getUserFavoriteIds(sessionUser.id) : Promise.resolve([]),
     getPopularTags(7),
   ]);
@@ -101,12 +98,12 @@ if (currentPage === 1) {
 } else {
   [zones, totalProducts] = await Promise.all([
     getAllZones(),
-    getProductsCount(filterOptions),
+    getProductsCount(),
   ]);
   totalPages = Math.max(1, Math.ceil(totalProducts / PAGE_SIZE));
   safePage = Math.min(currentPage, totalPages);
   const offset = (safePage - 1) * PAGE_SIZE;
-  showDiscoverySections = !isFiltered && safePage === 1;
+  showDiscoverySections = safePage === 1;
 
   [
     products,
@@ -118,7 +115,6 @@ if (currentPage === 1) {
     popularTags,
   ] = await Promise.all([
     getProducts({
-      ...filterOptions,
       limit: PAGE_SIZE,
       offset,
     }),
@@ -134,32 +130,14 @@ if (currentPage === 1) {
 const spotlightProducts = showDiscoverySections ? products.slice(0, 4) : [];
 const ssrFavCount = sessionUser ? userFavIds.length : null;
 
-function buildFilterUrl(updates: Record<string, string | null>) {
-  const params = new URLSearchParams(url.searchParams);
-  if (!("page" in updates)) {
-    params.delete("page");
-  }
-  for (const [key, val] of Object.entries(updates)) {
-    if (
-      val === null ||
-      val === "semua" ||
-      val === "" ||
-      val === "0" ||
-      (key === "page" && val === "1")
-    ) {
-      params.delete(key);
-    } else {
-      params.set(key, val);
-    }
-  }
-  const str = params.toString();
-  return str ? `/?${str}#katalog-terbaru` : `/#katalog-terbaru`;
+function buildPageUrl(pageNum: number) {
+  return pageNum <= 1 ? "/#katalog-terbaru" : `/?page=${pageNum}#katalog-terbaru`;
 }
 ---
 
 <Layout
   title="Mamasar | Direktori Iklan UMKM Sumenep"
-  noindex={isFiltered || safePage > 1}
+  noindex={safePage > 1}
   canonicalUrl={`${Astro.url.origin}/`}
   fullWidth={true}
   initialFavIds={sessionUser ? userFavIds : undefined}
@@ -178,7 +156,8 @@ function buildFilterUrl(updates: Record<string, string | null>) {
 
       <form
         method="GET"
-        action="/"
+        action="/cari"
+        id="home-search-form"
         class="max-w-3xl mx-auto bg-white border border-slate-300 rounded-2xl p-1.5 sm:p-2 shadow-sm flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2"
       >
         <div class="order-2 basis-full sm:basis-auto sm:order-1 sm:w-56 relative border-t sm:border-t-0 sm:border-r border-slate-200 pt-1 sm:pt-0 shrink-0">
@@ -193,7 +172,6 @@ function buildFilterUrl(updates: Record<string, string | null>) {
             {zones.map((z) => (
               <option
                 value={z.slug}
-                selected={currentZone === z.slug}
                 class="bg-white text-slate-900"
               >
                 {z.name}
@@ -213,20 +191,10 @@ function buildFilterUrl(updates: Record<string, string | null>) {
             type="text"
             id="hero-q"
             name="q"
-            value={searchQuery}
             aria-label="Kata kunci produk/layanan jasa"
             placeholder="Cari rengginang, batik, petis..."
             class="w-full min-h-[44px] py-2 sm:py-2.5 px-2.5 sm:px-3 text-xs sm:text-sm text-slate-900 placeholder-slate-500 bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/20 rounded-lg"
           />
-          {searchQuery && (
-            <a
-              href={buildFilterUrl({ q: null })}
-              aria-label="Hapus kata kunci"
-              class="absolute right-1 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] text-slate-500 hover:text-slate-900 font-bold text-xs flex items-center justify-center"
-            >
-              <AppIcon name="close" size="xs" />
-            </a>
-          )}
         </div>
 
         <button
@@ -249,7 +217,7 @@ function buildFilterUrl(updates: Record<string, string | null>) {
         <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto whitespace-nowrap no-scrollbar py-1 scroll-smooth snap-x w-full">
           {popularTags.map((tag) => (
             <a
-              href={`/?q=${encodeURIComponent(tag)}`}
+              href={`/cari?q=${encodeURIComponent(tag)}`}
               class="shrink-0 snap-start bg-white hover:bg-emerald-50 border border-slate-200 text-slate-700 hover:text-emerald-800 px-3 py-1 rounded-full transition shadow-2xs whitespace-nowrap active:scale-95 text-xs"
             >
               {tag}
@@ -261,40 +229,32 @@ function buildFilterUrl(updates: Record<string, string | null>) {
       <div class="pt-2 sm:pt-4 max-w-5xl mx-auto">
         <div class="-mx-3 px-3 sm:mx-0 sm:px-0 flex items-start sm:items-center justify-start sm:justify-center gap-3 sm:gap-6 overflow-x-auto pb-2 no-scrollbar scroll-pl-3 scroll-pr-6 snap-x snap-mandatory [mask-image:linear-gradient(to_right,black_88%,transparent_100%)] sm:[mask-image:none]">
           {(() => {
-            const isSemua = currentCategory === "semua";
             const theme = CATEGORY_THEMES["Semua"];
             return (
               <a
-                href={`/?kategori=semua${currentZone !== "semua" ? `&zona=${currentZone}` : ""}`}
+                href="/cari"
                 class="group relative flex flex-col items-center gap-2 shrink-0 text-center w-[76px] sm:w-[96px] snap-start py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 rounded-xl"
               >
                 <div class="relative flex items-center justify-center transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-translate-y-1 group-active:scale-95">
                   <AppIcon
                     name="shopping-bag"
                     size="category"
-                    class={`transition-all duration-200 ${
-                      isSemua
-                        ? `${theme.activeColor} drop-shadow-xs scale-105`
-                        : `${theme.color} opacity-85 group-hover:opacity-100`
-                    }`}
+                    class={`transition-all duration-200 ${theme.activeColor} drop-shadow-xs scale-105`}
                   />
                 </div>
                 <span
-                  class={`text-[11px] sm:text-xs leading-tight line-clamp-2 transition-colors ${isSemua ? `${theme.labelActive} font-bold` : "text-slate-600 group-hover:text-slate-900 font-medium"}`}
+                  class={`text-[11px] sm:text-xs leading-tight line-clamp-2 transition-colors ${theme.labelActive} font-bold`}
                 >
                   Semua
                 </span>
-                {isSemua && (
-                  <span
-                    class={`w-6 h-0.5 ${theme.activeIndicator} rounded-full -mt-0.5`}
-                  />
-                )}
+                <span
+                  class={`w-6 h-0.5 ${theme.activeIndicator} rounded-full -mt-0.5`}
+                />
               </a>
             );
           })()}
 
           {PRODUCT_CATEGORIES.map((cat) => {
-            const isActive = currentCategory === cat;
             const icon = CATEGORY_ICONS[cat] || "package";
             const theme = CATEGORY_THEMES[cat] || {
               color: "text-emerald-600",
@@ -304,30 +264,21 @@ function buildFilterUrl(updates: Record<string, string | null>) {
             };
             return (
               <a
-                href={`/?kategori=${encodeURIComponent(cat)}${currentZone !== "semua" ? `&zona=${currentZone}` : ""}`}
+                href={`/cari?kategori=${encodeURIComponent(cat)}`}
                 class="group relative flex flex-col items-center gap-2 shrink-0 text-center w-[76px] sm:w-[96px] snap-start py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 rounded-xl"
               >
                 <div class="relative flex items-center justify-center transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-translate-y-1 group-active:scale-95">
                   <AppIcon
                     name={icon}
                     size="category"
-                    class={`transition-all duration-200 ${
-                      isActive
-                        ? `${theme.activeColor} drop-shadow-xs scale-105`
-                        : `${theme.color} opacity-85 group-hover:opacity-100`
-                    }`}
+                    class={`transition-all duration-200 ${theme.color} opacity-85 group-hover:opacity-100`}
                   />
                 </div>
                 <span
-                  class={`text-[11px] sm:text-xs leading-tight line-clamp-2 transition-colors ${isActive ? `${theme.labelActive} font-bold` : "text-slate-600 group-hover:text-slate-900 font-medium"}`}
+                  class="text-[11px] sm:text-xs leading-tight line-clamp-2 transition-colors text-slate-600 group-hover:text-slate-900 font-medium"
                 >
                   {cat}
                 </span>
-                {isActive && (
-                  <span
-                    class={`w-6 h-0.5 ${theme.activeIndicator} rounded-full -mt-0.5`}
-                  />
-                )}
               </a>
             );
           })}
@@ -567,215 +518,22 @@ function buildFilterUrl(updates: Record<string, string | null>) {
               class="text-emerald-700 shrink-0"
             />
             <h2 class="text-base sm:text-xl font-black text-slate-900 tracking-tight truncate">
-              {isFiltered ? "Hasil Pencarian" : "Produk/Layanan Jasa Terbaru"}
+              Produk/Layanan Jasa Terbaru
             </h2>
             <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 tabular-nums shrink-0">
               {totalProducts}
             </span>
           </div>
-          {isFiltered && (
-            <p class="hidden sm:block text-xs text-slate-600 mt-0.5">
-              Menampilkan <strong>{products.length}</strong> dari{" "}
-              <strong>{totalProducts}</strong> produk/layanan jasa aktif (Halaman {safePage} /{" "}
-              {totalPages})
-            </p>
-          )}
         </div>
 
-        {isFiltered && (
-          <a
-            href="/"
-            class="shrink-0 min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 transition shadow-2xs"
-            title="Reset semua filter"
-          >
-            <AppIcon name="x" size="xs" />
-            <span>Reset Filter</span>
-          </a>
-        )}
+        <a
+          href="/cari"
+          class="shrink-0 min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition shadow-2xs"
+        >
+          <AppIcon name="sliders" size="xs" />
+          <span>Filter Lengkap</span>
+        </a>
       </div>
-
-      <!-- Quick Filter & Sort Pills Strip -->
-      {isFiltered && (
-        <div class="-mx-3 px-3 sm:mx-0 sm:px-0 flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 text-xs scroll-pl-3 scroll-pr-6">
-          {/* Sort Pill Dropdown */}
-          <form method="GET" action="/#katalog-terbaru" class="shrink-0">
-            <input type="hidden" name="zona" value={currentZone} />
-            <input type="hidden" name="kategori" value={currentCategory} />
-            <input type="hidden" name="stok" value={currentStock} />
-            <input type="hidden" name="terverifikasi" value={currentVerified} />
-            <input type="hidden" name="q" value={searchQuery} />
-            <div class="relative inline-flex items-center">
-              <select
-                id="sort-select"
-                name="sort"
-                aria-label="Urutkan produk/layanan jasa"
-                onchange="this.form.submit()"
-                class="appearance-none min-h-[38px] pl-3.5 pr-8 py-1.5 bg-white border border-slate-300 hover:border-slate-400 text-slate-800 rounded-full text-xs font-semibold cursor-pointer shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              >
-                <option value="newest" selected={currentSort === "newest"}>
-                  Terbaru
-                </option>
-                <option value="price_asc" selected={currentSort === "price_asc"}>
-                  Harga Termurah
-                </option>
-                <option
-                  value="price_desc"
-                  selected={currentSort === "price_desc"}
-                >
-                  Harga Termahal
-                </option>
-              </select>
-              <div class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500">
-                <AppIcon name="chevron-down" size="xs" />
-              </div>
-            </div>
-          </form>
-
-          <span
-            class="h-4 w-px bg-slate-200 shrink-0 mx-0.5"
-            aria-hidden="true"
-          ></span>
-
-          <a
-            href={buildFilterUrl({ stok: "semua" })}
-            class={`min-h-[38px] inline-flex items-center px-3.5 py-1.5 rounded-full font-semibold transition shrink-0 border text-xs ${
-              currentStock === "semua"
-                ? "bg-slate-900 text-white border-slate-900 shadow-2xs"
-                : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"
-            }`}
-          >
-            Semua Stok
-          </a>
-          <a
-            href={buildFilterUrl({ stok: "ready" })}
-            class={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-semibold transition shrink-0 border text-xs ${
-              currentStock === "ready"
-                ? "bg-emerald-700 text-white border-emerald-700 shadow-2xs"
-                : "bg-white text-emerald-800 border-emerald-200 hover:bg-emerald-50"
-            }`}
-          >
-            <span
-              class={`w-1.5 h-1.5 rounded-full ${currentStock === "ready" ? "bg-white" : "bg-emerald-600"}`}
-            ></span>
-            <span>Ready Stock</span>
-          </a>
-          <a
-            href={buildFilterUrl({ stok: "po" })}
-            class={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-semibold transition shrink-0 border text-xs ${
-              currentStock === "po"
-                ? "bg-amber-400 text-slate-950 border-amber-400 shadow-2xs font-bold"
-                : "bg-white text-amber-900 border-amber-300 hover:bg-amber-50"
-            }`}
-          >
-            <span
-              class={`w-1.5 h-1.5 rounded-full ${currentStock === "po" ? "bg-slate-900" : "bg-amber-600"}`}
-            ></span>
-            <span>Pre-Order (PO)</span>
-          </a>
-          <a
-            href={buildFilterUrl({
-              terverifikasi: currentVerified === "1" ? "0" : "1",
-            })}
-            class={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-semibold transition shrink-0 border text-xs ${
-              currentVerified === "1"
-                ? "bg-emerald-700 text-white border-emerald-700 shadow-2xs"
-                : "bg-white text-emerald-800 border-emerald-300 hover:bg-emerald-50"
-            }`}
-          >
-            <AppIcon name="verified" size="xs" />
-            <span>Toko Terverifikasi</span>
-          </a>
-          <span class="w-3 shrink-0 sm:hidden" aria-hidden="true"></span>
-        </div>
-      )}
-
-      {isFiltered && (
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs pt-0.5">
-          <span class="text-slate-500 font-semibold text-2xs uppercase tracking-wider shrink-0">
-            Filter:
-          </span>
-          {currentZone !== "semua" && (
-            <a
-              href={buildFilterUrl({ zona: "semua" })}
-              class="inline-flex items-center gap-1 bg-white border border-slate-300 text-slate-700 hover:border-rose-300 hover:text-rose-700 px-2.5 py-1 rounded-full font-medium shadow-2xs group transition"
-              title="Hapus filter wilayah"
-            >
-              <span>
-                Wilayah:{" "}
-                {zones.find((z) => z.slug === currentZone)?.name || currentZone}
-              </span>
-              <AppIcon
-                name="x"
-                size="xs"
-                class="text-slate-400 group-hover:text-rose-600"
-              />
-            </a>
-          )}
-          {currentCategory !== "semua" && (
-            <a
-              href={buildFilterUrl({ kategori: "semua" })}
-              class="inline-flex items-center gap-1 bg-white border border-slate-300 text-slate-700 hover:border-rose-300 hover:text-rose-700 px-2.5 py-1 rounded-full font-medium shadow-2xs group transition"
-              title="Hapus filter kategori"
-            >
-              <span>Kategori: {currentCategory}</span>
-              <AppIcon
-                name="x"
-                size="xs"
-                class="text-slate-400 group-hover:text-rose-600"
-              />
-            </a>
-          )}
-          {searchQuery && (
-            <a
-              href={buildFilterUrl({ q: "" })}
-              class="inline-flex items-center gap-1 bg-white border border-slate-300 text-slate-700 hover:border-rose-300 hover:text-rose-700 px-2.5 py-1 rounded-full font-medium shadow-2xs group transition"
-              title="Hapus kata kunci pencarian"
-            >
-              <span>Cari: "{searchQuery}"</span>
-              <AppIcon
-                name="x"
-                size="xs"
-                class="text-slate-400 group-hover:text-rose-600"
-              />
-            </a>
-          )}
-          {currentStock !== "semua" && (
-            <a
-              href={buildFilterUrl({ stok: "semua" })}
-              class="inline-flex items-center gap-1 bg-white border border-slate-300 text-slate-700 hover:border-rose-300 hover:text-rose-700 px-2.5 py-1 rounded-full font-medium shadow-2xs group transition"
-              title="Hapus filter stok"
-            >
-              <span>
-                Stok:{" "}
-                {currentStock === "ready"
-                  ? "Ready Stock"
-                  : currentStock === "po"
-                    ? "Pre-Order"
-                    : "Habis"}
-              </span>
-              <AppIcon
-                name="x"
-                size="xs"
-                class="text-slate-400 group-hover:text-rose-600"
-              />
-            </a>
-          )}
-          {currentVerified === "1" && (
-            <a
-              href={buildFilterUrl({ terverifikasi: "0" })}
-              class="inline-flex items-center gap-1 bg-white border border-slate-300 text-slate-700 hover:border-rose-300 hover:text-rose-700 px-2.5 py-1 rounded-full font-medium shadow-2xs group transition"
-              title="Hapus filter toko terverifikasi"
-            >
-              <span>Hanya Terverifikasi</span>
-              <AppIcon
-                name="x"
-                size="xs"
-                class="text-slate-400 group-hover:text-rose-600"
-              />
-            </a>
-          )}
-        </div>
-      )}
 
       {products.length > 0 ? (
         <div class="space-y-6">
@@ -796,10 +554,10 @@ function buildFilterUrl(updates: Record<string, string | null>) {
             <div id="load-more-container" class="flex flex-col items-center justify-center pt-3 sm:pt-5">
               <a
                 id="btn-load-more"
-                href={buildFilterUrl({ page: String(safePage + 1) })}
+                href={buildPageUrl(safePage + 1)}
                 data-current-page={safePage}
                 data-total-pages={totalPages}
-                data-base-url={buildFilterUrl({ page: '__PAGE__' })}
+                data-base-url="/?page=__PAGE__#katalog-terbaru"
                 class="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-300 hover:border-slate-400 text-slate-800 rounded-xl text-xs sm:text-sm font-bold transition shadow-2xs hover:shadow-xs cursor-pointer group"
               >
                 <AppIcon
@@ -822,11 +580,11 @@ function buildFilterUrl(updates: Record<string, string | null>) {
         </div>
       ) : (
         <EmptyState
-          icon="search"
-          title="Tidak Ada Produk/Layanan Jasa yang Cocok"
-          description="Coba pilih wilayah MWC lainnya atau ubah kata kunci pencarian Anda."
-          actionHref="/"
-          actionLabel="Lihat Semua Produk/Layanan Jasa"
+          icon="box"
+          title="Belum Ada Produk/Layanan Jasa Aktif"
+          description="Katalog produk UMKM warga NU belum tersedia saat ini."
+          actionHref="/pasang-iklan"
+          actionLabel="Pasang Iklan Pertama"
         />
       )}
     </section>
@@ -882,16 +640,20 @@ function buildFilterUrl(updates: Record<string, string | null>) {
   </button>
 
   <script>
-    // Reveal popular tags when mobile user focuses the search field
-    const heroQInput = document.getElementById(
-      "hero-q",
-    ) as HTMLInputElement | null;
-    const heroPopularTags = document.getElementById("hero-popular-tags");
-    heroQInput?.addEventListener("focus", () => {
-      if (heroPopularTags) {
-        heroPopularTags.classList.remove("hidden");
-        heroPopularTags.classList.add("flex");
-      }
+    // Strip default/empty query parameters before navigating to /cari
+    const homeSearchForm = document.getElementById(
+      "home-search-form",
+    ) as HTMLFormElement | null;
+    homeSearchForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const formData = new FormData(homeSearchForm);
+      const params = new URLSearchParams();
+      const q = String(formData.get("q") || "").trim();
+      const zona = String(formData.get("zona") || "").trim();
+      if (q) params.set("q", q);
+      if (zona && zona !== "semua") params.set("zona", zona);
+      const qs = params.toString();
+      window.location.href = qs ? `/cari?${qs}` : "/cari";
     });
 
     // Load More functionality for main catalog

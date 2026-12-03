@@ -1,0 +1,740 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import AppIcon from '../components/common/AppIcon.astro';
+import SearchFilterFields from '../components/search/SearchFilterFields.astro';
+import {
+  getAllZones,
+  getProducts,
+  getProductsCount,
+  getUserFavoriteIds,
+  getPopularTags,
+} from '../../lib/db';
+import { resolveUser } from '../../lib/neon-auth';
+import { PRODUCT_CATEGORIES } from '../../lib/constants';
+import { formatRupiah } from '../../lib/utils';
+
+const url = new URL(Astro.request.url);
+const searchQuery = (url.searchParams.get('q') || '').trim();
+const currentZone = url.searchParams.get('zona') || 'semua';
+const rawCategory = url.searchParams.get('kategori') || 'semua';
+const currentCategory =
+  rawCategory === 'semua' || PRODUCT_CATEGORIES.includes(rawCategory as (typeof PRODUCT_CATEGORIES)[number])
+    ? rawCategory
+    : 'semua';
+
+const rawStock = url.searchParams.get('stok') || 'semua';
+const currentStock = rawStock === 'ready' || rawStock === 'po' ? rawStock : 'semua';
+const currentVerified = url.searchParams.get('terverifikasi') === '1' ? '1' : '0';
+
+const rawMin = (url.searchParams.get('min') || '').trim();
+const rawMax = (url.searchParams.get('max') || '').trim();
+const parsedMin = rawMin !== '' ? Number.parseInt(rawMin, 10) : NaN;
+const parsedMax = rawMax !== '' ? Number.parseInt(rawMax, 10) : NaN;
+let minPrice = Number.isFinite(parsedMin) && parsedMin > 0 ? parsedMin : undefined;
+let maxPrice = Number.isFinite(parsedMax) && parsedMax > 0 ? parsedMax : undefined;
+if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
+  [minPrice, maxPrice] = [maxPrice, minPrice];
+}
+
+const allowedSorts = ['relevance', 'newest', 'price_asc', 'price_desc'] as const;
+const defaultSort = searchQuery ? 'relevance' : 'newest';
+const requestedSort = url.searchParams.get('sort') || defaultSort;
+const currentSort = allowedSorts.includes(requestedSort as (typeof allowedSorts)[number])
+  ? requestedSort === 'relevance' && !searchQuery
+    ? 'newest'
+    : requestedSort
+  : defaultSort;
+
+const PAGE_SIZE = 16;
+const requestedPage = Number.parseInt(url.searchParams.get('page') || '1', 10);
+const currentPage = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+
+const filterOptions = {
+  zoneSlug: currentZone,
+  category: currentCategory,
+  search: searchQuery,
+  minPrice,
+  maxPrice,
+  stockStatus: currentStock,
+  sort: currentSort,
+  verifiedOnly: currentVerified === '1',
+};
+
+const isFiltered =
+  searchQuery !== '' ||
+  currentZone !== 'semua' ||
+  currentCategory !== 'semua' ||
+  currentStock !== 'semua' ||
+  currentVerified === '1' ||
+  minPrice !== undefined ||
+  maxPrice !== undefined;
+
+const activeSidebarFilterCount = [
+  currentZone !== 'semua',
+  currentCategory !== 'semua',
+  currentStock !== 'semua',
+  currentVerified === '1',
+  minPrice !== undefined || maxPrice !== undefined,
+].filter(Boolean).length;
+
+const sessionUser =
+  Astro.locals?.user !== undefined ? Astro.locals.user : await resolveUser(Astro.request);
+
+const [zones, totalProducts, userFavIds, popularTags] = await Promise.all([
+  getAllZones(),
+  getProductsCount(filterOptions),
+  sessionUser ? getUserFavoriteIds(sessionUser.id) : Promise.resolve([]),
+  getPopularTags(6),
+]);
+
+const totalPages = Math.max(1, Math.ceil(totalProducts / PAGE_SIZE));
+const safePage = Math.min(currentPage, totalPages);
+const offset = (safePage - 1) * PAGE_SIZE;
+
+const products = await getProducts({
+  ...filterOptions,
+  limit: PAGE_SIZE,
+  offset,
+});
+
+function buildSearchUrl(updates: Record<string, string | null>) {
+  const params = new URLSearchParams(url.searchParams);
+  if (!('page' in updates)) {
+    params.delete('page');
+  }
+
+  for (const [key, val] of Object.entries(updates)) {
+    if (
+      val === null ||
+      val === '' ||
+      val === 'semua' ||
+      (key === 'terverifikasi' && val === '0') ||
+      (key === 'page' && val === '1')
+    ) {
+      params.delete(key);
+    } else {
+      params.set(key, val);
+    }
+  }
+
+  const nextQuery = (params.get('q') || '').trim();
+  const nextSort = params.get('sort');
+  if (!nextQuery && nextSort === 'relevance') {
+    params.delete('sort');
+  }
+  if (nextQuery && nextSort === 'relevance') {
+    params.delete('sort');
+  }
+  if (!nextQuery && nextSort === 'newest') {
+    params.delete('sort');
+  }
+
+  const str = params.toString();
+  return str ? `/cari?${str}` : '/cari';
+}
+
+const activeZoneName = zones.find((z) => z.slug === currentZone)?.name || currentZone;
+const minPriceRaw = minPrice !== undefined ? String(minPrice) : '';
+const maxPriceRaw = maxPrice !== undefined ? String(maxPrice) : '';
+const hasSecondaryFilters =
+  currentCategory !== 'semua' ||
+  currentStock !== 'semua' ||
+  currentVerified === '1' ||
+  minPrice !== undefined ||
+  maxPrice !== undefined;
+
+const pageTitle = searchQuery
+  ? `Cari "${searchQuery}" | Katalog UMKM Mamasar Sumenep`
+  : currentCategory !== 'semua'
+    ? `Cari Kategori ${currentCategory} | Mamasar Sumenep`
+    : 'Pencarian Katalog UMKM | Mamasar Sumenep';
+---
+
+<Layout
+  title={pageTitle}
+  description="Cari produk dan layanan jasa UMKM warga NU se-Kabupaten Sumenep berdasarkan kata kunci, wilayah MWC, kategori, rentang harga, dan status stok."
+  noindex={true}
+  canonicalUrl={`${Astro.url.origin}/cari`}
+  fullWidth={true}
+  initialFavIds={sessionUser ? userFavIds : undefined}
+>
+  <div class="pb-12">
+    <!-- Dedicated Compact Search Header -->
+    <section class="bg-white border-b border-slate-200 py-4 sm:py-6">
+      <div class="max-w-site mx-auto px-3 sm:px-6 lg:px-8 space-y-3 sm:space-y-4">
+        <nav aria-label="Breadcrumb" class="hidden sm:flex items-center gap-1.5 text-xs text-slate-600">
+          <a href="/" class="hover:text-emerald-700 font-medium transition">Beranda</a>
+          <AppIcon name="chevron-right" size="xs" class="text-slate-400" />
+          <span class="text-slate-900 font-bold">Pencarian Katalog</span>
+        </nav>
+
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-6">
+          <div class="min-w-0 space-y-0.5">
+            <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight truncate">
+              {searchQuery
+                ? `Hasil Pencarian "${searchQuery}"`
+                : currentCategory !== 'semua'
+                  ? `Kategori: ${currentCategory}`
+                  : currentZone !== 'semua'
+                    ? `Wilayah ${activeZoneName}`
+                    : 'Pencarian Produk & Jasa'}
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Ditemukan <strong class="text-slate-900 tabular-nums">{totalProducts}</strong> produk/layanan jasa aktif
+              {currentZone !== 'semua' && <span> di {activeZoneName}</span>}
+            </p>
+          </div>
+
+          <form
+            method="GET"
+            action="/cari"
+            data-clean-search-form
+            class="w-full lg:max-w-md flex items-center gap-2"
+          >
+            {currentZone !== 'semua' && <input type="hidden" name="zona" value={currentZone} />}
+            {currentCategory !== 'semua' && <input type="hidden" name="kategori" value={currentCategory} />}
+            {currentStock !== 'semua' && <input type="hidden" name="stok" value={currentStock} />}
+            {currentVerified === '1' && <input type="hidden" name="terverifikasi" value="1" />}
+            {minPrice !== undefined && <input type="hidden" name="min" value={String(minPrice)} />}
+            {maxPrice !== undefined && <input type="hidden" name="max" value={String(maxPrice)} />}
+            {currentSort !== defaultSort && <input type="hidden" name="sort" value={currentSort} />}
+
+            <div class="relative flex-1 min-w-0">
+              <label for="cari-q" class="sr-only">Kata kunci produk, toko, atau wilayah</label>
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none flex items-center">
+                <AppIcon name="search" size="xs" />
+              </span>
+              <input
+                id="cari-q"
+                type="text"
+                name="q"
+                value={searchQuery}
+                placeholder="Cari produk, toko, kecamatan, kategori..."
+                class="w-full min-h-[44px] pl-9 pr-11 py-2 bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-700 rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-500 transition"
+              />
+              {searchQuery && (
+                <a
+                  href={buildSearchUrl({ q: null })}
+                  aria-label="Hapus kata kunci pencarian"
+                  title="Hapus kata kunci"
+                  class="absolute right-0.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-900 rounded-lg transition"
+                >
+                  <AppIcon name="close" size="xs" />
+                </a>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              class="min-h-[44px] px-4 sm:px-5 bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white font-bold text-xs sm:text-sm rounded-xl shrink-0 transition cursor-pointer"
+            >
+              Cari
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-Column Search Workspace -->
+    <div class="max-w-site mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
+      <div class="flex flex-col lg:flex-row gap-6 items-start">
+        <!-- Desktop Left Sidebar Filters -->
+        <aside class="hidden lg:block w-64 shrink-0 sticky top-20">
+          <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-4 shadow-2xs">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <div class="flex items-center gap-2 text-sm font-black text-slate-900">
+                <AppIcon name="sliders" size="xs" class="text-emerald-700" />
+                <span>Filter</span>
+              </div>
+              {isFiltered && (
+                <a
+                  href="/cari"
+                  class="text-xs font-bold text-rose-700 hover:underline"
+                >
+                  Reset
+                </a>
+              )}
+            </div>
+
+            <form method="GET" action="/cari" data-clean-search-form class="space-y-4">
+              <SearchFilterFields
+                idPrefix="desktop"
+                zones={zones}
+                currentZone={currentZone}
+                currentCategory={currentCategory}
+                currentStock={currentStock}
+                currentVerified={currentVerified}
+                minPriceRaw={minPriceRaw}
+                maxPriceRaw={maxPriceRaw}
+                searchQuery={searchQuery}
+                currentSort={currentSort}
+                autoSubmit={true}
+              />
+            </form>
+          </div>
+        </aside>
+
+        <!-- Main Results Column -->
+        <div class="flex-1 min-w-0 w-full space-y-4">
+          <!-- Mobile Filter Trigger + Sort Toolbar -->
+          <div class="space-y-2.5 pb-3 border-b border-slate-200">
+            <div class="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                id="open-filter-drawer"
+                class="lg:hidden min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 rounded-xl text-xs font-bold shrink-0 cursor-pointer transition"
+              >
+                <AppIcon name="sliders" size="xs" class="text-emerald-700" />
+                <span>Filter</span>
+                {activeSidebarFilterCount > 0 && (
+                  <span class="min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-700 text-white text-[11px] font-extrabold inline-flex items-center justify-center tabular-nums">
+                    {activeSidebarFilterCount}
+                  </span>
+                )}
+              </button>
+
+              <p class="hidden lg:block text-xs text-slate-600">
+                Menampilkan <strong>{products.length}</strong> dari <strong>{totalProducts}</strong> hasil
+                {totalPages > 1 && <span> (Halaman {safePage} / {totalPages})</span>}
+              </p>
+
+              <!-- Sort Select -->
+              <form method="GET" action="/cari" data-clean-search-form class="shrink-0 ml-auto">
+                {searchQuery && <input type="hidden" name="q" value={searchQuery} />}
+                {currentZone !== 'semua' && <input type="hidden" name="zona" value={currentZone} />}
+                {currentCategory !== 'semua' && <input type="hidden" name="kategori" value={currentCategory} />}
+                {currentStock !== 'semua' && <input type="hidden" name="stok" value={currentStock} />}
+                {currentVerified === '1' && <input type="hidden" name="terverifikasi" value="1" />}
+                {minPrice !== undefined && <input type="hidden" name="min" value={String(minPrice)} />}
+                {maxPrice !== undefined && <input type="hidden" name="max" value={String(maxPrice)} />}
+
+                <div class="relative inline-flex items-center">
+                  <label for="cari-sort" class="sr-only">Urutkan hasil pencarian</label>
+                  <select
+                    id="cari-sort"
+                    name="sort"
+                    data-auto-submit="true"
+                    class="appearance-none h-[44px] pl-3.5 pr-8 py-2 bg-white border border-slate-300 hover:border-slate-400 text-slate-800 rounded-xl text-xs font-bold cursor-pointer transition"
+                  >
+                    {searchQuery && (
+                      <option value="relevance" selected={currentSort === 'relevance'}>
+                        Paling Relevan
+                      </option>
+                    )}
+                    <option value="newest" selected={currentSort === 'newest'}>
+                      Terbaru
+                    </option>
+                    <option value="price_asc" selected={currentSort === 'price_asc'}>
+                      Harga Termurah
+                    </option>
+                    <option value="price_desc" selected={currentSort === 'price_desc'}>
+                      Harga Termahal
+                    </option>
+                  </select>
+                  <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500">
+                    <AppIcon name="chevron-down" size="xs" />
+                  </span>
+                </div>
+              </form>
+            </div>
+
+            <!-- Mobile Quick Filter Pills -->
+            <div class="lg:hidden flex items-center gap-2 overflow-x-auto no-scrollbar">
+              <a
+                href={buildSearchUrl({ stok: currentStock === 'ready' ? 'semua' : 'ready' })}
+                class={`min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-xl text-xs font-semibold border shrink-0 transition ${
+                  currentStock === 'ready'
+                    ? 'bg-emerald-700 text-white border-emerald-700'
+                    : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
+                }`}
+              >
+                Ready Stock
+              </a>
+
+              <a
+                href={buildSearchUrl({ stok: currentStock === 'po' ? 'semua' : 'po' })}
+                class={`min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-xl text-xs font-semibold border shrink-0 transition ${
+                  currentStock === 'po'
+                    ? 'bg-amber-400 text-slate-950 border-amber-400 font-bold'
+                    : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
+                }`}
+              >
+                Pre-Order (PO)
+              </a>
+
+              <a
+                href={buildSearchUrl({ terverifikasi: currentVerified === '1' ? '0' : '1' })}
+                class={`min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border shrink-0 transition ${
+                  currentVerified === '1'
+                    ? 'bg-emerald-700 text-white border-emerald-700'
+                    : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
+                }`}
+              >
+                <AppIcon name="verified" size="xs" />
+                <span>Terverifikasi</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Active Filter Chips -->
+          {isFiltered && (
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
+              <span class="text-slate-500 font-bold uppercase tracking-wider text-[11px] shrink-0">
+                Aktif:
+              </span>
+              {searchQuery && (
+                <a
+                  href={buildSearchUrl({ q: null })}
+                  class="min-h-[36px] inline-flex items-center gap-1.5 bg-white border border-slate-300 hover:border-rose-300 text-slate-800 hover:text-rose-700 px-3 py-1 rounded-full font-semibold transition"
+                  title="Hapus kata kunci"
+                >
+                  <span>Kata kunci: "{searchQuery}"</span>
+                  <AppIcon name="x" size="xs" />
+                </a>
+              )}
+              {currentZone !== 'semua' && (
+                <a
+                  href={buildSearchUrl({ zona: 'semua' })}
+                  class="min-h-[36px] inline-flex items-center gap-1.5 bg-white border border-slate-300 hover:border-rose-300 text-slate-800 hover:text-rose-700 px-3 py-1 rounded-full font-semibold transition"
+                  title="Hapus filter wilayah"
+                >
+                  <span>Wilayah: {activeZoneName}</span>
+                  <AppIcon name="x" size="xs" />
+                </a>
+              )}
+              {currentCategory !== 'semua' && (
+                <a
+                  href={buildSearchUrl({ kategori: 'semua' })}
+                  class="min-h-[36px] inline-flex items-center gap-1.5 bg-white border border-slate-300 hover:border-rose-300 text-slate-800 hover:text-rose-700 px-3 py-1 rounded-full font-semibold transition"
+                  title="Hapus filter kategori"
+                >
+                  <span>Kategori: {currentCategory}</span>
+                  <AppIcon name="x" size="xs" />
+                </a>
+              )}
+              {(minPrice !== undefined || maxPrice !== undefined) && (
+                <a
+                  href={buildSearchUrl({ min: null, max: null })}
+                  class="min-h-[36px] inline-flex items-center gap-1.5 bg-white border border-slate-300 hover:border-rose-300 text-slate-800 hover:text-rose-700 px-3 py-1 rounded-full font-semibold transition"
+                  title="Hapus rentang harga"
+                >
+                  <span>
+                    Harga:{' '}
+                    {minPrice !== undefined ? formatRupiah(minPrice) : 'Rp0'} -{' '}
+                    {maxPrice !== undefined ? formatRupiah(maxPrice) : 'Tak terbatas'}
+                  </span>
+                  <AppIcon name="x" size="xs" />
+                </a>
+              )}
+              {currentStock !== 'semua' && (
+                <a
+                  href={buildSearchUrl({ stok: 'semua' })}
+                  class="min-h-[36px] inline-flex items-center gap-1.5 bg-white border border-slate-300 hover:border-rose-300 text-slate-800 hover:text-rose-700 px-3 py-1 rounded-full font-semibold transition"
+                  title="Hapus filter stok"
+                >
+                  <span>Stok: {currentStock === 'ready' ? 'Ready Stock' : 'Pre-Order'}</span>
+                  <AppIcon name="x" size="xs" />
+                </a>
+              )}
+              {currentVerified === '1' && (
+                <a
+                  href={buildSearchUrl({ terverifikasi: '0' })}
+                  class="min-h-[36px] inline-flex items-center gap-1.5 bg-white border border-slate-300 hover:border-rose-300 text-slate-800 hover:text-rose-700 px-3 py-1 rounded-full font-semibold transition"
+                  title="Hapus filter toko terverifikasi"
+                >
+                  <span>Terverifikasi</span>
+                  <AppIcon name="x" size="xs" />
+                </a>
+              )}
+              <a
+                href="/cari"
+                class="min-h-[36px] inline-flex items-center px-2.5 text-xs font-bold text-rose-700 hover:underline"
+              >
+                Reset Semua
+              </a>
+            </div>
+          )}
+
+          {/* Product Results Grid or Contextual Empty State */}
+          {products.length > 0 ? (
+            <div class="space-y-6">
+              <div
+                id="main-products-grid"
+                class="-mx-3 sm:mx-0 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-px sm:gap-4 bg-slate-200 sm:bg-transparent border-y sm:border-0 border-slate-200 [&>article]:rounded-none sm:[&>article]:rounded-lg [&>article]:border-0 sm:[&>article]:border [&>article]:shadow-none sm:[&>article]:shadow-xs"
+              >
+                {products.map((p) => (
+                  <ProductCard product={p} variant="default" />
+                ))}
+              </div>
+
+              {totalPages > 1 && safePage < totalPages && (
+                <div id="load-more-container" class="flex flex-col items-center justify-center pt-2">
+                  <a
+                    id="btn-load-more"
+                    href={buildSearchUrl({ page: String(safePage + 1) })}
+                    data-current-page={safePage}
+                    data-total-pages={totalPages}
+                    data-base-url={buildSearchUrl({ page: '__PAGE__' })}
+                    class="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-300 hover:border-slate-400 text-slate-800 rounded-xl text-xs sm:text-sm font-bold transition shadow-2xs cursor-pointer group"
+                  >
+                    <AppIcon
+                      name="chevron-down"
+                      size="xs"
+                      class="text-slate-500 group-hover:text-emerald-700 transition"
+                    />
+                    <span id="load-more-text">Muat Lebih Banyak</span>
+                    <span
+                      id="load-more-spinner"
+                      class="hidden animate-spin w-4 h-4 border-2 border-emerald-600 border-t-transparent rounded-full"
+                      aria-hidden="true"
+                    ></span>
+                  </a>
+                  <p id="load-more-info" class="text-xs text-slate-500 mt-2">
+                    Menampilkan <span id="loaded-count">{products.length}</span> dari {totalProducts} hasil
+                  </p>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div class="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 text-center space-y-4">
+              <div class="w-12 h-12 mx-auto rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center">
+                <AppIcon name="search" size="lg" />
+              </div>
+              <div class="space-y-1.5 max-w-lg mx-auto">
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">
+                  Tidak Ada Hasil yang Cocok
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  {searchQuery
+                    ? `Belum ditemukan produk atau layanan jasa untuk kata kunci "${searchQuery}" dengan kombinasi filter saat ini.`
+                    : 'Belum ada produk atau layanan jasa yang memenuhi kombinasi filter yang Anda pilih.'}
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                {searchQuery && currentZone !== 'semua' && (
+                  <a
+                    href={buildSearchUrl({ zona: 'semua' })}
+                    class="min-h-[44px] inline-flex items-center justify-center px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold rounded-xl transition"
+                  >
+                    Cari "{searchQuery}" di Semua Wilayah
+                  </a>
+                )}
+                {searchQuery && hasSecondaryFilters && (
+                  <a
+                    href={buildSearchUrl({
+                      kategori: 'semua',
+                      stok: 'semua',
+                      terverifikasi: '0',
+                      min: null,
+                      max: null,
+                    })}
+                    class="min-h-[44px] inline-flex items-center justify-center px-4 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs sm:text-sm font-bold rounded-xl transition"
+                  >
+                    Hapus Filter Tambahan
+                  </a>
+                )}
+                <a
+                  href="/cari"
+                  class="min-h-[44px] inline-flex items-center justify-center px-4 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs sm:text-sm font-bold rounded-xl transition"
+                >
+                  Reset Semua Pencarian
+                </a>
+              </div>
+
+              {popularTags.length > 0 && (
+                <div class="pt-4 border-t border-slate-100 space-y-2">
+                  <p class="text-xs font-bold text-slate-500">Coba cari kata kunci populer:</p>
+                  <div class="flex flex-wrap items-center justify-center gap-1.5">
+                    {popularTags.map((tag) => (
+                      <a
+                        href={`/cari?q=${encodeURIComponent(tag)}`}
+                        class="min-h-[36px] inline-flex items-center px-3 py-1 rounded-full bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-xs font-semibold text-slate-700 hover:text-emerald-800 transition"
+                      >
+                        {tag}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Filter Bottom Sheet Dialog -->
+  <dialog
+    id="mobile-filter-dialog"
+    aria-labelledby="mobile-filter-title"
+    class="bg-white border border-slate-200 rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-md p-0 overflow-hidden"
+  >
+    <form method="GET" action="/cari" data-clean-search-form class="flex flex-col max-h-[88dvh]">
+      <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3 bg-white shrink-0">
+        <div class="flex items-center gap-2">
+          <AppIcon name="sliders" size="xs" class="text-emerald-700" />
+          <h2 id="mobile-filter-title" class="text-sm font-black text-slate-900">
+            Filter Pencarian
+          </h2>
+        </div>
+        <button
+          type="button"
+          id="close-filter-drawer"
+          aria-label="Tutup filter"
+          class="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition cursor-pointer"
+        >
+          <AppIcon name="close" size="sm" />
+        </button>
+      </div>
+
+      <div class="p-4 space-y-4 overflow-y-auto flex-1">
+        <SearchFilterFields
+          idPrefix="mobile"
+          zones={zones}
+          currentZone={currentZone}
+          currentCategory={currentCategory}
+          currentStock={currentStock}
+          currentVerified={currentVerified}
+          minPriceRaw={minPriceRaw}
+          maxPriceRaw={maxPriceRaw}
+          searchQuery={searchQuery}
+          currentSort={currentSort}
+          autoSubmit={false}
+        />
+      </div>
+
+      <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex items-center gap-2.5 shrink-0">
+        <a
+          href={searchQuery ? `/cari?q=${encodeURIComponent(searchQuery)}` : '/cari'}
+          class="min-h-[44px] px-4 inline-flex items-center justify-center bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold rounded-xl transition"
+        >
+          Reset
+        </a>
+        <button
+          type="submit"
+          class="flex-1 min-h-[44px] px-4 bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold rounded-xl transition cursor-pointer"
+        >
+          Terapkan Filter
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    // Strip empty/default parameters when submitting search/filter forms
+    document.querySelectorAll<HTMLFormElement>('form[data-clean-search-form]').forEach((form) => {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const formData = new FormData(form);
+        const params = new URLSearchParams();
+
+        for (const [key, rawVal] of formData.entries()) {
+          const val = String(rawVal).trim();
+          if (!val) continue;
+          if (val === 'semua') continue;
+          if (key === 'terverifikasi' && val === '0') continue;
+          params.set(key, val);
+        }
+
+        const q = params.get('q') || '';
+        const sort = params.get('sort');
+        if ((!q && (sort === 'newest' || sort === 'relevance')) || (q && sort === 'relevance')) {
+          params.delete('sort');
+        }
+
+        const qs = params.toString();
+        window.location.href = qs ? `/cari?${qs}` : '/cari';
+      });
+    });
+
+    // Auto-submit desktop sidebar controls & sort dropdown
+    document.querySelectorAll<HTMLElement>('[data-auto-submit="true"]').forEach((el) => {
+      el.addEventListener('change', () => {
+        const form = el.closest('form');
+        if (form) form.requestSubmit();
+      });
+    });
+
+    // Mobile filter dialog controls
+    const filterDialog = document.getElementById('mobile-filter-dialog') as HTMLDialogElement | null;
+    const openFilterBtn = document.getElementById('open-filter-drawer');
+    const closeFilterBtn = document.getElementById('close-filter-drawer');
+
+    openFilterBtn?.addEventListener('click', () => {
+      filterDialog?.showModal();
+    });
+
+    closeFilterBtn?.addEventListener('click', () => {
+      filterDialog?.close();
+    });
+
+    filterDialog?.addEventListener('click', (e) => {
+      if (e.target === filterDialog) {
+        filterDialog.close();
+      }
+    });
+
+    // Load More progressive enhancement
+    const btnLoadMore = document.getElementById('btn-load-more') as HTMLAnchorElement | null;
+    const mainProductsGrid = document.getElementById('main-products-grid');
+
+    if (btnLoadMore && mainProductsGrid) {
+      btnLoadMore.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const currentPage = parseInt(btnLoadMore.dataset.currentPage || '1', 10);
+        const totalPages = parseInt(btnLoadMore.dataset.totalPages || '1', 10);
+        const nextPage = currentPage + 1;
+        if (nextPage > totalPages) return;
+
+        const spinnerText = document.getElementById('load-more-text');
+        const spinner = document.getElementById('load-more-spinner');
+        const chevron = btnLoadMore.querySelector('svg');
+
+        btnLoadMore.setAttribute('aria-busy', 'true');
+        spinner?.classList.remove('hidden');
+        chevron?.classList.add('hidden');
+        if (spinnerText) spinnerText.textContent = 'Memuat...';
+
+        try {
+          const res = await fetch(btnLoadMore.href);
+          if (!res.ok) throw new Error('Gagal memuat hasil pencarian');
+          const html = await res.text();
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          const incomingGrid = doc.getElementById('main-products-grid');
+
+          if (incomingGrid) {
+            Array.from(incomingGrid.children).forEach((card) => {
+              mainProductsGrid.appendChild(card);
+            });
+
+            const loadedCountEl = document.getElementById('loaded-count');
+            if (loadedCountEl) {
+              loadedCountEl.textContent = String(mainProductsGrid.children.length);
+            }
+
+            btnLoadMore.dataset.currentPage = String(nextPage);
+
+            if (nextPage >= totalPages) {
+              document.getElementById('load-more-container')?.remove();
+            } else {
+              const baseUrl = btnLoadMore.dataset.baseUrl || '';
+              btnLoadMore.href = baseUrl.replace('__PAGE__', String(nextPage + 1));
+              if (spinnerText) spinnerText.textContent = 'Muat Lebih Banyak';
+              spinner?.classList.add('hidden');
+              chevron?.classList.remove('hidden');
+              btnLoadMore.removeAttribute('aria-busy');
+            }
+          }
+        } catch (err) {
+          console.error('Load more error:', err);
+          if (spinnerText) spinnerText.textContent = 'Gagal memuat. Coba lagi';
+          spinner?.classList.add('hidden');
+          chevron?.classList.remove('hidden');
+          btnLoadMore.removeAttribute('aria-busy');
+        }
+      });
+    }
+  </script>
+</Layout>

@@ -175,3 +175,29 @@ export function getImageSrcSet(url?: string | null): string | undefined {
   if (!url || !url.includes('ik.imagekit.io')) return undefined;
   return `${getOptimizedImageUrl(url, 400)} 400w, ${getOptimizedImageUrl(url, 800)} 800w`;
 }
+
+/**
+ * Escapes PostgreSQL LIKE/ILIKE wildcard characters (%, _, \) in user search input.
+ */
+export function escapeIlikePattern(value: string): string {
+  return value.replace(/[%_\\]/g, '\\$&');
+}
+
+/**
+ * Splits a search query into unique whitespace-separated tokens (capped to keep SQL queries lean).
+ */
+export function tokenizeSearchQuery(raw?: string | null, maxTokens = 6): string[] {
+  if (!raw || typeof raw !== 'string') return [];
+  const seen = new Set<string>();
+  const tokens: string[] = [];
+  for (const part of raw.trim().split(/\s+/)) {
+    const clean = part.trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    tokens.push(clean);
+    if (tokens.length >= maxTokens) break;
+  }
+  return tokens;
+}

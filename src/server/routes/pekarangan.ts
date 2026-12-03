@@ -8,7 +8,7 @@ import { invalidateCache } from '../../lib/cache';
 import { DEFAULT_PRODUCT_IMAGE } from '../../lib/constants';
 import { getEnv } from '../../lib/neon';
 import { isSafeMediaUrl } from '../../lib/security';
-import { formatPhoneForWhatsApp, isValidIndonesianPhone, slugify } from '../../lib/utils';
+import { escapeIlikePattern, formatPhoneForWhatsApp, isValidIndonesianPhone, slugify } from '../../lib/utils';
 import { jsonError, jsonResponse, resolveRequestUser } from '../context';
 
 export interface PekaranganAssetPayload {
@@ -31,10 +31,6 @@ export interface PekaranganSyncPayload {
   rt_rw?: string;
   alamat_catatan?: string;
   assets?: PekaranganAssetPayload[];
-}
-
-function escapeIlikePattern(value: string): string {
-  return value.replace(/[%_\\]/g, '\\$&');
 }
 
 async function isPekaranganSyncAuthorized(request: Request): Promise<boolean> {

@@ -1,12 +1,14 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  escapeIlikePattern,
   formatPhoneForWhatsApp,
   getImageSrcSet,
   getMarketplaceInfo,
   getOptimizedImageUrl,
   isValidIndonesianPhone,
   slugify,
+  tokenizeSearchQuery,
 } from '../src/lib/utils.ts';
 import {
   InvalidUploadError,
@@ -75,6 +77,15 @@ describe('utils: phone, slug, and ImageKit transformations', () => {
     // Empty URL
     assert.equal(getMarketplaceInfo(''), null);
     assert.equal(getMarketplaceInfo(undefined), null);
+  });
+
+  it('escapes ILIKE wildcards and tokenizes multi-word search queries', () => {
+    assert.equal(escapeIlikePattern('100% asli_madura\\oke'), '100\\% asli\\_madura\\\\oke');
+    assert.deepEqual(tokenizeSearchQuery('  rengginang   lorjuk  SUMENEP  '), ['rengginang', 'lorjuk', 'SUMENEP']);
+    assert.deepEqual(tokenizeSearchQuery('batik Batik BATIK tulis'), ['batik', 'tulis']);
+    assert.deepEqual(tokenizeSearchQuery('a b c d e f g h', 6), ['a', 'b', 'c', 'd', 'e', 'f']);
+    assert.deepEqual(tokenizeSearchQuery('   '), []);
+    assert.deepEqual(tokenizeSearchQuery(null), []);
   });
 });
 

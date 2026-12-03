@@ -85,6 +85,12 @@
     outline-offset: 2px;
   }
 
+  select.appearance-none {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+  }
+
   [id] {
     scroll-margin-top: 5rem;
   }

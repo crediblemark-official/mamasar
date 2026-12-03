@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, getTableColumns, gt, gte, ilike, inArray, lte, ne, or, sql, type SQL } from 'drizzle-orm';
 import * as schema from '../schema';
 import { getDb } from '../client';
-import { formatPhoneForWhatsApp, slugify } from '../utils';
+import { escapeIlikePattern, formatPhoneForWhatsApp, slugify, tokenizeSearchQuery } from '../utils';
 import { getOrSetCache, invalidateCache } from '../cache';
 import type { Product } from './types';
 import { generateStoreSlug } from './stores';
@@ -177,13 +177,18 @@ function buildProductConditions(options?: ProductFilterOptions): SQL[] {
     }
   }
 
-  if (options?.search && options.search.trim() !== '') {
-    const pattern = `%${options.search.trim()}%`;
+  const searchTokens = tokenizeSearchQuery(options?.search);
+  for (const token of searchTokens) {
+    const pattern = `%${escapeIlikePattern(token)}%`;
     conditions.push(
       or(
         ilike(schema.products.name, pattern),
-        ilike(schema.products.description, pattern),
-        ilike(schema.umkm.name, pattern)
+        ilike(schema.products.category, pattern),
+        ilike(schema.umkm.name, pattern),
+        ilike(schema.zones.name, pattern),
+        ilike(schema.umkm.ranting, pattern),
+        ilike(schema.umkm.address, pattern),
+        ilike(schema.products.description, pattern)
       )!
     );
   }
@@ -205,15 +210,51 @@ function buildProductCacheKey(prefix: string, options?: ProductFilterOptions): s
   return `${prefix}:${options?.zoneSlug || 'all'}:${options?.category || 'all'}:${options?.stockStatus || 'all'}:${options?.sort || 'newest'}:${options?.verifiedOnly ? '1' : '0'}:${options?.excludeProductId || 0}:${options?.limit ?? 'all'}:${options?.offset ?? 0}`;
 }
 
+function buildSearchRelevanceOrder(rawSearch?: string): SQL | null {
+  const tokens = tokenizeSearchQuery(rawSearch);
+  if (tokens.length === 0) return null;
+
+  const phrase = escapeIlikePattern(rawSearch!.trim().replace(/\s+/g, ' '));
+  const phraseScore = sql`CASE
+    WHEN ${ilike(schema.products.name, phrase)} THEN 100
+    WHEN ${ilike(schema.products.name, `${phrase}%`)} THEN 70
+    WHEN ${ilike(schema.products.name, `%${phrase}%`)} THEN 45
+    ELSE 0
+  END`;
+
+  const tokenScores = tokens.map((token) => {
+    const pattern = `%${escapeIlikePattern(token)}%`;
+    return sql`CASE
+      WHEN ${ilike(schema.products.name, pattern)} THEN 20
+      WHEN ${ilike(schema.products.category, pattern)} THEN 12
+      WHEN ${ilike(schema.umkm.name, pattern)} THEN 10
+      WHEN (${ilike(schema.zones.name, pattern)} OR ${ilike(schema.umkm.ranting, pattern)}) THEN 6
+      WHEN ${ilike(schema.umkm.address, pattern)} THEN 4
+      ELSE 1
+    END`;
+  });
+
+  const totalScore = sql.join([phraseScore, ...tokenScores], sql` + `);
+  return desc(sql`(${totalScore})`);
+}
+
 export async function getProducts(options?: ProductFilterOptions): Promise<Product[]> {
   const load = async () => {
     const conditions = buildProductConditions(options);
+    const hasSearch = tokenizeSearchQuery(options?.search).length > 0;
+    const relevanceOrder =
+      hasSearch && (!options?.sort || options.sort === 'relevance')
+        ? buildSearchRelevanceOrder(options?.search)
+        : null;
+
     const order =
       options?.sort === 'price_asc'
         ? [asc(schema.products.price), desc(schema.products.id)]
         : options?.sort === 'price_desc'
           ? [desc(schema.products.price), desc(schema.products.id)]
-          : lastBumpedFirst;
+          : relevanceOrder
+            ? [relevanceOrder, ...lastBumpedFirst]
+            : lastBumpedFirst;
 
     const baseQuery = productSelect()
       .where(conditions.length ? and(...conditions) : undefined)

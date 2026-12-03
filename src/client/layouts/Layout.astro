@@ -194,9 +194,9 @@ const navLinkClass = (active: boolean) =>
             <AppIcon name="store" size="xs" class="text-slate-600" />
           </a>
           <a
-            href="/#hero-q"
+            href={currentPath === '/' ? '#hero-q' : currentPath === '/cari' ? '#cari-q' : '/cari'}
             aria-label="Cari produk/layanan jasa UMKM"
-            class="sm:hidden min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-slate-700 hover:text-emerald-700 hover:bg-slate-100 rounded-lg transition"
+            class="sm:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-700 hover:text-emerald-700 hover:bg-slate-100 rounded-lg transition"
           >
             <AppIcon name="search" size="sm" />
           </a>
@@ -314,7 +314,7 @@ const navLinkClass = (active: boolean) =>
           Wilayah MWC NU Sumenep ({zones.length} Zona)
         </div>
         {zones.map((z) => (
-          <a href={`/?zona=${z.slug}`} class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-100 text-slate-700">
+          <a href={`/cari?zona=${z.slug}`} class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-100 text-slate-700">
             <AppIcon name="map-pin" size="xs" class="text-slate-400" />
             <span>{z.name}</span>
           </a>
